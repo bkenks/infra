@@ -36,10 +36,6 @@ searxng: D={
 			}
 		}
 
-		networks: {
-			ext.dockerNetworks.pangolinSite.asExternal
-		}
-
 		services: {
 			app: {
 				image: "docker.io/searxng/searxng:\(_searxng.version)"
@@ -58,7 +54,6 @@ searxng: D={
 					"\(S.volumes.app_config._ID):/etc/searxng",
 					"\(S.volumes.app_data._ID):/var/cache/searxng",
 				]
-				networks: ["default", ext.dockerNetworks.pangolinSite.name]
 				// Image ships no curl; use the app's venv Python.
 				healthcheck: {
 					test: [

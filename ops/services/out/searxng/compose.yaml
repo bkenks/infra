@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: searxng
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -30,9 +26,6 @@ services:
       timeout: 10s
       start_period: 30s
     image: docker.io/searxng/searxng:2026.11.6-ac11e14c5
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "8888:8080"
     volumes:
