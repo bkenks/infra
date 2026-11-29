@@ -28,8 +28,6 @@ openseo: D={
 	compose: S={
 		name: "openseo"
 		volumes: app_data: name: "openseo-app_data"
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
-
 		services: app: {
 			image: "ghcr.io/every-app/open-seo:\(_openseo.version)"
 			environment: {
@@ -52,7 +50,6 @@ openseo: D={
 			expose: [_openseo.port]
 			ports: ["\(_openseo.port):\(_openseo.port)"]
 			volumes: ["\(S.volumes.app_data._ID):/app/.wrangler"]
-			networks: [ext.dockerNetworks.pangolinSite.name]
 			healthcheck: snip.services.healthcheck.nodeFetch & {#port: _openseo.port, #path: "/api/health", retries: 3, start_period: "300s"}
 		}
 	}

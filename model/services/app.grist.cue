@@ -41,10 +41,6 @@ grist: D={
 			}
 		}
 
-		networks: {
-			ext.dockerNetworks.pangolinSite.asExternal
-		}
-
 		services: {
 			app: {
 				image: "docker.io/gristlabs/grist:\(_grist.version)"
@@ -74,7 +70,6 @@ grist: D={
 				expose: [_grist.port]
 				ports: ["\(_grist.port):\(_grist.port)"]
 				volumes: ["\(S.volumes.app_data._ID):/persist"]
-				networks: ["default", ext.dockerNetworks.pangolinSite.name]
 				healthcheck: snip.services.healthcheck.nodeFetch & {#port: _grist.port, #path: "/status"}
 			}
 			cache: {

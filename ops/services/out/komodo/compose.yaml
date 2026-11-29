@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: komodo
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -41,9 +37,6 @@ services:
     init: true
     labels:
       komodo.skip: ""
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "9120:9120"
     volumes:

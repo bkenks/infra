@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: grist
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -43,9 +39,6 @@ services:
       timeout: 10s
       start_period: 30s
     image: docker.io/gristlabs/grist:1.7
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "8484:8484"
     volumes:

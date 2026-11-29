@@ -32,10 +32,6 @@ docuseal: D={
 			app_data: name: "docuseal-app_data"
 			db_data: name:  "postgres-db_data"
 		}
-		networks: {
-			externals.dockerNetworks.pangolinSite.asExternal
-		}
-
 		services: {
 			app: {
 				image: "docker.io/docuseal/docuseal:\(_docuseal.version)"
@@ -49,7 +45,6 @@ docuseal: D={
 				expose: [_docuseal.port]
 				ports: ["\(_docuseal.port):\(_docuseal.port)"]
 				volumes: ["\(S.volumes.app_data._ID):/data/docuseal"]
-				networks: ["default", externals.dockerNetworks.pangolinSite.name]
 			}
 			db: {
 				image: "docker.io/library/postgres:\(_docuseal.dbVersion)"

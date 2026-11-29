@@ -58,10 +58,8 @@ stream: D={
 		}
 	}
 
-	compose: S={
+	compose: {
 		name: "stream"
-		_webNetworks: ["default", ext.dockerNetworks.pangolinSite.name]
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
 		services: {
 			_arrsHealthy: {
 				(movies._ID): condition: "service_healthy"
@@ -77,7 +75,6 @@ stream: D={
 					"\(_stream.bindRoot)/bazarr/config:/config",
 					_stream.sharedData,
 				]
-				networks: S._webNetworks
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.bazarrPort}
 			}
 			seeder: {
@@ -113,7 +110,6 @@ stream: D={
 				expose: [_stream.prowlarrPort]
 				ports: ["\(_stream.prowlarrPort):\(_stream.prowlarrPort)"]
 				volumes: ["\(_stream.bindRoot)/prowlarr/config:/config"]
-				networks: S._webNetworks
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.prowlarrPort, #path: "/ping"}
 			}
 			movies: {
@@ -125,7 +121,6 @@ stream: D={
 					"\(_stream.bindRoot)/radarr/config:/config",
 					_stream.sharedData,
 				]
-				networks: S._webNetworks
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.radarrPort, #path: "/ping"}
 			}
 			downloader: {
@@ -137,7 +132,6 @@ stream: D={
 					"\(_stream.bindRoot)/sabnzbd/config:/config",
 					_stream.sharedData,
 				]
-				networks: S._webNetworks
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.sabnzbdPort}
 			}
 			requests: {
@@ -146,7 +140,6 @@ stream: D={
 				expose: [_stream.seerrPort]
 				ports: ["\(_stream.seerrPort):\(_stream.seerrPort)"]
 				volumes: ["\(_stream.bindRoot)/seerr/config:/app/config"]
-				networks: S._webNetworks
 				init:     true
 			}
 			tv: {
@@ -158,7 +151,6 @@ stream: D={
 					"\(_stream.bindRoot)/sonarr/config:/config",
 					_stream.sharedData,
 				]
-				networks: S._webNetworks
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.sonarrPort, #path: "/ping"}
 			}
 		}

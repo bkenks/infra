@@ -16,8 +16,6 @@ _komodo_mcp: {
 komodo_mcp: {
 	compose: {
 		name: "komodo-mcp"
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
-
 		services: app: {
 			// —————————————————————————
 			image: "ghcr.io/mp-tool/komodo-mcp-server:\(_komodo_mcp.version)"
@@ -36,11 +34,6 @@ komodo_mcp: {
 			labels: snip.services.labels.komodoSkip
 			extra_hosts: [
 				snip.services.extraHosts.hostGateway,
-			]
-
-			// —————————————————————————
-			networks: [
-				ext.dockerNetworks.pangolinSite.name,
 			]
 		}
 	}

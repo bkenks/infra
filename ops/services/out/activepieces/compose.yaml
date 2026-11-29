@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: activepieces
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   cache:
     restart: unless-stopped
@@ -77,9 +73,6 @@ services:
       timeout: 10s
       start_period: 30s
     image: ghcr.io/activepieces/activepieces:0.93.0
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "8081:80"
     volumes:

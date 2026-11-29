@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: docuseal
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -19,9 +15,6 @@ services:
     expose:
       - 3000
     image: docker.io/docuseal/docuseal:2.5.3
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "3000:3000"
     volumes:

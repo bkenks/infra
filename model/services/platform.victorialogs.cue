@@ -1,7 +1,6 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -17,7 +16,6 @@ victorialogs: {
 	compose: S={
 		name: "victorialogs"
 		volumes: data: name: "victorialogs-logs_data"
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
 		services: logs: {
 			image: "docker.io/victoriametrics/victoria-logs:\(_victorialogs.version)"
 			command: [
@@ -26,7 +24,6 @@ victorialogs: {
 			]
 			ports: ["19428:9428"]
 			volumes: ["\(S.volumes.data._ID):\(_victorialogs.dataPath)"]
-			networks: [ext.dockerNetworks.pangolinSite.name]
 			labels: snip.services.labels.komodoSkip
 		}
 	}

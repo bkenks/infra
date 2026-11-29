@@ -39,9 +39,6 @@ paperless: D={
 		volumes: {for svcVol in ["cache_data", "db_data", "app_data", "app_media"] {
 			(svcVol): name: "paperless-\(svcVol)"
 		}}
-		networks: {
-			ext.dockerNetworks.pangolinSite.asExternal
-		}
 		services: {
 			cache: {
 				image: "docker.io/library/redis:\(_paperless.cacheVersion)"
@@ -106,7 +103,6 @@ paperless: D={
 					"\(_paperless.bindDir)/export:/usr/src/paperless/export",
 					"\(_paperless.bindDir)/consume:/usr/src/paperless/consume",
 				]
-				networks: ["default", ext.dockerNetworks.pangolinSite.name]
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _paperless.port}
 			}
 		}

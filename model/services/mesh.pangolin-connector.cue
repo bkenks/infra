@@ -11,14 +11,10 @@ pangolinConnector: S={
 	// pangolin site. Komodo names instances pangolin-connector_<host> and
 	// sets FNOX_PROFILE to the host kuid.
 
-	_version:      "0.21.0"
-	_ipv4_address: "10.250.0.10"
+	_version: "0.21.0"
 
 	compose: C={
-		_psNet: ext.dockerNetworks.pangolinSite
-		name:   "pangolin-connector"
-
-		networks: _psNet.asExternal
+		name: "pangolin-connector"
 
 		services: connector: {
 			image: "fosrl/pangolin-cli:\(_version)"
@@ -31,7 +27,6 @@ pangolinConnector: S={
 			container_name: C.name
 			extra_hosts: [snip.services.extraHosts.hostGateway]
 			restart: "unless-stopped"
-			networks: (_psNet.name): ipv4_address: S._ipv4_address
 		}
 	}
 

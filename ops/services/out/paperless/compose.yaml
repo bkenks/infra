@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: paperless
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   cache:
     restart: unless-stopped
@@ -97,9 +93,6 @@ services:
       timeout: 10s
       start_period: 30s
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "8000:8000"
     volumes:

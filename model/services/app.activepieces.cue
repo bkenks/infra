@@ -52,8 +52,6 @@ activepieces: D={
 		volumes: {for svcVol in ["app_cache", "db_data", "cache_data"] {
 			(svcVol): name: "activepieces-\(svcVol)"
 		}}
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
-
 		services: {
 			cache: {
 				image: "docker.io/library/redis:7.0.7"
@@ -87,7 +85,6 @@ activepieces: D={
 				expose: [_activepieces.port]
 				ports: ["\(_activepieces.hostPort):\(_activepieces.port)"]
 				volumes: ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
-				networks: ["default", ext.dockerNetworks.pangolinSite.name]
 				healthcheck: snip.services.healthcheck.nodeFetch & {#port: _activepieces.port, #path: "/api/v1/health"}
 			}
 			worker: {

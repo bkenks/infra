@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: stream
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   subtitles:
     restart: unless-stopped
@@ -23,9 +19,6 @@ services:
         - curl -fsS http://localhost:6767/ || exit 1
       timeout: 10s
       start_period: 30s
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "6767:6767"
     volumes:
@@ -115,9 +108,6 @@ services:
         - curl -fsS http://localhost:9696/ping || exit 1
       timeout: 10s
       start_period: 30s
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "9696:9696"
     volumes:
@@ -140,9 +130,6 @@ services:
         - curl -fsS http://localhost:7878/ping || exit 1
       timeout: 10s
       start_period: 30s
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "7878:7878"
     volumes:
@@ -170,9 +157,6 @@ services:
         - curl -fsS http://localhost:8080/ || exit 1
       timeout: 10s
       start_period: 30s
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "8080:8080"
     volumes:
@@ -191,9 +175,6 @@ services:
     expose:
       - 5055
     init: true
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "5055:5055"
     volumes:
@@ -216,9 +197,6 @@ services:
         - curl -fsS http://localhost:8989/ping || exit 1
       timeout: 10s
       start_period: 30s
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "8989:8989"
     volumes:

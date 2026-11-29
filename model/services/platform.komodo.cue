@@ -40,7 +40,6 @@ komodo: D={
 	compose: S={
 		name: "komodo"
 		volumes: keys: name: "komodo-app_keys"
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
 		services: {
 			app: {
 				image: "ghcr.io/moghtech/komodo-core:\(_komodo.version)"
@@ -83,7 +82,6 @@ komodo: D={
 					"\(_komodo.bindDir)/komodo/data/backups:/backups",
 					"\(_komodo.bindDir)/komodo/data/syncs:/syncs",
 				]
-				networks: ["default", ext.dockerNetworks.pangolinSite.name]
 				labels: snip.services.labels.komodoSkip
 			}
 			db: {

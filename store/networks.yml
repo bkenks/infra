@@ -1,6 +1,2 @@
 # GENERATED from CUE — DO NOT EDIT.
-docker_networks:
-  - name: pangolin-site
-    ipam:
-      config:
-        - subnet: 10.250.0.0/24
+docker_networks: []

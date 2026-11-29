@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: komodo-mcp
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -22,7 +18,5 @@ services:
     image: ghcr.io/mp-tool/komodo-mcp-server:1.5.0
     labels:
       komodo.skip: ""
-    networks:
-      - pangolin-site
     ports:
       - "8001:8000"

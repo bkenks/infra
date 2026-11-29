@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: immich
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -25,9 +21,6 @@ services:
     expose:
       - 2283
     image: ghcr.io/immich-app/immich-server:v3.4.2
-    networks:
-      - default
-      - pangolin-site
     ports:
       - "2283:2283"
     volumes:

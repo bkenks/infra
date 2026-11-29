@@ -38,8 +38,6 @@ immich: D={
 	compose: S={
 		name: "immich"
 
-		networks: {ext.dockerNetworks.pangolinSite.asExternal}
-
 		services: {
 			// —————————————————————————
 			app: {
@@ -59,7 +57,6 @@ immich: D={
 				expose: [_immich.port]
 				ports: ["\(_immich.port):\(_immich.port)"]
 				volumes: ["/mnt/immich:/data"]
-				networks: ["default", ext.dockerNetworks.pangolinSite.name]
 				devices: ["/dev/dri:/dev/dri"]
 			}
 

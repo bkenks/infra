@@ -1,9 +1,5 @@
 # GENERATED from CUE — DO NOT EDIT.
 name: actual-budget
-networks:
-  pangolin-site:
-    name: pangolin-site
-    external: true
 services:
   app:
     restart: unless-stopped
@@ -21,8 +17,6 @@ services:
         - node scripts/health-check.js
       timeout: 10s
       start_period: 20s
-    networks:
-      - pangolin-site
     ports:
       - "5006:5006"
     volumes:
