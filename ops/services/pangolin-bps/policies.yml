@@ -1,0 +1,29 @@
+public-policies:
+  no-auth-us:
+    name: No Auth - US Only
+    sso: false
+    apply-rules: true
+    rules:
+      - action: allow
+        match: country
+        value: US
+        priority: 1
+      - action: deny
+        match: country
+        value: ALL
+        priority: 2
+  
+  auth-pocket-id-us:
+    name: "Auth (IDP: Pocket ID) - US Only"
+    sso: true
+    auto-login-idp: 3
+    apply-rules: true
+    rules:
+      - action: pass
+        match: country
+        value: US
+        priority: 1
+      - action: deny
+        match: country
+        value: ALL
+        priority: 2
