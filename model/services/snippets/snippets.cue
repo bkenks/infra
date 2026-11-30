@@ -14,6 +14,10 @@ fnox: {
 	}
 }
 
+ips: {
+	loopback: "127.0.0.1"
+}
+
 services: {
 	healthcheck: {
 		redisPing: {test: ["CMD", "redis-cli", "ping"], interval: "10s", timeout: "5s", retries: 5}
