@@ -29,3 +29,14 @@ argument_specs:
         description: >-
           Provisioning key (spk_...) for hosts that aren't provisioned yet. Prompted
           for at runtime when unset and needed; pass with -e to skip the prompt.
+      pangolin_site__docker_enabled:
+        type: bool
+        default: false
+        description: >-
+          Let the site read the Docker socket for container discovery (e.g. resources
+          from container labels). Set via the service environment, not the config file,
+          so toggling it applies to already-provisioned sites.
+      pangolin_site__docker_socket:
+        type: str
+        default: unix:///var/run/docker.sock
+        description: Docker socket address (unix://, tcp://, http(s)://, ssh://) used when Docker is enabled.

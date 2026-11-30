@@ -9,6 +9,9 @@ After=network-online.target
 Type=simple
 User=root
 Group=root
+{% if pangolin_site__docker_enabled %}
+Environment=DOCKER_SOCKET={{ pangolin_site__docker_socket }}
+{% endif %}
 ExecStart={{ pangolin_site__install_dir }}/pangolin up site --config-file {{ pangolin_site__config_file }}
 Restart=always
 RestartSec=2

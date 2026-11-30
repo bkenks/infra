@@ -8,3 +8,8 @@ access__admin_user: "{{ user_admin }}"
 access__ssh_port: "{{ hardened_ssh_port }}"
 access__firewall_group_ports:
   all: ["{{ hardened_ssh_port }}", 8120]
+  # Internet traffic to gerbil's published ports is DNATed by Docker and never
+  # hits UFW. But Pangolin calling its own public domains (e.g. the Pocket ID
+  # OIDC token exchange to id.ktbcloud.com) hairpins from gerbil's bridge to
+  # pango's public IP, skips Docker's DNAT, and lands on UFW INPUT.
+  role_edge: [443]
