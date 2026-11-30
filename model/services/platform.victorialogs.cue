@@ -13,7 +13,8 @@ victorialogs: {
 	// Central log store for the fleet. See ADR 01-02-01 (fleet log
 	// aggregation).
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "victorialogs"
 		volumes: data: name: "victorialogs-logs_data"
 		services: logs: {
@@ -22,9 +23,9 @@ victorialogs: {
 				"-storageDataPath=\(_victorialogs.dataPath)",
 				"-retentionPeriod=90d",
 			]
-			ports: ["19428:9428"]
+			ports:   ["19428:9428"]
 			volumes: ["\(S.volumes.data._ID):\(_victorialogs.dataPath)"]
-			labels: snip.services.labels.komodoSkip
+			labels:  snip.services.labels.komodoSkip
 		}
 	}
 
@@ -34,18 +35,18 @@ victorialogs: {
 			contents: {
 				data_dir: "/var/lib/vector"
 				sources: docker: {
-					type: "docker_logs"
+					type:               "docker_logs"
 					exclude_containers: ["node-log-agent"]
 				}
 				transforms: identify: {
-					type: "remap"
+					type:   "remap"
 					inputs: ["docker"]
 					source: ".host = get_env_var!(\"HOST\")"
 				}
 				sinks: victorialogs: {
-					type: "elasticsearch"
-					inputs: ["identify"]
-					endpoints: ["http://192.168.30.21:19428/insert/elasticsearch/"]
+					type:        "elasticsearch"
+					inputs:      ["identify"]
+					endpoints:   ["http://192.168.30.21:19428/insert/elasticsearch/"]
 					api_version: "v8"
 					compression: "gzip"
 					healthcheck: enabled: false

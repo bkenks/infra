@@ -11,7 +11,8 @@ _openseo: {
 	host:    "seo.\(ext.domains.ktbInternal)"
 }
 
-openseo: D={
+openseo: {
+	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -25,7 +26,8 @@ openseo: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "openseo"
 		volumes: app_data: name: "openseo-app_data"
 		services: app: {
@@ -47,9 +49,9 @@ openseo: D={
 				(_scr.OPENROUTER_API_KEY._ID): "${\(_scr.OPENROUTER_API_KEY._ID):-}"
 				(_scr.BETTER_AUTH_SECRET._ID): "${\(_scr.BETTER_AUTH_SECRET._ID):-}"
 			}
-			expose: [_openseo.port]
-			ports: ["\(_openseo.port):\(_openseo.port)"]
-			volumes: ["\(S.volumes.app_data._ID):/app/.wrangler"]
+			expose:      [_openseo.port]
+			ports:       ["\(_openseo.port):\(_openseo.port)"]
+			volumes:     ["\(S.volumes.app_data._ID):/app/.wrangler"]
 			healthcheck: snip.services.healthcheck.nodeFetch & {#port: _openseo.port, #path: "/api/health", retries: 3, start_period: "300s"}
 		}
 	}

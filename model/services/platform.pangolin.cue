@@ -26,10 +26,10 @@ _pangolin: {
 		"touch \(initDir)/letsencrypt/acme.json",
 		for db in ["Country", "ASN"] {
 			"if [ ! -f \(initDir)/GeoLite2-\(db).mmdb ]; then " +
-			"wget -qO /tmp/geolite-\(db).tar.gz \(geoliteMirror)GeoLite2-\(db).tar.gz && " +
-			"tar -xzf /tmp/geolite-\(db).tar.gz -C /tmp && " +
-			"mv /tmp/GeoLite2-\(db)_*/GeoLite2-\(db).mmdb \(initDir)/; " +
-			"fi"
+				"wget -qO /tmp/geolite-\(db).tar.gz \(geoliteMirror)GeoLite2-\(db).tar.gz && " +
+				"tar -xzf /tmp/geolite-\(db).tar.gz -C /tmp && " +
+				"mv /tmp/GeoLite2-\(db)_*/GeoLite2-\(db).mmdb \(initDir)/; " +
+				"fi"
 		},
 		"chmod 755 \(initDir)",
 		"chmod -R 755 \(initDir)/traefik \(initDir)/letsencrypt \(initDir)/GeoLite2-*.mmdb",
@@ -37,7 +37,9 @@ _pangolin: {
 	], " && ")
 }
 
-pangolin: D={
+pangolin: {
+	let D = self
+
 	// Public ingress: gerbil tunnel + traefik proxy in front of the
 	// pangolin app.
 
@@ -54,7 +56,8 @@ pangolin: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "pangolin"
 
 		networks: default: {
@@ -69,7 +72,7 @@ pangolin: D={
 				container_name: "pangolin"
 				image:          "docker.io/fosrl/pangolin:\(_pangolin.version)"
 				pre_start: [{
-					image: "docker.io/library/busybox:\(_pangolin.busyboxVersion)"
+					image:   "docker.io/library/busybox:\(_pangolin.busyboxVersion)"
 					command: ["sh", "-c", _pangolin.initScript]
 				}]
 				environment: {
@@ -82,7 +85,7 @@ pangolin: D={
 					"\(_pangolin.configs)/privateConfig.yaml:/app/config/privateConfig.yml:ro",
 				]
 				healthcheck: {
-					test: ["CMD", "curl", "-f", "http://localhost:\(_pangolin.port)/api/v1/"]
+					test:     ["CMD", "curl", "-f", "http://localhost:\(_pangolin.port)/api/v1/"]
 					interval: "10s"
 					timeout:  "10s"
 					retries:  15
@@ -92,7 +95,8 @@ pangolin: D={
 					reservations: memory: "512m"
 				}
 			}
-			tunnel: Svc={
+			tunnel: {
+				let Svc = self
 				image: "docker.io/fosrl/gerbil:\(_pangolin.gerbilVersion)"
 				command: [
 					"--reachableAt=http://\(Svc.container_name):3004",
@@ -101,7 +105,7 @@ pangolin: D={
 				]
 				container_name: "gerbil"
 				depends_on:     _appHealthy
-				cap_add: ["NET_ADMIN", "SYS_MODULE"]
+				cap_add:        ["NET_ADMIN", "SYS_MODULE"]
 				ports: [
 					"51820:51820/udp",
 					"21820:21820/udp",

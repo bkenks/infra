@@ -14,7 +14,8 @@ agent: {
 	// Per-host log shipper (Vector); one instance per target host,
 	// shipping to victorialogs. Komodo names instances log-agent_<host>.
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "agent"
 
 		volumes: {

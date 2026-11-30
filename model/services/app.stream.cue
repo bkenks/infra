@@ -23,8 +23,8 @@ _stream: {
 	sabnzbdVersion:    "5.1.3"
 	sonarrVersion:     "4.0.20"
 
-	tz:         "America/New_York"
-	bindRoot:   "\(ext.dirs.host.dockerBindMounts)/stream"
+	tz:       "America/New_York"
+	bindRoot: "\(ext.dirs.host.dockerBindMounts)/stream"
 	// Automounted from the NAS by the nfs_mount Ansible role. rslave lets
 	// containers started before the NAS was reachable see it once it mounts.
 	sharedData: {
@@ -41,7 +41,9 @@ _stream: {
 	configs: ext.dirs.repo.configs + "/" + stream.compose.name
 }
 
-stream: D={
+stream: {
+	let D = self
+
 	// Media library and downloads live on the Synology NAS share
 	// /volume1/streaming, automounted at /mnt/streaming on paiki
 	// (nfs_mount Ansible role).
@@ -69,8 +71,8 @@ stream: D={
 			subtitles: {
 				image:       "lscr.io/linuxserver/bazarr:\(_stream.bazarrVersion)"
 				environment: _stream.lsioEnv
-				expose: [_stream.bazarrPort]
-				ports: ["\(_stream.bazarrPort):\(_stream.bazarrPort)"]
+				expose:      [_stream.bazarrPort]
+				ports:       ["\(_stream.bazarrPort):\(_stream.bazarrPort)"]
 				volumes: [
 					"\(_stream.bindRoot)/bazarr/config:/config",
 					_stream.sharedData,
@@ -90,33 +92,33 @@ stream: D={
 			janitor: {
 				image:       "ghcr.io/manimatter/decluttarr:\(_stream.decluttarrVersion)"
 				environment: _stream.lsioEnv & _stream.arrApiKeys
-				volumes: ["\(_stream.configs)/decluttarr:/app/config:ro"]
-				depends_on: _arrsHealthy
+				volumes:     ["\(_stream.configs)/decluttarr:/app/config:ro"]
+				depends_on:  _arrsHealthy
 			}
 			media: {
-				image: "lscr.io/linuxserver/plex:\(_stream.plexVersion)"
+				image:       "lscr.io/linuxserver/plex:\(_stream.plexVersion)"
 				environment: {PUID: "0", PGID: "0", TZ: _stream.tz, VERSION: "docker"}
 				volumes: [
 					"\(_stream.bindRoot)/plex/config:/config",
 					_stream.sharedData,
 				]
 				network_mode: "host"
-				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.plexPort, #path: "/identity"}
-				devices: ["/dev/dri:/dev/dri"]
+				healthcheck:  snip.services.healthcheck.httpGet & {#port: _stream.plexPort, #path: "/identity"}
+				devices:      ["/dev/dri:/dev/dri"]
 			}
 			indexer: {
 				image:       "lscr.io/linuxserver/prowlarr:\(_stream.prowlarrVersion)"
 				environment: _stream.lsioEnv
-				expose: [_stream.prowlarrPort]
-				ports: ["\(_stream.prowlarrPort):\(_stream.prowlarrPort)"]
-				volumes: ["\(_stream.bindRoot)/prowlarr/config:/config"]
+				expose:      [_stream.prowlarrPort]
+				ports:       ["\(_stream.prowlarrPort):\(_stream.prowlarrPort)"]
+				volumes:     ["\(_stream.bindRoot)/prowlarr/config:/config"]
 				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.prowlarrPort, #path: "/ping"}
 			}
 			movies: {
 				image:       "lscr.io/linuxserver/radarr:\(_stream.radarrVersion)"
 				environment: _stream.lsioEnv
-				expose: [_stream.radarrPort]
-				ports: ["\(_stream.radarrPort):\(_stream.radarrPort)"]
+				expose:      [_stream.radarrPort]
+				ports:       ["\(_stream.radarrPort):\(_stream.radarrPort)"]
 				volumes: [
 					"\(_stream.bindRoot)/radarr/config:/config",
 					_stream.sharedData,
@@ -126,8 +128,8 @@ stream: D={
 			downloader: {
 				image:       "lscr.io/linuxserver/sabnzbd:\(_stream.sabnzbdVersion)"
 				environment: _stream.lsioEnv
-				expose: [_stream.sabnzbdPort]
-				ports: ["\(_stream.sabnzbdPort):\(_stream.sabnzbdPort)"]
+				expose:      [_stream.sabnzbdPort]
+				ports:       ["\(_stream.sabnzbdPort):\(_stream.sabnzbdPort)"]
 				volumes: [
 					"\(_stream.bindRoot)/sabnzbd/config:/config",
 					_stream.sharedData,
@@ -137,16 +139,16 @@ stream: D={
 			requests: {
 				image: "ghcr.io/seerr-team/seerr:\(_stream.seerrVersion)"
 				environment: TZ: _stream.tz
-				expose: [_stream.seerrPort]
-				ports: ["\(_stream.seerrPort):\(_stream.seerrPort)"]
+				expose:  [_stream.seerrPort]
+				ports:   ["\(_stream.seerrPort):\(_stream.seerrPort)"]
 				volumes: ["\(_stream.bindRoot)/seerr/config:/app/config"]
-				init:     true
+				init:    true
 			}
 			tv: {
 				image:       "lscr.io/linuxserver/sonarr:\(_stream.sonarrVersion)"
 				environment: _stream.lsioEnv
-				expose: [_stream.sonarrPort]
-				ports: ["\(_stream.sonarrPort):\(_stream.sonarrPort)"]
+				expose:      [_stream.sonarrPort]
+				ports:       ["\(_stream.sonarrPort):\(_stream.sonarrPort)"]
 				volumes: [
 					"\(_stream.bindRoot)/sonarr/config:/config",
 					_stream.sharedData,

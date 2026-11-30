@@ -17,7 +17,9 @@ _komodo: {
 	bindDir: _bm + "/dcm"
 }
 
-komodo: D={
+komodo: {
+	let D = self
+
 	// Deploy orchestrator core. Deployed by Ansible
 	// (ops/automation/playbooks/50_platform.yml), not by Komodo itself.
 
@@ -37,7 +39,8 @@ komodo: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "komodo"
 		volumes: keys: name: "komodo-app_keys"
 		services: {
@@ -85,7 +88,7 @@ komodo: D={
 				labels: snip.services.labels.komodoSkip
 			}
 			db: {
-				image: "docker.io/library/mongo:\(_komodo.mongoVersion)"
+				image:   "docker.io/library/mongo:\(_komodo.mongoVersion)"
 				command: ["--quiet", "--wiredTigerCacheSizeGB", "0.25"]
 				environment: {
 					(_scr.MONGO_INITDB_ROOT_USERNAME._ID): "${\(_scr.MONGO_INITDB_ROOT_USERNAME._ID):?err}"

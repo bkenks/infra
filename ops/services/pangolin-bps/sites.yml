@@ -1,0 +1,4 @@
+sites:
+  000-015:
+    name: 000-015
+    docker-socket-enabled: true

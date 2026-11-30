@@ -3,15 +3,15 @@
 
 [tools]
 "aqua:numtide/treefmt" = "2.6.0"
-cue                    = "0.17.1"
+cue                    = "0.18.0"
 lefthook               = "2"
 "npm:likec4"           = "1"
 "npm:wrangler"         = "4"
 opentofu               = "1.13"
-prettier               = "3.9.10"
+prettier               = "3.10.1"
 taplo                  = "0.10.0"
-uv                     = "0.13.0"
-vendir                 = "0.46.2"
+uv                     = "0.13.10"
+vendir                 = "0.47.0"
 
 
 [vars]

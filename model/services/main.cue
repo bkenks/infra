@@ -4,23 +4,24 @@ import (
 	sch "github.com/bkenks/infra/model/schema"
 )
 
-_AssignIDs: [ID=_]: {_ID: ID}
+_AssignIDs: [_]~(ID,_): {_ID: ID}
 
-[_]: S={
+[_]: {
+	let S = self
 	compose?: sch.#DockerCompose & {
 		services?: _AssignIDs
-		services?: [Name=_]: {
+		services?: [_]~(Name,_): {
 			container_name: *"\(S.compose.name)-\(Name)" | _
 			restart:        *"unless-stopped" | _
 		}
 
 		volumes?: _AssignIDs
-		volumes?: [Name=_]: {
+		volumes?: [_]~(Name,_): {
 			name: *"\(S.compose.name)_\(Name)" | _
 		}
 
 		networks?: _AssignIDs
-		networks?: [Name=_]: {
+		networks?: [_]~(Name,_): {
 			name: *"\(S.compose.name)_\(Name)" | _
 		}
 	}

@@ -16,7 +16,9 @@ _immich: {
 }
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————
-immich: D={
+immich: {
+	let D = self
+
 	// Photo library. Library bind-mounted from host path
 	// /mnt/immich-library. Public at https://immich.homektb.com via
 	// pangolin.
@@ -35,7 +37,8 @@ immich: D={
 	}
 
 	// —————————————————————————————————————————————————
-	compose: S={
+	compose: {
+		let S = self
 		name: "immich"
 
 		services: {
@@ -54,8 +57,8 @@ immich: D={
 					DB_DATABASE_NAME:       S.name
 					(_scr.DB_PASSWORD._ID): "${\(_scr.DB_PASSWORD._ID):?err}"
 				}
-				expose: [_immich.port]
-				ports: ["\(_immich.port):\(_immich.port)"]
+				expose:  [_immich.port]
+				ports:   ["\(_immich.port):\(_immich.port)"]
 				volumes: ["/mnt/immich:/data"]
 				devices: ["/dev/dri:/dev/dri"]
 			}
@@ -69,7 +72,7 @@ immich: D={
 					POSTGRES_INITDB_ARGS:         "--data-checksums"
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				volumes: ["\(_immich.bindDir)/postgres:/var/lib/postgresql/data"]
+				volumes:  ["\(_immich.bindDir)/postgres:/var/lib/postgresql/data"]
 				shm_size: "128m"
 			}
 

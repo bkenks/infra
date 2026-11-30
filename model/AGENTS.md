@@ -27,3 +27,7 @@ into `store/` (YAML) and `ops/services/out/` (Compose stacks).
 - Don't type list elements with `or()`-over-data disjunctions; use plain
   `[...string]` plus a `close()`-based set check.
 - `cue vet -c` has pre-existing failures in `services/snippets/`; ignore.
+- Module is at language v0.18: the old prefix aliases (`x: X={...}`,
+  `[K=_]: ...`) no longer parse. Use `let X = self` inside the struct and
+  `[_]~(K,_): ...`. Embedding a closed value (a `#Def`) now closes the
+  enclosing struct; write `#Def...` to keep it open.

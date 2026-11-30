@@ -6,50 +6,50 @@ import (
 )
 
 hosts: schema.#Hosts & {
-	[_]: H={fqdn: "\(H.kuid).\(ext.domains.lanKtbInternal)"}
+	[_]: {let H = self, fqdn: "\(H.kuid).\(ext.domains.lanKtbInternal)"}
 
 	littlebuddy: schema.#Host & {
-		kuid: "000-015"
+		kuid:     "000-015"
 		provider: schema.#Provider.home
-		kind: schema.#Kind.physical
-		roles: [schema.#Role.control_plane]
-		os:   schema.#OS.ubuntu
-		arch: schema.#Arch.amd64
+		kind:     schema.#Kind.physical
+		roles:    [schema.#Role.control_plane]
+		os:       schema.#OS.ubuntu
+		arch:     schema.#Arch.amd64
 	}
 
 	bill: schema.#Host & {
-		kuid: "000-02a"
+		kuid:     "000-02a"
 		provider: schema.#Provider.home
-		kind: schema.#Kind.physical
-		roles: [schema.#Role.apps]
-		os:   schema.#OS.ubuntu
-		arch: schema.#Arch.amd64
+		kind:     schema.#Kind.physical
+		roles:    [schema.#Role.apps]
+		os:       schema.#OS.ubuntu
+		arch:     schema.#Arch.amd64
 	}
 
 	paiki: schema.#Host & {
-		kuid: "000-03f"
+		kuid:     "000-03f"
 		provider: schema.#Provider.home
-		kind: schema.#Kind.physical
-		roles: [schema.#Role.media]
-		os:   schema.#OS.ubuntu
-		arch: schema.#Arch.amd64
+		kind:     schema.#Kind.physical
+		roles:    [schema.#Role.media]
+		os:       schema.#OS.ubuntu
+		arch:     schema.#Arch.amd64
 	}
 
 	blip: schema.#Host & {
-		kuid: "000-0d3"
+		kuid:     "000-0d3"
 		provider: schema.#Provider.home
-		kind: schema.#Kind.physical
-		roles: [schema.#Role.apps]
-		os:   schema.#OS.ubuntu
-		arch: schema.#Arch.amd64
+		kind:     schema.#Kind.physical
+		roles:    [schema.#Role.apps]
+		os:       schema.#OS.ubuntu
+		arch:     schema.#Arch.amd64
 	}
 
 	pango: schema.#Host & {
-		kuid: "000-0cx"
+		kuid:     "000-0cx"
 		provider: schema.#Provider.vultr
-		kind: schema.#Kind.vm
-		roles: [schema.#Role.edge]
-		os:   schema.#OS.ubuntu
-		arch: schema.#Arch.amd64
+		kind:     schema.#Kind.vm
+		roles:    [schema.#Role.edge]
+		os:       schema.#OS.ubuntu
+		arch:     schema.#Arch.amd64
 	}
 }

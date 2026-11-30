@@ -6,14 +6,17 @@ import (
 	inv "github.com/bkenks/infra/model/inventory"
 )
 
-pangolinConnector: S={
+pangolinConnector: {
+	let S = self
+
 	// Mesh connector; one instance per target host joining it to the
 	// pangolin site. Komodo names instances pangolin-connector_<host> and
 	// sets FNOX_PROFILE to the host kuid.
 
 	_version: "0.21.0"
 
-	compose: C={
+	compose: {
+		let C = self
 		name: "pangolin-connector"
 
 		services: connector: {
@@ -25,8 +28,8 @@ pangolinConnector: S={
 			}
 
 			container_name: C.name
-			extra_hosts: [snip.services.extraHosts.hostGateway]
-			restart: "unless-stopped"
+			extra_hosts:    [snip.services.extraHosts.hostGateway]
+			restart:        "unless-stopped"
 		}
 	}
 

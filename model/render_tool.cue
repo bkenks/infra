@@ -20,7 +20,7 @@ fnoxTemplate: {
 
 command: render: {
 	repoRoot: exec.Run & {
-		cmd: ["git", "rev-parse", "--show-toplevel"]
+		cmd:     ["git", "rev-parse", "--show-toplevel"]
 		stdout:  string
 		absPath: strings.TrimSpace(stdout)
 	}
@@ -28,8 +28,8 @@ command: render: {
 	out: {
 		files: {
 			networks: {name: "networks.yml", absPath: path.Join([store.absPath, name])}
-			hosts: {name: "hosts.yml", absPath: path.Join([store.absPath, name])}
-			paths: {name: "paths.yml", absPath: path.Join([store.absPath, name])}
+			hosts:    {name: "hosts.yml", absPath: path.Join([store.absPath, name])}
+			paths:    {name: "paths.yml", absPath: path.Join([store.absPath, name])}
 		}
 
 		store: {name: "store", absPath: path.Join([repoRoot.absPath, name])}
@@ -75,7 +75,7 @@ command: render: {
 				}
 				if stack.compose.services != _|_ if len(stack.compose.services) > 0 {
 					writeCompose: file.Create & {
-						$after: mkdir
+						$after:   mkdir
 						filename: path.Join([outStk, "compose.yaml"])
 						contents: cueHeader + yaml.Marshal(stack.compose)
 					}
@@ -84,7 +84,7 @@ command: render: {
 					fnoxContents: fnoxTemplate & stack.fnox
 
 					writeFnox: file.Create & {
-						$after: mkdir
+						$after:   mkdir
 						filename: path.Join([outStk, "fnox.toml"])
 						contents: cueHeader + toml.Marshal(fnoxContents)
 					}
@@ -96,7 +96,7 @@ command: render: {
 				if stack.files != _|_ if len(stack.files) > 0 {
 					for id, fv in stack.files {
 						("write_" + id): file.Create & {
-							$after: mkdir
+							$after:   mkdir
 							filename: path.Join([outStk, fv.filename])
 							contents: cueHeader + [
 								if fv.format == "toml" {toml.Marshal(fv.contents)},

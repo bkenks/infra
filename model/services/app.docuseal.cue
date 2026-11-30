@@ -13,7 +13,8 @@ _docuseal: {
 	host:      "docuseal.\(externals.domains.ktbCloud)"
 }
 
-docuseal: D={
+docuseal: {
+	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -26,7 +27,8 @@ docuseal: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "docuseal"
 		volumes: {
 			app_data: name: "docuseal-app_data"
@@ -42,8 +44,8 @@ docuseal: D={
 					DATABASE_URL:               "postgresql://rootish:${\(_scr.POSTGRES_PASSWORD._ID):?err}@\(S.services.db.container_name):\(_docuseal.dbPort)/docuseal"
 					(_scr.SECRET_KEY_BASE._ID): "${\(_scr.SECRET_KEY_BASE._ID):?err}"
 				}
-				expose: [_docuseal.port]
-				ports: ["\(_docuseal.port):\(_docuseal.port)"]
+				expose:  [_docuseal.port]
+				ports:   ["\(_docuseal.port):\(_docuseal.port)"]
 				volumes: ["\(S.volumes.app_data._ID):/data/docuseal"]
 			}
 			db: {
@@ -54,11 +56,11 @@ docuseal: D={
 					POSTGRES_DB:                  "docuseal"
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose: [_docuseal.dbPort]
-				volumes: ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
+				expose:   [_docuseal.dbPort]
+				volumes:  ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
 				networks: ["default"]
 				healthcheck: {
-					test: ["CMD-SHELL", "pg_isready --username=rootish"]
+					test:     ["CMD-SHELL", "pg_isready --username=rootish"]
 					interval: "5s"
 					timeout:  "10s"
 					retries:  10

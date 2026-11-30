@@ -1,6 +1,6 @@
 package snippets
 
-_AssignIDs: [ID=_]: {_ID: ID}
+_AssignIDs: [_]~(ID,_): {_ID: ID}
 
 fnox: {
 	InfraProvider: {
@@ -18,17 +18,17 @@ services: {
 	healthcheck: {
 		redisPing: {test: ["CMD", "redis-cli", "ping"], interval: "10s", timeout: "5s", retries: 5}
 		pgIsReady: {
-			#user: string
-			test: ["CMD-SHELL", "pg_isready --username=\(#user)"]
+			#user:    string
+			test:     ["CMD-SHELL", "pg_isready --username=\(#user)"]
 			interval: "5s"
 			timeout:  "10s"
 			retries:  10
 		}
 		// httpGet curls #path on #port; for images that ship curl.
 		httpGet: {
-			#port: int
-			#path: *"/" | string
-			test: ["CMD-SHELL", "curl -fsS http://localhost:\(#port)\(#path) || exit 1"]
+			#port:        int
+			#path:        *"/" | string
+			test:         ["CMD-SHELL", "curl -fsS http://localhost:\(#port)\(#path) || exit 1"]
 			interval:     "30s"
 			timeout:      "10s"
 			retries:      *5 | int
@@ -52,7 +52,7 @@ services: {
 	}
 	extraHosts: {
 		hostGatewayFQDN: "host.docker.internal"
-		hostGateway: hostGatewayFQDN + ":host-gateway"
+		hostGateway:     hostGatewayFQDN + ":host-gateway"
 	}
 	labels: {
 		komodoSkip: "komodo.skip": ""

@@ -28,7 +28,7 @@ komodo_mcp: {
 				TZ:                "America/Chicago"
 			}
 			expose: [_komodo_mcp.port]
-			ports: ["\(_komodo_mcp.hostPort):\(_komodo_mcp.port)"]
+			ports:  ["\(_komodo_mcp.hostPort):\(_komodo_mcp.port)"]
 
 			// —————————————————————————
 			labels: snip.services.labels.komodoSkip

@@ -16,7 +16,8 @@ _grist: {
 	opItem:       "grist"
 }
 
-grist: D={
+grist: {
+	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -32,7 +33,8 @@ grist: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "grist"
 
 		volumes: {
@@ -67,16 +69,16 @@ grist: D={
 					(_scr.GRIST_OIDC_IDP_CLIENT_ID._ID):     "${\(_scr.GRIST_OIDC_IDP_CLIENT_ID._ID):?err}"
 					(_scr.GRIST_OIDC_IDP_CLIENT_SECRET._ID): "${\(_scr.GRIST_OIDC_IDP_CLIENT_SECRET._ID):?err}"
 				}
-				expose: [_grist.port]
-				ports: ["\(_grist.port):\(_grist.port)"]
-				volumes: ["\(S.volumes.app_data._ID):/persist"]
+				expose:      [_grist.port]
+				ports:       ["\(_grist.port):\(_grist.port)"]
+				volumes:     ["\(S.volumes.app_data._ID):/persist"]
 				healthcheck: snip.services.healthcheck.nodeFetch & {#port: _grist.port, #path: "/status"}
 			}
 			cache: {
 				image: "docker.io/library/redis:\(_grist.cacheVersion)"
 
-				expose: [_grist.cachePort]
-				volumes: ["\(S.volumes.cache_data._ID):/data"]
+				expose:      [_grist.cachePort]
+				volumes:     ["\(S.volumes.cache_data._ID):/data"]
 				healthcheck: snip.services.healthcheck.redisPing
 			}
 			db: {
@@ -87,9 +89,9 @@ grist: D={
 					POSTGRES_DB:                  S.name
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose: [_grist.dbPort]
-				volumes: ["\(S.volumes.db_data._ID):/var/lib/postgresql/data"]
-				networks: ["default"]
+				expose:      [_grist.dbPort]
+				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql/data"]
+				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
 			}
 		}

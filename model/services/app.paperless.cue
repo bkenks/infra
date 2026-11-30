@@ -20,7 +20,8 @@ _paperless: {
 	bindDir:          "\(ext.dirs.host.dockerBindMounts)/apps/paperless"
 }
 
-paperless: D={
+paperless: {
+	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -34,7 +35,8 @@ paperless: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "paperless"
 		volumes: {for svcVol in ["cache_data", "db_data", "app_data", "app_media"] {
 			(svcVol): name: "paperless-\(svcVol)"
@@ -43,8 +45,8 @@ paperless: D={
 			cache: {
 				image: "docker.io/library/redis:\(_paperless.cacheVersion)"
 				environment: ALLOW_EMPTY_PASSWORD: "yes"
-				expose: [_paperless.cachePort]
-				volumes: ["\(S.volumes.cache_data._ID):/data"]
+				expose:      [_paperless.cachePort]
+				volumes:     ["\(S.volumes.cache_data._ID):/data"]
 				healthcheck: snip.services.healthcheck.redisPing
 			}
 			db: {
@@ -54,9 +56,9 @@ paperless: D={
 					POSTGRES_DB:                  S.name
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose: [_paperless.dbPort]
-				volumes: ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
-				networks: ["default"]
+				expose:      [_paperless.dbPort]
+				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
+				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
 			}
 			converter: {
@@ -69,7 +71,7 @@ paperless: D={
 				expose: [_paperless.converterPort]
 			}
 			parser: {
-				image: "docker.io/apache/tika:\(_paperless.parserVersion)"
+				image:  "docker.io/apache/tika:\(_paperless.parserVersion)"
 				expose: [_paperless.parserPort]
 			}
 			app: {
@@ -96,7 +98,7 @@ paperless: D={
 					(_scr.PAPERLESS_SECRET_KEY._ID):   "${\(_scr.PAPERLESS_SECRET_KEY._ID):?err}"
 				}
 				expose: [_paperless.port]
-				ports: ["\(_paperless.port):\(_paperless.port)"]
+				ports:  ["\(_paperless.port):\(_paperless.port)"]
 				volumes: [
 					"\(S.volumes.app_data._ID):/usr/src/paperless/data",
 					"\(S.volumes.app_media._ID):/usr/src/paperless/media",

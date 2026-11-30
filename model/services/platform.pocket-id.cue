@@ -26,7 +26,8 @@ _pocket_id: {
 	}
 }
 
-pocket_id: D={
+pocket_id: {
+	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -38,7 +39,8 @@ pocket_id: D={
 		}
 	}
 
-	compose: C={
+	compose: {
+		let C = self
 		name: "pocket-id"
 
 		secrets: (_pocket_id.encKeyRef): environment: _pocket_id.encKeyName
@@ -48,8 +50,8 @@ pocket_id: D={
 		volumes: (_pocket_id.volumes.data.ref): name: _pocket_id.volumes.data.name
 
 		services: "pocket-id": {
-			image: "pocketid/pocket-id:\(_pocket_id.version)"
-			ports: ["127.0.0.1:\(_pocket_id.hostPort):\(_pocket_id.port)"]
+			image:   "pocketid/pocket-id:\(_pocket_id.version)"
+			ports:   ["127.0.0.1:\(_pocket_id.hostPort):\(_pocket_id.port)"]
 			secrets: [_pocket_id.encKeyRef]
 			environment: {
 				APP_URL:             "https://id." + ext.domains.ktbCloud
@@ -63,14 +65,14 @@ pocket_id: D={
 
 			container_name: C.name
 			healthcheck: {
-				test: ["CMD", "/app/pocket-id", "healthcheck"]
+				test:         ["CMD", "/app/pocket-id", "healthcheck"]
 				interval:     "1m30s"
 				timeout:      "5s"
 				retries:      2
 				start_period: "10s"
 			}
 			volumes: ["\(_pocket_id.volumes.data.ref):/app/data"]
-			expose: [_pocket_id.port]
+			expose:  [_pocket_id.port]
 		}
 	}
 }

@@ -15,7 +15,9 @@ _activepieces: {
 	dbVersion: "0.8.0-pg14"
 }
 
-activepieces: D={
+activepieces: {
+	let D = self
+
 	// Automation/workflow builder (n8n alternative). Webhooks and app
 	// triggers need AP_FRONTEND_URL (https://activepieces.ktbcloud.com)
 	// reachable by third parties.
@@ -26,51 +28,52 @@ activepieces: D={
 		snip.fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                 D.fnox.providers.onepassword._ID
-			AP_ENCRYPTION_KEY: value:      "activepieces/AP_ENCRYPTION_KEY"
-			AP_JWT_SECRET: value:          "activepieces/AP_JWT_SECRET"
-			AP_POSTGRES_PASSWORD: value:   "activepieces/AP_POSTGRES_PASSWORD"
+			[_]: provider:               D.fnox.providers.onepassword._ID
+			AP_ENCRYPTION_KEY: value:    "activepieces/AP_ENCRYPTION_KEY"
+			AP_JWT_SECRET: value:        "activepieces/AP_JWT_SECRET"
+			AP_POSTGRES_PASSWORD: value: "activepieces/AP_POSTGRES_PASSWORD"
 		}
 	}
 
 	// Environment shared by the app and worker containers.
 	_env: {
-		AP_FRONTEND_URL:        "https://\(_activepieces.host)"
-		AP_POSTGRES_HOST:       D.compose.services.db.container_name
-		AP_POSTGRES_PORT:       "\(_activepieces.dbPort)"
-		AP_POSTGRES_DATABASE:   D.compose.name
-		AP_POSTGRES_USERNAME:   D.compose.name
-		AP_REDIS_HOST:          D.compose.services.cache.container_name
-		AP_REDIS_PORT:          "\(_activepieces.cachePort)"
+		AP_FRONTEND_URL:                 "https://\(_activepieces.host)"
+		AP_POSTGRES_HOST:                D.compose.services.db.container_name
+		AP_POSTGRES_PORT:                "\(_activepieces.dbPort)"
+		AP_POSTGRES_DATABASE:            D.compose.name
+		AP_POSTGRES_USERNAME:            D.compose.name
+		AP_REDIS_HOST:                   D.compose.services.cache.container_name
+		AP_REDIS_PORT:                   "\(_activepieces.cachePort)"
 		(_scr.AP_ENCRYPTION_KEY._ID):    "${\(_scr.AP_ENCRYPTION_KEY._ID):?err}"
 		(_scr.AP_JWT_SECRET._ID):        "${\(_scr.AP_JWT_SECRET._ID):?err}"
 		(_scr.AP_POSTGRES_PASSWORD._ID): "${\(_scr.AP_POSTGRES_PASSWORD._ID):?err}"
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "activepieces"
 		volumes: {for svcVol in ["app_cache", "db_data", "cache_data"] {
 			(svcVol): name: "activepieces-\(svcVol)"
 		}}
 		services: {
 			cache: {
-				image: "docker.io/library/redis:7.0.7"
-				expose: [_activepieces.cachePort]
-				volumes: ["\(S.volumes.cache_data._ID):/data"]
-				networks: ["default"]
+				image:       "docker.io/library/redis:7.0.7"
+				expose:      [_activepieces.cachePort]
+				volumes:     ["\(S.volumes.cache_data._ID):/data"]
+				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.redisPing
 			}
 			db: {
 				// pgvector is required by Activepieces; plain postgres is not supported.
 				image: "docker.io/pgvector/pgvector:\(_activepieces.dbVersion)"
 				environment: {
-					POSTGRES_USER:                S.name
-					POSTGRES_DB:                  S.name
-					POSTGRES_PASSWORD:            "${\(_scr.AP_POSTGRES_PASSWORD._ID):?err}"
+					POSTGRES_USER:     S.name
+					POSTGRES_DB:       S.name
+					POSTGRES_PASSWORD: "${\(_scr.AP_POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose: [_activepieces.dbPort]
-				volumes: ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
-				networks: ["default"]
+				expose:      [_activepieces.dbPort]
+				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
+				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
 			}
 			app: {
@@ -82,9 +85,9 @@ activepieces: D={
 				environment: D._env & {
 					AP_CONTAINER_TYPE: "APP"
 				}
-				expose: [_activepieces.port]
-				ports: ["\(_activepieces.hostPort):\(_activepieces.port)"]
-				volumes: ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
+				expose:      [_activepieces.port]
+				ports:       ["\(_activepieces.hostPort):\(_activepieces.port)"]
+				volumes:     ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
 				healthcheck: snip.services.healthcheck.nodeFetch & {#port: _activepieces.port, #path: "/api/v1/health"}
 			}
 			worker: {
@@ -97,7 +100,7 @@ activepieces: D={
 				environment: D._env & {
 					AP_CONTAINER_TYPE: "WORKER"
 				}
-				volumes: ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
+				volumes:  ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
 				networks: ["default"]
 			}
 		}

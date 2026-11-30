@@ -17,47 +17,53 @@ import (
 		vpn?:    net.IP
 		public?: net.IP
 	}
-	os:   #OS.#enum
-	kind: #Kind.#enum
-	arch: #Arch.#enum
+	os:     #OS.#enum
+	kind:   #Kind.#enum
+	arch:   #Arch.#enum
 	roles?: [...#Role.#enum]
 }
 
 #Hosts: [_]: #Host
 
-#Arch: A={
+#Arch: {
+	let A = self
 	#enum: or([for v in A {v}])
 	amd64: "amd64"
 	arm64: "arm64"
 }
 
-#Kind: K={
-	#enum: or([for v in K {v}])
+#Kind: {
+	let K = self
+	#enum:    or([for v in K {v}])
 	physical: "physical"
 	vm:       "vm"
 }
 
-#OS: OS={
-	#enum: or([for v in OS {v}])
+#OS: {
+	let OS = self
+	#enum:   or([for v in OS {v}])
 	ubuntu:  "ubuntu"
 	debian:  "debian"
 	proxmox: "proxmox"
 }
 
-#Provider: P={
+#Provider: {
+	let P = self
 	#enum: or([for v in P {v}])
 	home:  "home"
 	vultr: "vultr"
 }
 
-#Site: S={
+#Site: {
+	let S = self
 	#enum: or([for v in S {v}])
-	cvg: "cvg"
-	ord: "ord"
+	cvg:   "cvg"
+	ord:   "ord"
 }
 
-#Role: R={
-	#enum: or([for v in R {v}])
+#Role: {
+	let R = self
+	#enum:         or([for v in R {v}])
 	control_plane: "control_plane"
 	nas:           "nas"
 	media:         "media"
@@ -67,7 +73,7 @@ import (
 }
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————
-_AssignIDs: [ID=_]: {_ID: ID}
+_AssignIDs: [_]~(ID,_): {_ID: ID}
 
 #DockerCompose: dc.#Schema & {
 	name!: encoding.#Kebab

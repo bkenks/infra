@@ -8,14 +8,15 @@ import (
 _searxng: {
 	host:         "search.\(ext.domains.ktbInternal)"
 	port:         8080
-	hostPort:          8888
+	hostPort:     8888
 	cachePort:    6379
 	version:      "2026.11.6-ac11e14c5"
 	cacheVersion: "9-alpine"
 	opItem:       "searxng"
 }
 
-searxng: D={
+searxng: {
+	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -27,7 +28,8 @@ searxng: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "searxng"
 
 		volumes: {
@@ -48,7 +50,7 @@ searxng: D={
 					SEARXNG_SEARCH_FORMATS:    "html,json"
 				}
 				expose: [_searxng.port]
-				ports: ["\(_searxng.hostPort):\(_searxng.port)"]
+				ports:  ["\(_searxng.hostPort):\(_searxng.port)"]
 				volumes: [
 					// Entrypoint seeds settings.yml here on first start.
 					"\(S.volumes.app_config._ID):/etc/searxng",
@@ -69,12 +71,12 @@ searxng: D={
 				}
 			}
 			cache: {
-				image: "docker.io/valkey/valkey:\(_searxng.cacheVersion)"
+				image:   "docker.io/valkey/valkey:\(_searxng.cacheVersion)"
 				command: ["valkey-server", "--save", "300", "1", "--save", "60", "1000", "--loglevel", "warning"]
-				expose: [_searxng.cachePort]
+				expose:  [_searxng.cachePort]
 				volumes: ["\(S.volumes.cache_data._ID):/data"]
 				healthcheck: {
-					test: ["CMD", "valkey-cli", "ping"]
+					test:     ["CMD", "valkey-cli", "ping"]
 					interval: "10s"
 					timeout:  "5s"
 					retries:  5

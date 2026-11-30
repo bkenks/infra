@@ -18,7 +18,9 @@ _termix: {
 	gateway: "10.250.1.1"
 }
 
-termix: D={
+termix: {
+	let D = self
+
 	// Web SSH/RDP/VNC terminal and server manager
 	// (https://termix.ktbinternal.com, private pangolin resource; not
 	// publicly exposed). Encrypted SQLite DB, plugins and recordings live
@@ -40,7 +42,8 @@ termix: D={
 		}
 	}
 
-	compose: S={
+	compose: {
+		let S = self
 		name: "termix"
 
 		volumes: data: name: "termix-app_data"
@@ -60,8 +63,8 @@ termix: D={
 					(k): "${\(k):?err}"
 				}
 			}
-			expose: [_termix.port]
-			ports: ["\(_termix.port):\(_termix.port)"]
+			expose:  [_termix.port]
+			ports:   ["\(_termix.port):\(_termix.port)"]
 			volumes: ["\(S.volumes.data._ID):/app/data"]
 			// The image's own healthcheck uses wget, which upstream is
 			// dropping; probe the backend health endpoint with node instead.
