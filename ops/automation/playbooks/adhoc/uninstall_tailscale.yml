@@ -1,0 +1,8 @@
+---
+- name: Tailscale is logged out and uninstalled
+  hosts: all
+
+  roles:
+    - role: artis3n.tailscale.machine
+      vars:
+        state: absent

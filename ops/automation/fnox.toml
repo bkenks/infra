@@ -9,4 +9,3 @@ BACKREST_KTB_BACKUP_APP_AWS_ACCESS_KEY_ID     = { provider = "onepassword", valu
 BACKREST_KTB_BACKUP_APP_AWS_SECRET_ACCESS_KEY = { provider = "onepassword", value = "ktb-backup-app/AWS_SECRET_ACCESS_KEY" }
 BACKREST_KTB_BACKUP_APP_PASSWORD              = { provider = "onepassword", value = "ktb-backup-app/password" }
 # SYNCTHING_GUI_PASSWORD                        = { provider = "onepassword", value = "syncthing-gui/password" }
-TS_AUTHKEY                                    = { provider = "onepassword", value = "TS_AUTHKEY/credential" }

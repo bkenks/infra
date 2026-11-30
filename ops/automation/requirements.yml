@@ -9,8 +9,6 @@ collections:
     version: "5.2.0"
   - name: devsec.hardening # ssh_hardening
     version: "10.5.2"
-  - name: artis3n.tailscale # tailscale.machine
-    version: "1.2.1"
 roles:
   - name: geerlingguy.docker
     version: "8.0.0"
