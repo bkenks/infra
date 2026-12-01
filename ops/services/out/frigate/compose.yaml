@@ -29,12 +29,11 @@ services:
           - -c
           - '[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml'
         image: docker.io/library/busybox:1.37.0
-        volumes:
-          - ../../configs/frigate/config.yml:/seed/config.yml:ro
     shm_size: 512mb
     stop_grace_period: 30s
     volumes:
       - /srv/docker/bind-mounts/apps/frigate/config:/config
+      - ../../configs/frigate/config.yml:/seed/config.yml:ro
       - type: bind
         source: /mnt/frigate
         target: /media/frigate

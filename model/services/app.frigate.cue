@@ -56,11 +56,12 @@ frigate: {
 
 		services: app: {
 			image: "ghcr.io/blakeblackshear/frigate:\(_frigate.version)"
-			// Inherits the service's volumes (incl. /config); adds the seed.
+			// Inherits the service's volumes (/config and /seed). The seed is
+			// mounted on the service, not the hook: Compose 5.4 (paiki)
+			// rejects `volumes` on a pre_start hook.
 			pre_start: [{
 				image:   "docker.io/library/busybox:\(_frigate.busyboxVersion)"
 				command: ["sh", "-c", _frigate.seedScript]
-				volumes: ["\(_frigate.configs)/config.yml:/seed/config.yml:ro"]
 			}]
 			stop_grace_period: "30s"
 			// Docs: ~210MB for 2 cameras detecting at 720p, + ~50MB logs/nginx;
@@ -73,6 +74,7 @@ frigate: {
 			}
 			volumes: [
 				"\(_frigate.bindDir)/config:/config",
+				"\(_frigate.configs)/config.yml:/seed/config.yml:ro",
 				{
 					type:   "bind"
 					source: "/mnt/frigate"
