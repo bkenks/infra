@@ -14,6 +14,12 @@ _frigate: {
 	webrtcPort: 8555
 	tz:         "America/New_York"
 	bindDir:    "\(ext.dirs.host.dockerBindMounts)/apps/frigate"
+	configs:    ext.dirs.repo.configs + "/" + frigate.compose.name
+
+	busyboxVersion: "1.37.0"
+	// Copy the repo seed only when /config has no config.yml yet, so edits
+	// made in Frigate's UI are never overwritten.
+	seedScript: "[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml"
 }
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————
@@ -25,7 +31,8 @@ frigate: {
 	// Recordings/clips go to the Synology share /volume1/frigate,
 	// automounted at /mnt/frigate (nfs_mount Ansible role). /config (incl.
 	// the SQLite DB) stays on local disk: SQLite on NFS is unsafe.
-	// config.yml is UI-managed; see ops/services/README.md for the seed.
+	// config.yml is UI-managed after a one-time seed from
+	// ops/services/configs/frigate/config.yml (pre_start hook below).
 	// https://frigate.ktbinternal.com is a private pangolin resource
 	// (Pangolin client required; admins only). Pangolin terminates TLS, so
 	// Frigate's own TLS is off and the upstream is plain http.
@@ -48,7 +55,13 @@ frigate: {
 		name: "frigate"
 
 		services: app: {
-			image:             "ghcr.io/blakeblackshear/frigate:\(_frigate.version)"
+			image: "ghcr.io/blakeblackshear/frigate:\(_frigate.version)"
+			// Inherits the service's volumes (incl. /config); adds the seed.
+			pre_start: [{
+				image:   "docker.io/library/busybox:\(_frigate.busyboxVersion)"
+				command: ["sh", "-c", _frigate.seedScript]
+				volumes: ["\(_frigate.configs)/config.yml:/seed/config.yml:ro"]
+			}]
 			stop_grace_period: "30s"
 			// Docs: ~210MB for 2 cameras detecting at 720p, + ~50MB logs/nginx;
 			// 512mb fits ~4 cameras. Raise if logs show "Bus error".

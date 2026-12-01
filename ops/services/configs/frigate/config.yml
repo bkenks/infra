@@ -1,0 +1,4 @@
+# Seed only. The frigate stack's pre_start hook copies this into /config
+# when no config.yml exists there yet; after that Frigate owns the file
+# (edited from its UI) and this copy is ignored. See ops/services/README.md.
+
