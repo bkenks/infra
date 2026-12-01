@@ -6,12 +6,14 @@
     state: present
   when: nfs_mount__mounts | length > 0
 
+# No mode: once the share is mounted, the path is the share's root, which
+# the NFS server owns (Synology refuses chmod on it). New dirs still get
+# 0755 from root's umask.
 - name: Ensure the mount points exist
   become: true
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: directory
-    mode: "0755"
   loop: "{{ nfs_mount__mounts }}"
   loop_control:
     label: "{{ item.path }}"
