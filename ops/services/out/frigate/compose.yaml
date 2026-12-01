@@ -5,10 +5,9 @@ services:
     restart: unless-stopped
     container_name: frigate-app
     devices:
-      - /dev/dri:/dev/dri
+      - /dev/dri
     environment:
       TZ: America/New_York
-      FRIGATE_RTSP_PASSWORD: ${FRIGATE_RTSP_PASSWORD:?err}
     image: ghcr.io/blakeblackshear/frigate:0.18.3
     labels:
       - pangolin.private-resources.frigate.name=Frigate
@@ -23,22 +22,17 @@ services:
       - "8554:8554"
       - 8555:8555/tcp
       - 8555:8555/udp
-    pre_start:
-      - command:
-          - sh
-          - -c
-          - '[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml'
-        image: docker.io/library/busybox:1.37.0
     shm_size: 512mb
     stop_grace_period: 30s
-    tmpfs:
-      - /tmp/cache:size=1000000000
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /srv/docker/bind-mounts/apps/frigate/config:/config
-      - ../../configs/frigate/config.yml:/seed/config.yml:ro
       - type: bind
         source: /mnt/frigate
         target: /media/frigate
         bind:
           propagation: rslave
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000

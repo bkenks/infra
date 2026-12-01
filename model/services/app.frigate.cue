@@ -56,26 +56,15 @@ frigate: {
 
 		services: app: {
 			image: "ghcr.io/blakeblackshear/frigate:\(_frigate.version)"
-			// Inherits the service's volumes (/config and /seed). The seed is
-			// mounted on the service, not the hook: Compose 5.4 (paiki)
-			// rejects `volumes` on a pre_start hook.
-			pre_start: [{
-				image:   "docker.io/library/busybox:\(_frigate.busyboxVersion)"
-				command: ["sh", "-c", _frigate.seedScript]
-			}]
-			stop_grace_period: "30s"
-			// Docs: ~210MB for 2 cameras detecting at 720p, + ~50MB logs/nginx;
-			// 512mb fits ~4 cameras. Raise if logs show "Bus error".
-			shm_size: "512mb"
-			devices:  ["/dev/dri:/dev/dri"]
 			environment: {
 				TZ:                               _frigate.tz
-				(_scr.FRIGATE_RTSP_PASSWORD._ID): "${\(_scr.FRIGATE_RTSP_PASSWORD._ID):?err}"
 			}
+			stop_grace_period: "30s"
+			shm_size: "512mb"
+			devices:  ["/dev/dri"]
 			volumes: [
 				"/etc/localtime:/etc/localtime:ro",
 				"\(_frigate.bindDir)/config:/config",
-				"\(_frigate.configs)/config.yml:/seed/config.yml:ro",
 				{
 					type:   "bind"
 					source: "/mnt/frigate"
@@ -83,12 +72,12 @@ frigate: {
 					// See _stream.sharedData: survive the NAS mounting late.
 					bind: propagation: "rslave"
 				},
+				{
+					type: "tmpfs",
+					target: "/tmp/cache",
+					tmpfs: size: 1000000000
+				}
 			]
-			// Segments land here first, then move to the NAS. Service-level
-			// tmpfs, not a `type: tmpfs` volume: the pre_start runner uses
-			// volumes_from on this container, and the daemon fails a tmpfs
-			// mount point there with "get: no such volume".
-			tmpfs: ["/tmp/cache:size=1000000000"]
 			ports: [
 				"\(_frigate.uiPort):\(_frigate.uiPort)",
 				"\(_frigate.rtspPort):\(_frigate.rtspPort)",
