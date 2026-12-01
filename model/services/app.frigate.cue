@@ -83,13 +83,12 @@ frigate: {
 					// See _stream.sharedData: survive the NAS mounting late.
 					bind: propagation: "rslave"
 				},
-				{
-					// Segments land here first, then move to the NAS.
-					type:   "tmpfs"
-					target: "/tmp/cache"
-					tmpfs: size: 1000000000
-				},
 			]
+			// Segments land here first, then move to the NAS. Service-level
+			// tmpfs, not a `type: tmpfs` volume: the pre_start runner uses
+			// volumes_from on this container, and the daemon fails a tmpfs
+			// mount point there with "get: no such volume".
+			tmpfs: ["/tmp/cache:size=1000000000"]
 			ports: [
 				"\(_frigate.uiPort):\(_frigate.uiPort)",
 				"\(_frigate.rtspPort):\(_frigate.rtspPort)",

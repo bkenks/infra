@@ -31,6 +31,8 @@ services:
         image: docker.io/library/busybox:1.37.0
     shm_size: 512mb
     stop_grace_period: 30s
+    tmpfs:
+      - /tmp/cache:size=1000000000
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /srv/docker/bind-mounts/apps/frigate/config:/config
@@ -40,7 +42,3 @@ services:
         target: /media/frigate
         bind:
           propagation: rslave
-      - type: tmpfs
-        target: /tmp/cache
-        tmpfs:
-          size: 1000000000
