@@ -1,0 +1,8 @@
+---
+- name: Hosts NFS shares are configured
+  hosts: all
+
+  tasks:
+    - name: NFS shares are automounted
+      ansible.builtin.import_role:
+        name: nfs_mount
