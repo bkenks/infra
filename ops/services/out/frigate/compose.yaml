@@ -23,6 +23,14 @@ services:
       - "8554:8554"
       - 8555:8555/tcp
       - 8555:8555/udp
+    pre_start:
+      - command:
+          - sh
+          - -c
+          - '[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml'
+        image: docker.io/library/busybox:1.37.0
+        volumes:
+          - ../../configs/frigate/config.yml:/seed/config.yml:ro
     shm_size: 512mb
     stop_grace_period: 30s
     volumes:
