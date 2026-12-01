@@ -1,0 +1,38 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: frigate
+services:
+  app:
+    restart: unless-stopped
+    container_name: frigate-app
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    environment:
+      TZ: America/New_York
+      FRIGATE_RTSP_PASSWORD: ${FRIGATE_RTSP_PASSWORD:?err}
+    image: ghcr.io/blakeblackshear/frigate:0.18.3
+    labels:
+      - pangolin.private-resources.frigate.name=Frigate
+      - pangolin.private-resources.frigate.mode=http
+      - pangolin.private-resources.frigate.destination=127.0.0.1
+      - pangolin.private-resources.frigate.destination-port=8971
+      - pangolin.private-resources.frigate.full-domain=frigate.ktbinternal.com
+      - pangolin.private-resources.frigate.ssl=true
+      - pangolin.private-resources.frigate.scheme=http
+    ports:
+      - "8971:8971"
+      - "8554:8554"
+      - 8555:8555/tcp
+      - 8555:8555/udp
+    shm_size: 512mb
+    stop_grace_period: 30s
+    volumes:
+      - /srv/docker/bind-mounts/apps/frigate/config:/config
+      - type: bind
+        source: /mnt/frigate
+        target: /media/frigate
+        bind:
+          propagation: rslave
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
