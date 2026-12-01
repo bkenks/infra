@@ -67,12 +67,13 @@ frigate: {
 			// Docs: ~210MB for 2 cameras detecting at 720p, + ~50MB logs/nginx;
 			// 512mb fits ~4 cameras. Raise if logs show "Bus error".
 			shm_size: "512mb"
-			devices:  ["/dev/dri/renderD128:/dev/dri/renderD128"]
+			devices:  ["/dev/dri:/dev/dri"]
 			environment: {
 				TZ:                               _frigate.tz
 				(_scr.FRIGATE_RTSP_PASSWORD._ID): "${\(_scr.FRIGATE_RTSP_PASSWORD._ID):?err}"
 			}
 			volumes: [
+				"/etc/localtime:/etc/localtime:ro",
 				"\(_frigate.bindDir)/config:/config",
 				"\(_frigate.configs)/config.yml:/seed/config.yml:ro",
 				{
