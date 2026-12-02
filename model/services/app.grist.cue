@@ -5,7 +5,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_grist: {
+grist: {
+	let D = self
+
 	host:         "grist.\(ext.domains.ktbCloud)"
 	port:         8484
 	cachePort:    6379
@@ -14,10 +16,7 @@ _grist: {
 	dbVersion:    "16"
 	cacheVersion: "8"
 	opItem:       "grist"
-}
 
-grist: {
-	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -25,11 +24,11 @@ grist: {
 
 		secrets: {
 			[_]: provider:                       D.fnox.providers.onepassword._ID
-			GRIST_SESSION_SECRET: value:         "\(_grist.opItem)/SESSION_SECRET"
-			GRIST_DEFAULT_EMAIL: value:          "\(_grist.opItem)/DEFAULT_EMAIL"
-			POSTGRES_PASSWORD: value:            "\(_grist.opItem)/POSTGRES_PASSWORD"
-			GRIST_OIDC_IDP_CLIENT_ID: value:     "\(_grist.opItem)/OIDC_CLIENT_ID"
-			GRIST_OIDC_IDP_CLIENT_SECRET: value: "\(_grist.opItem)/OIDC_CLIENT_SECRET"
+			GRIST_SESSION_SECRET: value:         "\(D.opItem)/SESSION_SECRET"
+			GRIST_DEFAULT_EMAIL: value:          "\(D.opItem)/DEFAULT_EMAIL"
+			POSTGRES_PASSWORD: value:            "\(D.opItem)/POSTGRES_PASSWORD"
+			GRIST_OIDC_IDP_CLIENT_ID: value:     "\(D.opItem)/OIDC_CLIENT_ID"
+			GRIST_OIDC_IDP_CLIENT_SECRET: value: "\(D.opItem)/OIDC_CLIENT_SECRET"
 		}
 	}
 
@@ -45,19 +44,19 @@ grist: {
 
 		services: {
 			app: {
-				image: "docker.io/gristlabs/grist:\(_grist.version)"
+				image: "docker.io/gristlabs/grist:\(D.version)"
 				depends_on: {
 					cache: condition: "service_healthy"
 					db: condition:    "service_healthy"
 				}
 				environment: {
-					REDIS_URL:             "redis://\(S.services.cache.container_name):\(_grist.cachePort)"
-					APP_HOME_URL:          "https://\(_grist.host)"
+					REDIS_URL:             "redis://\(S.services.cache.container_name):\(D.cachePort)"
+					APP_HOME_URL:          "https://\(D.host)"
 					GRIST_FORCE_LOGIN:     "true"
 					GRIST_SERVER_EDITION:  "full"
 					TYPEORM_TYPE:          "postgres"
 					TYPEORM_HOST:          S.services.db.container_name
-					TYPEORM_PORT:          "\(_grist.dbPort)"
+					TYPEORM_PORT:          "\(D.dbPort)"
 					TYPEORM_DATABASE:      S.name
 					TYPEORM_USERNAME:      S.name
 					TYPEORM_PASSWORD:      "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
@@ -69,27 +68,27 @@ grist: {
 					(_scr.GRIST_OIDC_IDP_CLIENT_ID._ID):     "${\(_scr.GRIST_OIDC_IDP_CLIENT_ID._ID):?err}"
 					(_scr.GRIST_OIDC_IDP_CLIENT_SECRET._ID): "${\(_scr.GRIST_OIDC_IDP_CLIENT_SECRET._ID):?err}"
 				}
-				expose:      [_grist.port]
-				ports:       ["\(_grist.port):\(_grist.port)"]
+				expose:      [D.port]
+				ports:       ["\(D.port):\(D.port)"]
 				volumes:     ["\(S.volumes.app_data._ID):/persist"]
-				healthcheck: snip.services.healthcheck.nodeFetch & {#port: _grist.port, #path: "/status"}
+				healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/status"}
 			}
 			cache: {
-				image: "docker.io/library/redis:\(_grist.cacheVersion)"
+				image: "docker.io/library/redis:\(D.cacheVersion)"
 
-				expose:      [_grist.cachePort]
+				expose:      [D.cachePort]
 				volumes:     ["\(S.volumes.cache_data._ID):/data"]
 				healthcheck: snip.services.healthcheck.redisPing
 			}
 			db: {
-				image: "docker.io/library/postgres:\(_grist.dbVersion)"
+				image: "docker.io/library/postgres:\(D.dbVersion)"
 
 				environment: {
 					POSTGRES_USER:                S.name
 					POSTGRES_DB:                  S.name
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose:      [_grist.dbPort]
+				expose:      [D.dbPort]
 				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql/data"]
 				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
