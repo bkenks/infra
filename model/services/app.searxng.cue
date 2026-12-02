@@ -92,6 +92,23 @@ searxng: {
 			contents: {
 				use_default_settings: true
 
+				general: instance_name: "KTB Search"
+
+				server: image_proxy: true
+
+				search: {
+					autocomplete: "duckduckgo"
+					formats: ["html", "json"]
+				}
+
+				ui: {
+					query_in_title: true
+					infinite_scroll: true
+					results_on_new_tab: false
+				}
+
+				outgoing: request_timeout: 2.0
+
 				engines: [
 					{
 						name:     "brave"
