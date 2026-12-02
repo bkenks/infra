@@ -5,14 +5,13 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_openseo: {
+openseo: {
+	let D = self
+
 	port:    3001
 	version: "0.1.13"
 	host:    "seo.\(ext.domains.ktbInternal)"
-}
 
-openseo: {
-	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -31,12 +30,12 @@ openseo: {
 		name: "openseo"
 		volumes: app_data: name: "openseo-app_data"
 		services: app: {
-			image: "ghcr.io/every-app/open-seo:\(_openseo.version)"
+			image: "ghcr.io/every-app/open-seo:\(D.version)"
 			environment: {
 				// Required so the cloudflare:workers bindings see Compose env vars.
 				CLOUDFLARE_INCLUDE_PROCESS_ENV: "true"
-				PORT:                           "\(_openseo.port)"
-				ALLOWED_HOST:                   _openseo.host
+				PORT:                           "\(D.port)"
+				ALLOWED_HOST:                   D.host
 				// Docker mode ships no app auth; the gateway in front supplies it.
 				AUTH_MODE:                  "local_noauth"
 				OPENSEO_TELEMETRY_DISABLED: "1"
@@ -49,10 +48,10 @@ openseo: {
 				(_scr.OPENROUTER_API_KEY._ID): "${\(_scr.OPENROUTER_API_KEY._ID):-}"
 				(_scr.BETTER_AUTH_SECRET._ID): "${\(_scr.BETTER_AUTH_SECRET._ID):-}"
 			}
-			expose:      [_openseo.port]
-			ports:       ["\(_openseo.port):\(_openseo.port)"]
+			expose:      [D.port]
+			ports:       ["\(D.port):\(D.port)"]
 			volumes:     ["\(S.volumes.app_data._ID):/app/.wrangler"]
-			healthcheck: snip.services.healthcheck.nodeFetch & {#port: _openseo.port, #path: "/api/health", retries: 3, start_period: "300s"}
+			healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/api/health", retries: 3, start_period: "300s"}
 		}
 	}
 }

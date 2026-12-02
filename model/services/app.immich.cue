@@ -6,18 +6,15 @@ import (
 )
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————
-_immich: {
+immich: {
+	let D = self
+
 	port:       2283
 	version:    "v3.4.2"
 	dbImage:    "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23"
 	cacheImage: "docker.io/valkey/valkey:9@sha256:8436e10bc65c94886a91d4415b6a6dfa9cb5a306fb3b996e5bb67cd2b4854193"
 	tz:         "America/New_York"
 	bindDir:    "\(ext.dirs.host.dockerBindMounts)/apps/immich"
-}
-
-// ——————————————————————————————————————————————————————————————————————————————————————————————————
-immich: {
-	let D = self
 
 	// Photo library. Library bind-mounted from host path
 	// /mnt/immich-library. Public at https://immich.homektb.com via
@@ -44,46 +41,46 @@ immich: {
 		services: {
 			// —————————————————————————
 			app: {
-				image: "ghcr.io/immich-app/immich-server:\(_immich.version)"
+				image: "ghcr.io/immich-app/immich-server:\(D.version)"
 				depends_on: {
 					db: condition:    "service_started"
 					cache: condition: "service_started"
 				}
 				environment: {
-					TZ:                     _immich.tz
+					TZ:                     D.tz
 					REDIS_HOSTNAME:         S.services.cache.container_name
 					DB_HOSTNAME:            S.services.db.container_name
 					DB_USERNAME:            S.name
 					DB_DATABASE_NAME:       S.name
 					(_scr.DB_PASSWORD._ID): "${\(_scr.DB_PASSWORD._ID):?err}"
 				}
-				expose:  [_immich.port]
-				ports:   ["\(_immich.port):\(_immich.port)"]
+				expose:  [D.port]
+				ports:   ["\(D.port):\(D.port)"]
 				volumes: ["/mnt/immich:/data"]
 				devices: ["/dev/dri:/dev/dri"]
 			}
 
 			// —————————————————————————
 			db: {
-				image: _immich.dbImage
+				image: D.dbImage
 				environment: {
 					POSTGRES_DB:                  S.name
 					POSTGRES_USER:                S.name
 					POSTGRES_INITDB_ARGS:         "--data-checksums"
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				volumes:  ["\(_immich.bindDir)/postgres:/var/lib/postgresql/data"]
+				volumes:  ["\(D.bindDir)/postgres:/var/lib/postgresql/data"]
 				shm_size: "128m"
 			}
 
 			// —————————————————————————
-			cache: image: _immich.cacheImage
+			cache: image: D.cacheImage
 
 			// —————————————————————————
 			ml: {
-				image: "ghcr.io/immich-app/immich-machine-learning:\(_immich.version)"
-				environment: TZ: _immich.tz
-				volumes: ["\(_immich.bindDir)/model-cache:/cache"]
+				image: "ghcr.io/immich-app/immich-machine-learning:\(D.version)"
+				environment: TZ: D.tz
+				volumes: ["\(D.bindDir)/model-cache:/cache"]
 			}
 		}
 	}

@@ -6,7 +6,9 @@ import (
 )
 
 // Based on docs.termix.site/install/server/docker.
-_termix: {
+termix: {
+	let D = self
+
 	host:    "termix.\(ext.domains.ktbInternal)"
 	port:    8080
 	version: "26.11.3"
@@ -16,10 +18,6 @@ _termix: {
 	// TRUSTED_PROXIES trusts. Keep clear of Docker's 172.16.0.0/12 pool.
 	subnet:  "10.250.1.0/24"
 	gateway: "10.250.1.1"
-}
-
-termix: {
-	let D = self
 
 	// Web SSH/RDP/VNC terminal and server manager
 	// (https://termix.ktbinternal.com, private pangolin resource; not
@@ -48,14 +46,14 @@ termix: {
 
 		volumes: data: name: "termix-app_data"
 
-		networks: default: ipam: config: [{subnet: _termix.subnet, gateway: _termix.gateway}]
+		networks: default: ipam: config: [{subnet: D.subnet, gateway: D.gateway}]
 
 		services: app: {
-			image: "ghcr.io/termix-ssh/termix:\(_termix.version)"
+			image: "ghcr.io/termix-ssh/termix:\(D.version)"
 			environment: {
-				PORT: "\(_termix.port)"
+				PORT: "\(D.port)"
 				// Trust X-Forwarded-For only from the pangolin connector.
-				TRUSTED_PROXIES: _termix.gateway
+				TRUSTED_PROXIES: D.gateway
 				// Refuse to start (or write keys to the volume) without the
 				// secrets below.
 				TERMIX_REQUIRE_EXTERNAL_SECRETS: "true"
@@ -63,8 +61,8 @@ termix: {
 					(k): "${\(k):?err}"
 				}
 			}
-			expose:  [_termix.port]
-			ports:   ["\(_termix.port):\(_termix.port)"]
+			expose:  [D.port]
+			ports:   ["\(D.port):\(D.port)"]
 			volumes: ["\(S.volumes.data._ID):/app/data"]
 			// The image's own healthcheck uses wget, which upstream is
 			// dropping; probe the backend health endpoint with node instead.
