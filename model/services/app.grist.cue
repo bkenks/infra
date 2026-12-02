@@ -54,6 +54,7 @@ grist: {
 					APP_HOME_URL:          "https://\(D.host)"
 					GRIST_FORCE_LOGIN:     "true"
 					GRIST_SERVER_EDITION:  "full"
+					GRIST_MCP_ENABLED:     "true"
 					TYPEORM_TYPE:          "postgres"
 					TYPEORM_HOST:          S.services.db.container_name
 					TYPEORM_PORT:          "\(D.dbPort)"
