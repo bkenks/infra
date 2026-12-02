@@ -92,8 +92,6 @@ searxng: {
 			contents: {
 				use_default_settings: true
 
-				general: instance_name: "KTB Search"
-
 				server: image_proxy: true
 
 				search: {
