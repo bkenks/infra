@@ -14,6 +14,7 @@ services:
       APP_HOME_URL: https://grist.ktbcloud.com
       GRIST_FORCE_LOGIN: "true"
       GRIST_SERVER_EDITION: full
+      GRIST_MCP_ENABLED: "true"
       TYPEORM_TYPE: postgres
       TYPEORM_HOST: grist-db
       TYPEORM_PORT: "5432"
