@@ -5,7 +5,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_searxng: {
+searxng: {
+	let D = self
+
 	host:         "search.\(ext.domains.ktbInternal)"
 	port:         8080
 	hostPort:     8888
@@ -13,10 +15,7 @@ _searxng: {
 	version:      "2026.11.6-ac11e14c5"
 	cacheVersion: "9-alpine"
 	opItem:       "searxng"
-}
 
-searxng: {
-	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -24,7 +23,7 @@ searxng: {
 
 		secrets: {
 			[_]: provider:         D.fnox.providers.onepassword._ID
-			SEARXNG_SECRET: value: "\(_searxng.opItem)/SECRET_KEY"
+			SEARXNG_SECRET: value: "\(D.opItem)/SECRET_KEY"
 		}
 	}
 
@@ -40,17 +39,17 @@ searxng: {
 
 		services: {
 			app: {
-				image: "docker.io/searxng/searxng:\(_searxng.version)"
+				image: "docker.io/searxng/searxng:\(D.version)"
 				depends_on: cache: condition: "service_healthy"
 				environment: {
-					SEARXNG_BASE_URL:          "https://\(_searxng.host)/"
+					SEARXNG_BASE_URL:          "https://\(D.host)/"
 					(_scr.SEARXNG_SECRET._ID): "${\(_scr.SEARXNG_SECRET._ID):?err}"
-					SEARXNG_VALKEY_URL:        "valkey://\(S.services.cache.container_name):\(_searxng.cachePort)/0"
+					SEARXNG_VALKEY_URL:        "valkey://\(S.services.cache.container_name):\(D.cachePort)/0"
 					SEARXNG_LIMITER:           "false"
 					SEARXNG_SEARCH_FORMATS:    "html,json"
 				}
-				expose: [_searxng.port]
-				ports:  ["\(_searxng.hostPort):\(_searxng.port)"]
+				expose: [D.port]
+				ports:  ["\(D.hostPort):\(D.port)"]
 				volumes: [
 					// Entrypoint seeds settings.yml here on first start.
 					"\(S.volumes.app_config._ID):/etc/searxng",
@@ -62,7 +61,7 @@ searxng: {
 						"CMD",
 						"/usr/local/searxng/.venv/bin/python",
 						"-c",
-						"import urllib.request; urllib.request.urlopen('http://localhost:\(_searxng.port)/healthz')",
+						"import urllib.request; urllib.request.urlopen('http://localhost:\(D.port)/healthz')",
 					]
 					interval:     "30s"
 					timeout:      "10s"
@@ -71,9 +70,9 @@ searxng: {
 				}
 			}
 			cache: {
-				image:   "docker.io/valkey/valkey:\(_searxng.cacheVersion)"
+				image:   "docker.io/valkey/valkey:\(D.cacheVersion)"
 				command: ["valkey-server", "--save", "300", "1", "--save", "60", "1000", "--loglevel", "warning"]
-				expose:  [_searxng.cachePort]
+				expose:  [D.cachePort]
 				volumes: ["\(S.volumes.cache_data._ID):/data"]
 				healthcheck: {
 					test:     ["CMD", "valkey-cli", "ping"]

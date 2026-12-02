@@ -5,7 +5,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_pocket_id: {
+pocket_id: {
+	let D = self
+
 	version: "v2"
 	port:    1411
 	// Loopback only: reached by the bare-metal Pangolin site on this host.
@@ -24,10 +26,7 @@ _pocket_id: {
 			name: "pocket-id_data"
 		}
 	}
-}
 
-pocket_id: {
-	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -43,24 +42,24 @@ pocket_id: {
 		let C = self
 		name: "pocket-id"
 
-		secrets: (_pocket_id.encKeyRef): environment: _pocket_id.encKeyName
+		secrets: (D.encKeyRef): environment: D.encKeyName
 
-		networks: default: ipam: config: [{subnet: _pocket_id.subnet, gateway: _pocket_id.gateway}]
+		networks: default: ipam: config: [{subnet: D.subnet, gateway: D.gateway}]
 
-		volumes: (_pocket_id.volumes.data.ref): name: _pocket_id.volumes.data.name
+		volumes: (D.volumes.data.ref): name: D.volumes.data.name
 
 		services: "pocket-id": {
-			image:   "pocketid/pocket-id:\(_pocket_id.version)"
-			ports:   ["127.0.0.1:\(_pocket_id.hostPort):\(_pocket_id.port)"]
-			secrets: [_pocket_id.encKeyRef]
+			image:   "pocketid/pocket-id:\(D.version)"
+			ports:   ["127.0.0.1:\(D.hostPort):\(D.port)"]
+			secrets: [D.encKeyRef]
 			environment: {
 				APP_URL:             "https://id." + ext.domains.ktbCloud
-				TRUST_PROXY:         _pocket_id.gateway
+				TRUST_PROXY:         D.gateway
 				MAXMIND_LICENSE_KEY: ""
 				PUID:                1000
 				PGID:                1000
 
-				ENCRYPTION_KEY_FILE: "/run/secrets/\(_pocket_id.encKeyRef)"
+				ENCRYPTION_KEY_FILE: "/run/secrets/\(D.encKeyRef)"
 			}
 
 			container_name: C.name
@@ -71,8 +70,8 @@ pocket_id: {
 				retries:      2
 				start_period: "10s"
 			}
-			volumes: ["\(_pocket_id.volumes.data.ref):/app/data"]
-			expose:  [_pocket_id.port]
+			volumes: ["\(D.volumes.data.ref):/app/data"]
+			expose:  [D.port]
 		}
 	}
 }

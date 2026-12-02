@@ -5,7 +5,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_komodo: {
+komodo: {
+	let D = self
+
 	host:         "komo.\(ext.domains.ktbInternal)"
 	webhookHost:  "komo-hooks.\(ext.domains.ktbCloud)"
 	port:         9120
@@ -15,10 +17,6 @@ _komodo: {
 
 	_bm:     ext.dirs.host.dockerBindMounts
 	bindDir: _bm + "/dcm"
-}
-
-komodo: {
-	let D = self
 
 	// Deploy orchestrator core. Deployed by Ansible
 	// (ops/automation/playbooks/50_platform.yml), not by Komodo itself.
@@ -45,15 +43,15 @@ komodo: {
 		volumes: keys: name: "komodo-app_keys"
 		services: {
 			app: {
-				image: "ghcr.io/moghtech/komodo-core:\(_komodo.version)"
+				image: "ghcr.io/moghtech/komodo-core:\(D.version)"
 				init:  true
 				depends_on: db: condition: "service_started"
 				environment: {
 					TZ:                                  "Etc/UTC"
-					KOMODO_HOST:                         "https://\(_komodo.host)"
-					KOMODO_WEBHOOK_BASE_URL:             "https://\(_komodo.webhookHost)"
+					KOMODO_HOST:                         "https://\(D.host)"
+					KOMODO_WEBHOOK_BASE_URL:             "https://\(D.webhookHost)"
 					KOMODO_TITLE:                        "Komodo"
-					KOMODO_DATABASE_ADDRESS:             "\(S.services.db.container_name):\(_komodo.mongoPort)"
+					KOMODO_DATABASE_ADDRESS:             "\(S.services.db.container_name):\(D.mongoPort)"
 					(_scr.KOMODO_DATABASE_USERNAME._ID): "${\(_scr.KOMODO_DATABASE_USERNAME._ID):?err}"
 					(_scr.KOMODO_DATABASE_PASSWORD._ID): "${\(_scr.KOMODO_DATABASE_PASSWORD._ID):?err}"
 					(_scr.KOMODO_JWT_SECRET._ID):        "${\(_scr.KOMODO_JWT_SECRET._ID):?err}"
@@ -79,25 +77,25 @@ komodo: {
 					KOMODO_LOGGING_PRETTY:        "true"
 					KOMODO_PRETTY_STARTUP_CONFIG: "true"
 				}
-				ports: ["\(_komodo.port):\(_komodo.port)"]
+				ports: ["\(D.port):\(D.port)"]
 				volumes: [
 					"\(S.volumes.keys._ID):/config/keys",
-					"\(_komodo.bindDir)/komodo/data/backups:/backups",
-					"\(_komodo.bindDir)/komodo/data/syncs:/syncs",
+					"\(D.bindDir)/komodo/data/backups:/backups",
+					"\(D.bindDir)/komodo/data/syncs:/syncs",
 				]
 				labels: snip.services.labels.komodoSkip
 			}
 			db: {
-				image:   "docker.io/library/mongo:\(_komodo.mongoVersion)"
+				image:   "docker.io/library/mongo:\(D.mongoVersion)"
 				command: ["--quiet", "--wiredTigerCacheSizeGB", "0.25"]
 				environment: {
 					(_scr.MONGO_INITDB_ROOT_USERNAME._ID): "${\(_scr.MONGO_INITDB_ROOT_USERNAME._ID):?err}"
 					(_scr.MONGO_INITDB_ROOT_PASSWORD._ID): "${\(_scr.MONGO_INITDB_ROOT_PASSWORD._ID):?err}"
 				}
-				ports: ["\(_komodo.mongoPort):\(_komodo.mongoPort)"]
+				ports: ["\(D.mongoPort):\(D.mongoPort)"]
 				volumes: [
-					"\(_komodo.bindDir)/mongo/data:/data/db",
-					"\(_komodo.bindDir)/mongo/config:/data/configdb",
+					"\(D.bindDir)/mongo/data:/data/db",
+					"\(D.bindDir)/mongo/config:/data/configdb",
 				]
 				labels: snip.services.labels.komodoSkip
 			}

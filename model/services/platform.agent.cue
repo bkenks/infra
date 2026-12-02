@@ -5,12 +5,12 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_agent: {
+agent: {
+	let D = self
+
 	version: "0.58.0"
 	variant: "alpine"
-}
 
-agent: {
 	// Per-host log shipper (Vector); one instance per target host,
 	// shipping to victorialogs. Komodo names instances log-agent_<host>.
 
@@ -23,7 +23,7 @@ agent: {
 		}
 
 		services: "log-agent": {
-			image: "docker.io/timberio/vector:\(_agent.version)-\(_agent.variant)"
+			image: "docker.io/timberio/vector:\(D.version)-\(D.variant)"
 			environment: HOST: "${HOST:?err}"
 			volumes: [
 				"\(S.volumes.log_agent_buffer._ID):/var/lib/vector",

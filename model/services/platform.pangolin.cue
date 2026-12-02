@@ -7,7 +7,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_pangolin: {
+pangolin: {
+	let D = self
+
 	version:        "ee-1.27.0"
 	gerbilVersion:  "1.6.0"
 	traefikVersion: "v3.6"
@@ -16,7 +18,7 @@ _pangolin: {
 	_dbm:           ext.dirs.host.dockerBindMounts
 	configDir:      _dbm + "/pangolin/config"
 
-	configs: ext.dirs.repo.configs + "/" + pangolin.compose.name
+	configs: ext.dirs.repo.configs + "/" + D.compose.name
 
 	geoliteMirror: "https://github.com/GitSquared/node-geolite2-redist/raw/refs/heads/master/redist/"
 	initDir:       "/app/config"
@@ -35,10 +37,6 @@ _pangolin: {
 		"chmod -R 755 \(initDir)/traefik \(initDir)/letsencrypt \(initDir)/GeoLite2-*.mmdb",
 		"chmod 600 \(initDir)/letsencrypt/acme.json",
 	], " && ")
-}
-
-pangolin: {
-	let D = self
 
 	// Public ingress: gerbil tunnel + traefik proxy in front of the
 	// pangolin app.
@@ -70,22 +68,22 @@ pangolin: {
 
 			app: {
 				container_name: "pangolin"
-				image:          "docker.io/fosrl/pangolin:\(_pangolin.version)"
+				image:          "docker.io/fosrl/pangolin:\(D.version)"
 				pre_start: [{
-					image:   "docker.io/library/busybox:\(_pangolin.busyboxVersion)"
-					command: ["sh", "-c", _pangolin.initScript]
+					image:   "docker.io/library/busybox:\(D.busyboxVersion)"
+					command: ["sh", "-c", D.initScript]
 				}]
 				environment: {
 					(_scr.EMAIL_SMTP_PASS._ID): "${\(_scr.EMAIL_SMTP_PASS._ID):?err}"
 					(_scr.SERVER_SECRET._ID):   "${\(_scr.SERVER_SECRET._ID):?err}"
 				}
 				volumes: [
-					"\(_pangolin.configDir):/app/config",
-					"\(_pangolin.configs)/config.yaml:/app/config/config.yml:ro",
-					"\(_pangolin.configs)/privateConfig.yaml:/app/config/privateConfig.yml:ro",
+					"\(D.configDir):/app/config",
+					"\(D.configs)/config.yaml:/app/config/config.yml:ro",
+					"\(D.configs)/privateConfig.yaml:/app/config/privateConfig.yml:ro",
 				]
 				healthcheck: {
-					test:     ["CMD", "curl", "-f", "http://localhost:\(_pangolin.port)/api/v1/"]
+					test:     ["CMD", "curl", "-f", "http://localhost:\(D.port)/api/v1/"]
 					interval: "10s"
 					timeout:  "10s"
 					retries:  15
@@ -97,11 +95,11 @@ pangolin: {
 			}
 			tunnel: {
 				let Svc = self
-				image: "docker.io/fosrl/gerbil:\(_pangolin.gerbilVersion)"
+				image: "docker.io/fosrl/gerbil:\(D.gerbilVersion)"
 				command: [
 					"--reachableAt=http://\(Svc.container_name):3004",
 					"--generateAndSaveKeyTo=/var/config/key",
-					"--remoteConfig=http://\(S.services.app.container_name):\(_pangolin.port)/api/v1/",
+					"--remoteConfig=http://\(S.services.app.container_name):\(D.port)/api/v1/",
 				]
 				container_name: "gerbil"
 				depends_on:     _appHealthy
@@ -115,10 +113,10 @@ pangolin: {
 					"22:22",
 					"18022:18022",
 				]
-				volumes: ["\(_pangolin.configDir):/var/config"]
+				volumes: ["\(D.configDir):/var/config"]
 			}
 			proxy: {
-				image: "docker.io/library/traefik:\(_pangolin.traefikVersion)"
+				image: "docker.io/library/traefik:\(D.traefikVersion)"
 				environment: (_scr.CF_DNS_API_TOKEN._ID): "${\(_scr.CF_DNS_API_TOKEN._ID):?err}"
 				command: ["--configFile=/etc/traefik/traefik_config.yml"]
 
@@ -126,10 +124,10 @@ pangolin: {
 				depends_on:     _appHealthy
 				network_mode:   "service:\(S.services.tunnel._ID)"
 				volumes: [
-					"\(_pangolin.configs)/traefik_config.yaml:/etc/traefik/traefik_config.yml:ro",
-					"\(_pangolin.configs)/dynamic_config.yaml:/etc/traefik/dynamic_config.yml:ro",
-					"\(_pangolin.configDir)/letsencrypt:/letsencrypt",
-					"\(_pangolin.configDir)/traefik/logs:/var/log/traefik",
+					"\(D.configs)/traefik_config.yaml:/etc/traefik/traefik_config.yml:ro",
+					"\(D.configs)/dynamic_config.yaml:/etc/traefik/dynamic_config.yml:ro",
+					"\(D.configDir)/letsencrypt:/letsencrypt",
+					"\(D.configDir)/traefik/logs:/var/log/traefik",
 				]
 			}
 		}

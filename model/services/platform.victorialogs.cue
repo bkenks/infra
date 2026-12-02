@@ -4,12 +4,12 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_victorialogs: {
+victorialogs: {
+	let D = self
+
 	version:  "v1.52.0"
 	dataPath: "/victoria-logs-data"
-}
 
-victorialogs: {
 	// Central log store for the fleet. See ADR 01-02-01 (fleet log
 	// aggregation).
 
@@ -18,13 +18,13 @@ victorialogs: {
 		name: "victorialogs"
 		volumes: data: name: "victorialogs-logs_data"
 		services: logs: {
-			image: "docker.io/victoriametrics/victoria-logs:\(_victorialogs.version)"
+			image: "docker.io/victoriametrics/victoria-logs:\(D.version)"
 			command: [
-				"-storageDataPath=\(_victorialogs.dataPath)",
+				"-storageDataPath=\(D.dataPath)",
 				"-retentionPeriod=90d",
 			]
 			ports:   ["19428:9428"]
-			volumes: ["\(S.volumes.data._ID):\(_victorialogs.dataPath)"]
+			volumes: ["\(S.volumes.data._ID):\(D.dataPath)"]
 			labels:  snip.services.labels.komodoSkip
 		}
 	}

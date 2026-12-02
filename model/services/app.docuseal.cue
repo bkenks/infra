@@ -5,16 +5,15 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_docuseal: {
+docuseal: {
+	let D = self
+
 	port:      3000
 	dbPort:    5432
 	version:   "2.5.3"
 	dbVersion: "18"
 	host:      "docuseal.\(externals.domains.ktbCloud)"
-}
 
-docuseal: {
-	let D = self
 	_scr: D.fnox.secrets
 
 	fnox: {
@@ -36,27 +35,27 @@ docuseal: {
 		}
 		services: {
 			app: {
-				image: "docker.io/docuseal/docuseal:\(_docuseal.version)"
+				image: "docker.io/docuseal/docuseal:\(D.version)"
 				depends_on: db: condition: "service_healthy"
 				environment: {
-					PORT:                       "\(_docuseal.port)"
-					FORCE_SSL:                  _docuseal.host
-					DATABASE_URL:               "postgresql://rootish:${\(_scr.POSTGRES_PASSWORD._ID):?err}@\(S.services.db.container_name):\(_docuseal.dbPort)/docuseal"
+					PORT:                       "\(D.port)"
+					FORCE_SSL:                  D.host
+					DATABASE_URL:               "postgresql://rootish:${\(_scr.POSTGRES_PASSWORD._ID):?err}@\(S.services.db.container_name):\(D.dbPort)/docuseal"
 					(_scr.SECRET_KEY_BASE._ID): "${\(_scr.SECRET_KEY_BASE._ID):?err}"
 				}
-				expose:  [_docuseal.port]
-				ports:   ["\(_docuseal.port):\(_docuseal.port)"]
+				expose:  [D.port]
+				ports:   ["\(D.port):\(D.port)"]
 				volumes: ["\(S.volumes.app_data._ID):/data/docuseal"]
 			}
 			db: {
-				image: "docker.io/library/postgres:\(_docuseal.dbVersion)"
+				image: "docker.io/library/postgres:\(D.dbVersion)"
 
 				environment: {
 					POSTGRES_USER:                "rootish"
 					POSTGRES_DB:                  "docuseal"
 					(_scr.POSTGRES_PASSWORD._ID): "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose:   [_docuseal.dbPort]
+				expose:   [D.dbPort]
 				volumes:  ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
 				networks: ["default"]
 				healthcheck: {

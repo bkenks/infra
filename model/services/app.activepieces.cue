@@ -5,7 +5,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_activepieces: {
+activepieces: {
+	let D = self
+
 	host:      "activepieces.\(ext.domains.ktbCloud)"
 	hostPort:  8081
 	port:      80
@@ -13,10 +15,6 @@ _activepieces: {
 	dbPort:    5432
 	version:   "0.93.0"
 	dbVersion: "0.8.0-pg14"
-}
-
-activepieces: {
-	let D = self
 
 	// Automation/workflow builder (n8n alternative). Webhooks and app
 	// triggers need AP_FRONTEND_URL (https://activepieces.ktbcloud.com)
@@ -37,13 +35,13 @@ activepieces: {
 
 	// Environment shared by the app and worker containers.
 	_env: {
-		AP_FRONTEND_URL:                 "https://\(_activepieces.host)"
+		AP_FRONTEND_URL:                 "https://\(D.host)"
 		AP_POSTGRES_HOST:                D.compose.services.db.container_name
-		AP_POSTGRES_PORT:                "\(_activepieces.dbPort)"
+		AP_POSTGRES_PORT:                "\(D.dbPort)"
 		AP_POSTGRES_DATABASE:            D.compose.name
 		AP_POSTGRES_USERNAME:            D.compose.name
 		AP_REDIS_HOST:                   D.compose.services.cache.container_name
-		AP_REDIS_PORT:                   "\(_activepieces.cachePort)"
+		AP_REDIS_PORT:                   "\(D.cachePort)"
 		(_scr.AP_ENCRYPTION_KEY._ID):    "${\(_scr.AP_ENCRYPTION_KEY._ID):?err}"
 		(_scr.AP_JWT_SECRET._ID):        "${\(_scr.AP_JWT_SECRET._ID):?err}"
 		(_scr.AP_POSTGRES_PASSWORD._ID): "${\(_scr.AP_POSTGRES_PASSWORD._ID):?err}"
@@ -58,26 +56,26 @@ activepieces: {
 		services: {
 			cache: {
 				image:       "docker.io/library/redis:7.0.7"
-				expose:      [_activepieces.cachePort]
+				expose:      [D.cachePort]
 				volumes:     ["\(S.volumes.cache_data._ID):/data"]
 				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.redisPing
 			}
 			db: {
 				// pgvector is required by Activepieces; plain postgres is not supported.
-				image: "docker.io/pgvector/pgvector:\(_activepieces.dbVersion)"
+				image: "docker.io/pgvector/pgvector:\(D.dbVersion)"
 				environment: {
 					POSTGRES_USER:     S.name
 					POSTGRES_DB:       S.name
 					POSTGRES_PASSWORD: "${\(_scr.AP_POSTGRES_PASSWORD._ID):?err}"
 				}
-				expose:      [_activepieces.dbPort]
+				expose:      [D.dbPort]
 				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
 				networks:    ["default"]
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
 			}
 			app: {
-				image: "ghcr.io/activepieces/activepieces:\(_activepieces.version)"
+				image: "ghcr.io/activepieces/activepieces:\(D.version)"
 				depends_on: {
 					db: condition:    "service_healthy"
 					cache: condition: "service_healthy"
@@ -85,13 +83,13 @@ activepieces: {
 				environment: D._env & {
 					AP_CONTAINER_TYPE: "APP"
 				}
-				expose:      [_activepieces.port]
-				ports:       ["\(_activepieces.hostPort):\(_activepieces.port)"]
+				expose:      [D.port]
+				ports:       ["\(D.hostPort):\(D.port)"]
 				volumes:     ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
-				healthcheck: snip.services.healthcheck.nodeFetch & {#port: _activepieces.port, #path: "/api/v1/health"}
+				healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/api/v1/health"}
 			}
 			worker: {
-				image: "ghcr.io/activepieces/activepieces:\(_activepieces.version)"
+				image: "ghcr.io/activepieces/activepieces:\(D.version)"
 				depends_on: {
 					db: condition:    "service_healthy"
 					cache: condition: "service_healthy"

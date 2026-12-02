@@ -5,7 +5,9 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-_stream: {
+stream: {
+	let D = self
+
 	bazarrPort:        6767
 	plexPort:          32400
 	prowlarrPort:      9696
@@ -35,14 +37,10 @@ _stream: {
 	}
 	lsioEnv: {PUID: "1000", PGID: "1000", TZ: tz}
 	arrApiKeys: {
-		(stream._scr.RADARR_API_KEY._ID): "${\(stream._scr.RADARR_API_KEY._ID):?err}"
-		(stream._scr.SONARR_API_KEY._ID): "${\(stream._scr.SONARR_API_KEY._ID):?err}"
+		(D._scr.RADARR_API_KEY._ID): "${\(D._scr.RADARR_API_KEY._ID):?err}"
+		(D._scr.SONARR_API_KEY._ID): "${\(D._scr.SONARR_API_KEY._ID):?err}"
 	}
-	configs: ext.dirs.repo.configs + "/" + stream.compose.name
-}
-
-stream: {
-	let D = self
+	configs: ext.dirs.repo.configs + "/" + D.compose.name
 
 	// Media library and downloads live on the Synology NAS share
 	// /volume1/streaming, automounted at /mnt/streaming on paiki
@@ -69,91 +67,91 @@ stream: {
 			}
 
 			subtitles: {
-				image:       "lscr.io/linuxserver/bazarr:\(_stream.bazarrVersion)"
-				environment: _stream.lsioEnv
-				expose:      [_stream.bazarrPort]
-				ports:       ["\(_stream.bazarrPort):\(_stream.bazarrPort)"]
+				image:       "lscr.io/linuxserver/bazarr:\(D.bazarrVersion)"
+				environment: D.lsioEnv
+				expose:      [D.bazarrPort]
+				ports:       ["\(D.bazarrPort):\(D.bazarrPort)"]
 				volumes: [
-					"\(_stream.bindRoot)/bazarr/config:/config",
-					_stream.sharedData,
+					"\(D.bindRoot)/bazarr/config:/config",
+					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.bazarrPort}
+				healthcheck: snip.services.healthcheck.httpGet & {#port: D.bazarrPort}
 			}
 			seeder: {
-				image:       "ghcr.io/raydak-labs/configarr:\(_stream.configarrVersion)"
-				environment: _stream.lsioEnv & _stream.arrApiKeys
+				image:       "ghcr.io/raydak-labs/configarr:\(D.configarrVersion)"
+				environment: D.lsioEnv & D.arrApiKeys
 				volumes: [
-					"\(_stream.configs)/configarr:/app/config:ro",
-					"\(_stream.bindRoot)/configarr/repos:/app/repos",
+					"\(D.configs)/configarr:/app/config:ro",
+					"\(D.bindRoot)/configarr/repos:/app/repos",
 				]
 				depends_on: _arrsHealthy
 				restart:    "on-failure:3"
 			}
 			janitor: {
-				image:       "ghcr.io/manimatter/decluttarr:\(_stream.decluttarrVersion)"
-				environment: _stream.lsioEnv & _stream.arrApiKeys
-				volumes:     ["\(_stream.configs)/decluttarr:/app/config:ro"]
+				image:       "ghcr.io/manimatter/decluttarr:\(D.decluttarrVersion)"
+				environment: D.lsioEnv & D.arrApiKeys
+				volumes:     ["\(D.configs)/decluttarr:/app/config:ro"]
 				depends_on:  _arrsHealthy
 			}
 			media: {
-				image:       "lscr.io/linuxserver/plex:\(_stream.plexVersion)"
-				environment: {PUID: "0", PGID: "0", TZ: _stream.tz, VERSION: "docker"}
+				image:       "lscr.io/linuxserver/plex:\(D.plexVersion)"
+				environment: {PUID: "0", PGID: "0", TZ: D.tz, VERSION: "docker"}
 				volumes: [
-					"\(_stream.bindRoot)/plex/config:/config",
-					_stream.sharedData,
+					"\(D.bindRoot)/plex/config:/config",
+					D.sharedData,
 				]
 				network_mode: "host"
-				healthcheck:  snip.services.healthcheck.httpGet & {#port: _stream.plexPort, #path: "/identity"}
+				healthcheck:  snip.services.healthcheck.httpGet & {#port: D.plexPort, #path: "/identity"}
 				devices:      ["/dev/dri:/dev/dri"]
 			}
 			indexer: {
-				image:       "lscr.io/linuxserver/prowlarr:\(_stream.prowlarrVersion)"
-				environment: _stream.lsioEnv
-				expose:      [_stream.prowlarrPort]
-				ports:       ["\(_stream.prowlarrPort):\(_stream.prowlarrPort)"]
-				volumes:     ["\(_stream.bindRoot)/prowlarr/config:/config"]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.prowlarrPort, #path: "/ping"}
+				image:       "lscr.io/linuxserver/prowlarr:\(D.prowlarrVersion)"
+				environment: D.lsioEnv
+				expose:      [D.prowlarrPort]
+				ports:       ["\(D.prowlarrPort):\(D.prowlarrPort)"]
+				volumes:     ["\(D.bindRoot)/prowlarr/config:/config"]
+				healthcheck: snip.services.healthcheck.httpGet & {#port: D.prowlarrPort, #path: "/ping"}
 			}
 			movies: {
-				image:       "lscr.io/linuxserver/radarr:\(_stream.radarrVersion)"
-				environment: _stream.lsioEnv
-				expose:      [_stream.radarrPort]
-				ports:       ["\(_stream.radarrPort):\(_stream.radarrPort)"]
+				image:       "lscr.io/linuxserver/radarr:\(D.radarrVersion)"
+				environment: D.lsioEnv
+				expose:      [D.radarrPort]
+				ports:       ["\(D.radarrPort):\(D.radarrPort)"]
 				volumes: [
-					"\(_stream.bindRoot)/radarr/config:/config",
-					_stream.sharedData,
+					"\(D.bindRoot)/radarr/config:/config",
+					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.radarrPort, #path: "/ping"}
+				healthcheck: snip.services.healthcheck.httpGet & {#port: D.radarrPort, #path: "/ping"}
 			}
 			downloader: {
-				image:       "lscr.io/linuxserver/sabnzbd:\(_stream.sabnzbdVersion)"
-				environment: _stream.lsioEnv
-				expose:      [_stream.sabnzbdPort]
-				ports:       ["\(_stream.sabnzbdPort):\(_stream.sabnzbdPort)"]
+				image:       "lscr.io/linuxserver/sabnzbd:\(D.sabnzbdVersion)"
+				environment: D.lsioEnv
+				expose:      [D.sabnzbdPort]
+				ports:       ["\(D.sabnzbdPort):\(D.sabnzbdPort)"]
 				volumes: [
-					"\(_stream.bindRoot)/sabnzbd/config:/config",
-					_stream.sharedData,
+					"\(D.bindRoot)/sabnzbd/config:/config",
+					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.sabnzbdPort}
+				healthcheck: snip.services.healthcheck.httpGet & {#port: D.sabnzbdPort}
 			}
 			requests: {
-				image: "ghcr.io/seerr-team/seerr:\(_stream.seerrVersion)"
-				environment: TZ: _stream.tz
-				expose:  [_stream.seerrPort]
-				ports:   ["\(_stream.seerrPort):\(_stream.seerrPort)"]
-				volumes: ["\(_stream.bindRoot)/seerr/config:/app/config"]
+				image: "ghcr.io/seerr-team/seerr:\(D.seerrVersion)"
+				environment: TZ: D.tz
+				expose:  [D.seerrPort]
+				ports:   ["\(D.seerrPort):\(D.seerrPort)"]
+				volumes: ["\(D.bindRoot)/seerr/config:/app/config"]
 				init:    true
 			}
 			tv: {
-				image:       "lscr.io/linuxserver/sonarr:\(_stream.sonarrVersion)"
-				environment: _stream.lsioEnv
-				expose:      [_stream.sonarrPort]
-				ports:       ["\(_stream.sonarrPort):\(_stream.sonarrPort)"]
+				image:       "lscr.io/linuxserver/sonarr:\(D.sonarrVersion)"
+				environment: D.lsioEnv
+				expose:      [D.sonarrPort]
+				ports:       ["\(D.sonarrPort):\(D.sonarrPort)"]
 				volumes: [
-					"\(_stream.bindRoot)/sonarr/config:/config",
-					_stream.sharedData,
+					"\(D.bindRoot)/sonarr/config:/config",
+					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: _stream.sonarrPort, #path: "/ping"}
+				healthcheck: snip.services.healthcheck.httpGet & {#port: D.sonarrPort, #path: "/ping"}
 			}
 		}
 	}

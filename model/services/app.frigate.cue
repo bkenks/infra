@@ -6,7 +6,9 @@ import (
 )
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————
-_frigate: {
+frigate: {
+	let D = self
+
 	host:       "frigate.\(ext.domains.ktbInternal)"
 	version:    "0.18.3"
 	uiPort:     8971 // authenticated UI/API
@@ -14,17 +16,12 @@ _frigate: {
 	webrtcPort: 8555
 	tz:         "America/New_York"
 	bindDir:    "\(ext.dirs.host.dockerBindMounts)/apps/frigate"
-	configs:    ext.dirs.repo.configs + "/" + frigate.compose.name
+	configs:    ext.dirs.repo.configs + "/" + D.compose.name
 
 	busyboxVersion: "1.37.0"
 	// Copy the repo seed only when /config has no config.yml yet, so edits
 	// made in Frigate's UI are never overwritten.
 	seedScript: "[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml"
-}
-
-// ——————————————————————————————————————————————————————————————————————————————————————————————————
-frigate: {
-	let D = self
 
 	// NVR on paiki (N150). Detection runs on the iGPU via OpenVINO and
 	// decode via VAAPI; the render node is shared with stream-media (Plex).
@@ -55,21 +52,21 @@ frigate: {
 		name: "frigate"
 
 		services: app: {
-			image: "ghcr.io/blakeblackshear/frigate:\(_frigate.version)"
+			image: "ghcr.io/blakeblackshear/frigate:\(D.version)"
 			environment: {
-				TZ:                               _frigate.tz
+				TZ:                               D.tz
 			}
 			stop_grace_period: "30s"
 			shm_size: "512mb"
 			devices:  ["/dev/dri"]
 			volumes: [
 				"/etc/localtime:/etc/localtime:ro",
-				"\(_frigate.bindDir)/config:/config",
+				"\(D.bindDir)/config:/config",
 				{
 					type:   "bind"
 					source: "/mnt/frigate"
 					target: "/media/frigate"
-					// See _stream.sharedData: survive the NAS mounting late.
+					// See stream.sharedData: survive the NAS mounting late.
 					bind: propagation: "rslave"
 				},
 				{
@@ -79,17 +76,17 @@ frigate: {
 				}
 			]
 			ports: [
-				"\(_frigate.uiPort):\(_frigate.uiPort)",
-				"\(_frigate.rtspPort):\(_frigate.rtspPort)",
-				"\(_frigate.webrtcPort):\(_frigate.webrtcPort)/tcp",
-				"\(_frigate.webrtcPort):\(_frigate.webrtcPort)/udp",
+				"\(D.uiPort):\(D.uiPort)",
+				"\(D.rtspPort):\(D.rtspPort)",
+				"\(D.webrtcPort):\(D.webrtcPort)/tcp",
+				"\(D.webrtcPort):\(D.webrtcPort)/udp",
 			]
 			labels: [
 				"pangolin.private-resources.frigate.name=Frigate",
 				"pangolin.private-resources.frigate.mode=http",
 				"pangolin.private-resources.frigate.destination=\(snip.ips.loopback)",
-				"pangolin.private-resources.frigate.destination-port=\(_frigate.uiPort)",
-				"pangolin.private-resources.frigate.full-domain=\(_frigate.host)",
+				"pangolin.private-resources.frigate.destination-port=\(D.uiPort)",
+				"pangolin.private-resources.frigate.full-domain=\(D.host)",
 				"pangolin.private-resources.frigate.ssl=true",
 				"pangolin.private-resources.frigate.scheme=http",
 			]
