@@ -1,0 +1,5 @@
+# GENERATED from CUE — DO NOT EDIT.
+use_default_settings: true
+engines:
+  - name: brave
+    disabled: true

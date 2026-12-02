@@ -52,8 +52,9 @@ searxng: {
 				ports:  ["\(D.hostPort):\(D.port)"]
 				volumes: [
 					// Entrypoint seeds settings.yml here on first start.
-					"\(S.volumes.app_config._ID):/etc/searxng",
-					"\(S.volumes.app_data._ID):/var/cache/searxng",
+					"\(S.volumes.app_config._ID):/etc/searxng"
+					"./\(D.files.configSettings.filename):/etc/searxng/settings.yml"
+					"\(S.volumes.app_data._ID):/var/cache/searxng"
 				]
 				// Image ships no curl; use the app's venv Python.
 				healthcheck: {
@@ -80,6 +81,23 @@ searxng: {
 					timeout:  "5s"
 					retries:  5
 				}
+			}
+		}
+	}
+
+	files: {
+		configSettings: {
+			filename: "settings.yml"
+			format:   "yaml"
+			contents: {
+				use_default_settings: true
+
+				engines: [
+					{
+						name:     "brave"
+						disabled: true
+					}
+				]
 			}
 		}
 	}
