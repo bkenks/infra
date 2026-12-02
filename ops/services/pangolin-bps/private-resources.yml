@@ -1,0 +1,12 @@
+private-resources:
+  irresponsible-leptopelis-gramineus:
+    name: Backrest 000-015
+    mode: http
+    enabled: true
+    sites:
+      - 000-015
+    destination: 127.0.0.1
+    destination-port: 9898
+    full-domain: bak-000-015.ktbinternal.com
+    ssl: true
+    scheme: http
