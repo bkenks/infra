@@ -53,3 +53,10 @@ hosts: schema.#Hosts & {
 		arch:     schema.#Arch.amd64
 	}
 }
+
+routers: {
+	sparky: {
+		kuid: "000-06y"
+		fqdn: "\(kuid).\(ext.domains.lanKtbInternal)"
+	}
+}
