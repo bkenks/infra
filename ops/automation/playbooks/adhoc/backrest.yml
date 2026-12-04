@@ -1,0 +1,6 @@
+# ---
+# - name: Backrest is configured
+#   hosts: all
+#   tags: [backrest]
+
+#   tasks:
