@@ -14,12 +14,19 @@ gum = "latest"
 
 
 [env]
-PROMPT_PROJECT  = "{{ config_root | basename }}"
 PROMPT_MISE_ENV = "{{ mise_env | default(value=[]) | join(sep=',') }}"
+PROMPT_PROJECT  = "{{ config_root | basename }}"
 # Python
 PYTHONWARNINGS = "ignore:DSA is deprecated" # ansible-core imports DSA from cryptography>=51, which prints a harmless warning
 # Ansible
-ANSIBLE_INVENTORY        = "{{ config_root }}/inventory"
-ANSIBLE_ROLES_PATH       = "{{ config_root }}/.galaxy/roles:{{ config_root }}/roles"
 ANSIBLE_COLLECTIONS_PATH = "{{ config_root }}/.galaxy/collections:{{ config_root }}/collections"
+ANSIBLE_INVENTORY        = "{{ config_root }}/inventory"
 ANSIBLE_PIPELINING       = "True"
+ANSIBLE_ROLES_PATH       = "{{ config_root }}/.galaxy/roles:{{ config_root }}/roles"
+
+
+[tasks."fnox:pull"]
+run = "fnox sync --source onepassword --local-file --force"
+
+[tasks."lint"]
+run = "uv run ansible-lint --offline"

@@ -1,0 +1,47 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+
+[tools]
+"aqua:numtide/treefmt" = "2.6"
+cue                    = "0.18"
+lefthook               = "2.2"
+"npm:likec4"           = "1.61"
+"npm:wrangler"         = "4.170"
+opentofu               = "1.13"
+prettier               = "3.10"
+taplo                  = "0.10"
+uv                     = "0.13"
+vendir                 = "0.47"
+
+
+[vars]
+ansible_dir           = "{{config_root}}/ops/automation"
+ansible_playbooks_dir = "{{vars.ansible_dir}}/playbooks"
+config_dir            = "{{config_root}}/.config"
+
+[shell_alias]
+ans = "codium {{config_root}}/ops/automation"
+
+# —————————————————————————————————————————————————
+[tasks."repo:enable-tasks"]
+description = 'Make task scripts executable'
+run         = "fd -H -t d -g --full-path '**/.config/mise/tasks' -X chmod -R +x"
+
+[tasks."repo:format"]
+description = 'Format files'
+run         = "treefmt"
+
+[tasks."vendir:pull"]
+description = 'Sync vendored dependencies'
+run         = "vendir sync"
+
+
+# —————————————————————————————————————————————————
+[tasks."cue:vet"]
+description = 'Validate CUE files'
+run         = "cue vet -c ./..."
+
+[tasks."cue:render"]
+description = 'Render files from CUE'
+dir         = "{{ config_root }}/model"
+run         = "cue cmd render"
