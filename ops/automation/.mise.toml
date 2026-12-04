@@ -11,6 +11,7 @@ gum = "latest"
 ], expose = [
   "ansible-lint",
 ] }
+uv = "0.13"
 
 
 [env]
