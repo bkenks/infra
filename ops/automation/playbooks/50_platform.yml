@@ -21,6 +21,7 @@
       register: komodo_core__up
       changed_when: komodo_core__up.stderr is search('Creat|Recreat|Start')
 
+
 - name: Komodo Periphery runs on every host
   hosts: all
   tags: [komodo_periphery]
@@ -29,6 +30,7 @@
     - name: Komodo Periphery is installed and configured
       ansible.builtin.import_role:
         name: bpbradley.komodo
+
 
 - name: Backrest runs on every host
   hosts: all
