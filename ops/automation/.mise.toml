@@ -1,0 +1,25 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+
+[tools]
+gum = "latest"
+"pypi:ansible-core" = { version = "2.22", with = [
+  "ansible-lint>=26.11",
+  "jmespath>=1.1",
+  "netaddr>=1.3",
+  "passlib>=1.9",
+], expose = [
+  "ansible-lint",
+] }
+
+
+[env]
+PROMPT_PROJECT  = "{{ config_root | basename }}"
+PROMPT_MISE_ENV = "{{ mise_env | default(value=[]) | join(sep=',') }}"
+# Python
+PYTHONWARNINGS = "ignore:DSA is deprecated" # ansible-core imports DSA from cryptography>=51, which prints a harmless warning
+# Ansible
+ANSIBLE_INVENTORY        = "{{ config_root }}/inventory"
+ANSIBLE_ROLES_PATH       = "{{ config_root }}/.galaxy/roles:{{ config_root }}/roles"
+ANSIBLE_COLLECTIONS_PATH = "{{ config_root }}/.galaxy/collections:{{ config_root }}/collections"
+ANSIBLE_PIPELINING       = "True"

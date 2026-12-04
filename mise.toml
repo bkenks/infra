@@ -20,6 +20,8 @@ ansible_playbooks_dir = "{{vars.ansible_dir}}/playbooks"
 config_dir            = "{{config_root}}/.config"
 repo_template         = "https://github.com/bkenks/tmpl.repo"
 
+[shell_alias]
+ans = "codium {{config_root}}/ops/automation"
 
 # —————————————————————————————————————————————————
 [tasks."enable-tasks"]
@@ -29,12 +31,6 @@ run         = "fd -H -t d -g --full-path '**/.config/mise/tasks' -X chmod -R +x"
 [tasks.format]
 description = 'Format files'
 run         = "treefmt"
-
-
-# —————————————————————————————————————————————————
-[tasks."open-ansible"]
-description = 'Open Ansible configuration in VSCodium'
-run         = "codium {{config_root}}/ops/automation"
 
 
 # —————————————————————————————————————————————————

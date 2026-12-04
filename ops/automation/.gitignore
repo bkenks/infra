@@ -1,5 +1,6 @@
-.tmp/
-.ansible
+.ansible/
+.galaxy/
 .DS_Store
+.tmp/
 .venv
 **/**.local**
