@@ -10,6 +10,10 @@ dirs: {
 		syncthingSync:    share + "/sync"
 	}
 
+	nas: {
+		volume_primary: "/volume1"
+	}
+
 	repo: configs: "../../configs"
 }
 

@@ -1,0 +1,12 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: restic-repo
+services:
+  app:
+    restart: unless-stopped
+    container_name: restic-repo-app
+    image: docker.io/restic/rest-server:0.15.0
+    ports:
+      - "18000:8000"
+    volumes:
+      - /volume1/restic-repos:/data
+      - /volume1/docker/restic-repo/config/.htpasswd:/data/.htpasswd

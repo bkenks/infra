@@ -1,6 +1,5 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
-
 [tools]
 "aqua:numtide/treefmt" = "2.6"
 cue                    = "0.18"
@@ -13,35 +12,39 @@ taplo                  = "0.10"
 uv                     = "0.13"
 vendir                 = "0.47"
 
-
 [vars]
 ansible_dir           = "{{config_root}}/ops/automation"
 ansible_playbooks_dir = "{{vars.ansible_dir}}/playbooks"
 config_dir            = "{{config_root}}/.config"
+compose_files_dir     = "{{config_root}}/ops/services/out/restic-repo"
 
 [shell_alias]
 ans = "codium {{config_root}}/ops/automation"
 
 # —————————————————————————————————————————————————
 [tasks."repo:enable-tasks"]
-description = 'Make task scripts executable'
+description = "Make task scripts executable"
 run         = "fd -H -t d -g --full-path '**/.config/mise/tasks' -X chmod -R +x"
 
 [tasks."repo:format"]
-description = 'Format files'
+description = "Format files"
 run         = "treefmt"
 
 [tasks."vendir:pull"]
-description = 'Sync vendored dependencies'
+description = "Sync vendored dependencies"
 run         = "vendir sync"
-
 
 # —————————————————————————————————————————————————
 [tasks."cue:vet"]
-description = 'Validate CUE files'
+description = "Validate CUE files"
 run         = "cue vet -c ./..."
 
 [tasks."cue:render"]
-description = 'Render files from CUE'
+description = "Render files from CUE"
 dir         = "{{ config_root }}/model"
 run         = "cue cmd render"
+
+# —————————————————————————————————————————————————
+[tasks."compose:send:restic-repo"]
+dir = "{{vars.compose_files_dir}}"
+run = "rsync -avhP compose.yaml 000-04m:/volume1/docker/restic-repo/"
