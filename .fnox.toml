@@ -1,8 +1,9 @@
-[providers.onepassword]
-account = "FUKUXFLIDREQDELXYP2PALUAVY"
-type    = "1password"
-vault   = "infra"
+[providers]
+  [providers."op:personal:credential"]
+  account = "my.1password.com"
+  type    = "1password"
+  vault   = "credential"
 
 [secrets]
 GITHUB_TOKEN     = { provider = "op:personal:credential", value = "github.pat/token", description = "Github PAT" }
-PANGOLIN_API_KEY = { provider = "onepassword", value = "pangolin.blip/credential" }
+PANGOLIN_API_KEY = { provider = "op:personal:credential", value = "pangolin.personal/credential" }
