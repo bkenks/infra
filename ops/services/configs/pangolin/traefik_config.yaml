@@ -49,6 +49,40 @@ entryPoints:
     address: :22/tcp
   tcp-18022:
     address: :18022/tcp
+  # Raw game server resources: one tcp and one udp entry point per port in
+  # pterodactyl_wings.gamePorts (model/services/app.pterodactyl-wings.cue).
+  tcp-25565:
+    address: :25565/tcp
+  tcp-25566:
+    address: :25566/tcp
+  tcp-25567:
+    address: :25567/tcp
+  tcp-25568:
+    address: :25568/tcp
+  tcp-25569:
+    address: :25569/tcp
+  tcp-25570:
+    address: :25570/tcp
+  tcp-25571:
+    address: :25571/tcp
+  tcp-25572:
+    address: :25572/tcp
+  udp-25565:
+    address: :25565/udp
+  udp-25566:
+    address: :25566/udp
+  udp-25567:
+    address: :25567/udp
+  udp-25568:
+    address: :25568/udp
+  udp-25569:
+    address: :25569/udp
+  udp-25570:
+    address: :25570/udp
+  udp-25571:
+    address: :25571/udp
+  udp-25572:
+    address: :25572/udp
 serversTransport:
   insecureSkipVerify: true
 ping:

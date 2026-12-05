@@ -1,0 +1,113 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: pterodactyl-wings
+services:
+  wings:
+    restart: unless-stopped
+    container_name: pterodactyl-wings
+    environment:
+      TZ: America/New_York
+      WINGS_UID: 988
+      WINGS_GID: 988
+      WINGS_USERNAME: pterodactyl
+    image: ghcr.io/pterodactyl/wings:v1.13.6
+    labels:
+      - pangolin.public-resources.pterodactyl-wings.name=Pterodactyl Wings
+      - pangolin.public-resources.pterodactyl-wings.mode=http
+      - pangolin.public-resources.pterodactyl-wings.full-domain=wings.ktbcloud.com
+      - pangolin.public-resources.pterodactyl-wings.policy=no-auth-us
+      - pangolin.public-resources.pterodactyl-wings.targets[0].method=http
+      - pangolin.public-resources.pterodactyl-wings.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.pterodactyl-wings.targets[0].port=18443
+      - pangolin.public-resources.game-tcp-25565.name=Game 25565/tcp
+      - pangolin.public-resources.game-tcp-25565.mode=tcp
+      - pangolin.public-resources.game-tcp-25565.proxy-port=25565
+      - pangolin.public-resources.game-tcp-25565.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25565.targets[0].port=25565
+      - pangolin.public-resources.game-udp-25565.name=Game 25565/udp
+      - pangolin.public-resources.game-udp-25565.mode=udp
+      - pangolin.public-resources.game-udp-25565.proxy-port=25565
+      - pangolin.public-resources.game-udp-25565.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25565.targets[0].port=25565
+      - pangolin.public-resources.game-tcp-25566.name=Game 25566/tcp
+      - pangolin.public-resources.game-tcp-25566.mode=tcp
+      - pangolin.public-resources.game-tcp-25566.proxy-port=25566
+      - pangolin.public-resources.game-tcp-25566.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25566.targets[0].port=25566
+      - pangolin.public-resources.game-udp-25566.name=Game 25566/udp
+      - pangolin.public-resources.game-udp-25566.mode=udp
+      - pangolin.public-resources.game-udp-25566.proxy-port=25566
+      - pangolin.public-resources.game-udp-25566.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25566.targets[0].port=25566
+      - pangolin.public-resources.game-tcp-25567.name=Game 25567/tcp
+      - pangolin.public-resources.game-tcp-25567.mode=tcp
+      - pangolin.public-resources.game-tcp-25567.proxy-port=25567
+      - pangolin.public-resources.game-tcp-25567.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25567.targets[0].port=25567
+      - pangolin.public-resources.game-udp-25567.name=Game 25567/udp
+      - pangolin.public-resources.game-udp-25567.mode=udp
+      - pangolin.public-resources.game-udp-25567.proxy-port=25567
+      - pangolin.public-resources.game-udp-25567.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25567.targets[0].port=25567
+      - pangolin.public-resources.game-tcp-25568.name=Game 25568/tcp
+      - pangolin.public-resources.game-tcp-25568.mode=tcp
+      - pangolin.public-resources.game-tcp-25568.proxy-port=25568
+      - pangolin.public-resources.game-tcp-25568.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25568.targets[0].port=25568
+      - pangolin.public-resources.game-udp-25568.name=Game 25568/udp
+      - pangolin.public-resources.game-udp-25568.mode=udp
+      - pangolin.public-resources.game-udp-25568.proxy-port=25568
+      - pangolin.public-resources.game-udp-25568.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25568.targets[0].port=25568
+      - pangolin.public-resources.game-tcp-25569.name=Game 25569/tcp
+      - pangolin.public-resources.game-tcp-25569.mode=tcp
+      - pangolin.public-resources.game-tcp-25569.proxy-port=25569
+      - pangolin.public-resources.game-tcp-25569.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25569.targets[0].port=25569
+      - pangolin.public-resources.game-udp-25569.name=Game 25569/udp
+      - pangolin.public-resources.game-udp-25569.mode=udp
+      - pangolin.public-resources.game-udp-25569.proxy-port=25569
+      - pangolin.public-resources.game-udp-25569.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25569.targets[0].port=25569
+      - pangolin.public-resources.game-tcp-25570.name=Game 25570/tcp
+      - pangolin.public-resources.game-tcp-25570.mode=tcp
+      - pangolin.public-resources.game-tcp-25570.proxy-port=25570
+      - pangolin.public-resources.game-tcp-25570.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25570.targets[0].port=25570
+      - pangolin.public-resources.game-udp-25570.name=Game 25570/udp
+      - pangolin.public-resources.game-udp-25570.mode=udp
+      - pangolin.public-resources.game-udp-25570.proxy-port=25570
+      - pangolin.public-resources.game-udp-25570.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25570.targets[0].port=25570
+      - pangolin.public-resources.game-tcp-25571.name=Game 25571/tcp
+      - pangolin.public-resources.game-tcp-25571.mode=tcp
+      - pangolin.public-resources.game-tcp-25571.proxy-port=25571
+      - pangolin.public-resources.game-tcp-25571.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25571.targets[0].port=25571
+      - pangolin.public-resources.game-udp-25571.name=Game 25571/udp
+      - pangolin.public-resources.game-udp-25571.mode=udp
+      - pangolin.public-resources.game-udp-25571.proxy-port=25571
+      - pangolin.public-resources.game-udp-25571.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25571.targets[0].port=25571
+      - pangolin.public-resources.game-tcp-25572.name=Game 25572/tcp
+      - pangolin.public-resources.game-tcp-25572.mode=tcp
+      - pangolin.public-resources.game-tcp-25572.proxy-port=25572
+      - pangolin.public-resources.game-tcp-25572.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-tcp-25572.targets[0].port=25572
+      - pangolin.public-resources.game-udp-25572.name=Game 25572/udp
+      - pangolin.public-resources.game-udp-25572.mode=udp
+      - pangolin.public-resources.game-udp-25572.proxy-port=25572
+      - pangolin.public-resources.game-udp-25572.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-udp-25572.targets[0].port=25572
+    ports:
+      - "127.0.0.1:18443:443"
+      - "2022:2022"
+    tty: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/containers/:/var/lib/docker/containers/
+      - /etc/pterodactyl/:/etc/pterodactyl/
+      - /var/lib/pterodactyl/:/var/lib/pterodactyl/
+      - /var/log/pterodactyl/:/var/log/pterodactyl/
+      - /tmp/pterodactyl/:/tmp/pterodactyl/
+      - /run/wings:/run/wings
+      - /etc/ssl/certs:/etc/ssl/certs:ro

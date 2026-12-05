@@ -60,6 +60,8 @@ services:
       - "80:80"
       - "22:22"
       - "18022:18022"
+      - "25565-25572:25565-25572"
+      - 25565-25572:25565-25572/udp
     volumes:
       - /srv/docker/bind-mounts/pangolin/config:/var/config
   proxy:

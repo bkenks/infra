@@ -1,0 +1,25 @@
+# GENERATED from CUE — DO NOT EDIT.
+root = true
+
+[providers]
+[providers.onepassword]
+account = 'FUKUXFLIDREQDELXYP2PALUAVY'
+type = '1password'
+vault = 'infra'
+
+[secrets]
+[secrets.APP_KEY]
+provider = 'onepassword'
+value = 'pterodactyl/APP_KEY'
+
+[secrets.DB_PASSWORD]
+provider = 'onepassword'
+value = 'pterodactyl/DB_PASSWORD'
+
+[secrets.MAIL_PASSWORD]
+provider = 'onepassword'
+value = 'apps.pangolin/EMAIL_SMTP_PASS'
+
+[secrets.MARIADB_ROOT_PASSWORD]
+provider = 'onepassword'
+value = 'pterodactyl/DB_ROOT_PASSWORD'

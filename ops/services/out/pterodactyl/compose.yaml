@@ -1,0 +1,110 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: pterodactyl
+networks:
+  default:
+    name: pterodactyl_default
+    ipam:
+      config:
+        - subnet: 10.250.3.0/24
+          gateway: 10.250.3.1
+services:
+  app:
+    restart: unless-stopped
+    container_name: pterodactyl-app
+    depends_on:
+      cache:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    environment:
+      APP_URL: https://games.ktbcloud.com
+      APP_ENV: production
+      APP_ENVIRONMENT_ONLY: "false"
+      APP_TIMEZONE: America/New_York
+      APP_SERVICE_AUTHOR: pterodactyl@ktbcloud.com
+      TRUSTED_PROXIES: 10.250.3.1
+      HASHIDS_LENGTH: "8"
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      QUEUE_DRIVER: redis
+      REDIS_HOST: pterodactyl-cache
+      DB_HOST: pterodactyl-db
+      DB_PORT: "3306"
+      DB_DATABASE: panel
+      DB_USERNAME: pterodactyl
+      MAIL_DRIVER: smtp
+      MAIL_FROM: pterodactyl@ktbcloud.com
+      MAIL_HOST: smtp.resend.com
+      MAIL_PORT: "465"
+      MAIL_ENCRYPTION: tls
+      MAIL_USERNAME: resend
+      APP_KEY: ${APP_KEY:?err}
+      DB_PASSWORD: ${DB_PASSWORD:?err}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?err}
+    expose:
+      - 80
+    healthcheck:
+      interval: 30s
+      retries: 5
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:80/ || exit 1
+      timeout: 10s
+      start_period: 120s
+    image: ghcr.io/pterodactyl/panel:v1.15.3
+    labels:
+      - pangolin.public-resources.pterodactyl.name=Pterodactyl
+      - pangolin.public-resources.pterodactyl.mode=http
+      - pangolin.public-resources.pterodactyl.full-domain=games.ktbcloud.com
+      - pangolin.public-resources.pterodactyl.policy=no-auth-us
+      - pangolin.public-resources.pterodactyl.targets[0].method=http
+      - pangolin.public-resources.pterodactyl.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.pterodactyl.targets[0].port=18080
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - app_var:/app/var
+      - app_logs:/app/storage/logs
+  cache:
+    restart: unless-stopped
+    container_name: pterodactyl-cache
+    image: docker.io/library/redis:8
+    expose:
+      - 6379
+    healthcheck:
+      interval: 10s
+      retries: 5
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 5s
+  db:
+    restart: unless-stopped
+    container_name: pterodactyl-db
+    environment:
+      MARIADB_DATABASE: panel
+      MARIADB_USER: pterodactyl
+      MARIADB_PASSWORD: ${DB_PASSWORD:?err}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?err}
+    image: docker.io/library/mariadb:11.8
+    expose:
+      - 3306
+    healthcheck:
+      interval: 5s
+      retries: 10
+      test:
+        - CMD
+        - healthcheck.sh
+        - --connect
+        - --innodb_initialized
+      timeout: 10s
+    volumes:
+      - db_data:/var/lib/mysql
+volumes:
+  app_var:
+    name: pterodactyl-app_var
+  app_logs:
+    name: pterodactyl-app_logs
+  db_data:
+    name: pterodactyl-db_data

@@ -112,6 +112,9 @@ pangolin: {
 					"80:80",
 					"22:22",
 					"18022:18022",
+					// Raw game server resources; see pterodactyl_wings.gamePorts.
+					"\(pterodactyl_wings.gamePortRange):\(pterodactyl_wings.gamePortRange)",
+					"\(pterodactyl_wings.gamePortRange):\(pterodactyl_wings.gamePortRange)/udp",
 				]
 				volumes: ["\(D.configDir):/var/config"]
 			}
