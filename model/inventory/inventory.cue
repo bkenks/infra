@@ -12,7 +12,7 @@ hosts: schema.#Hosts & {
 		kuid:     "000-015"
 		provider: schema.#Provider.home
 		kind:     schema.#Kind.physical
-		roles:    [schema.#Role.control_plane]
+		roles:    [schema.#Role.apps]
 		os:       schema.#OS.ubuntu
 		arch:     schema.#Arch.amd64
 	}
@@ -39,7 +39,7 @@ hosts: schema.#Hosts & {
 		kuid:     "000-0d3"
 		provider: schema.#Provider.home
 		kind:     schema.#Kind.physical
-		roles:    [schema.#Role.apps]
+		roles:    [schema.#Role.control_plane, schema.#Role.apps]
 		os:       schema.#OS.ubuntu
 		arch:     schema.#Arch.amd64
 	}
