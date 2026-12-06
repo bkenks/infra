@@ -16,7 +16,9 @@
     owner: root
     group: root
     mode: "0755"
-  notify: Restart pangolin-site
+  notify:
+    - Restart pangolin-site
+    - Restart pangolin-client
 
 - name: Read the site config
   become: true
@@ -98,3 +100,7 @@
     enabled: true
     state: started
     daemon_reload: true
+
+- name: Run this host as a Pangolin client
+  when: pangolin_site__client_enabled
+  ansible.builtin.include_tasks: client.yml

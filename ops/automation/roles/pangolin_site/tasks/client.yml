@@ -1,0 +1,84 @@
+---
+# Runs this host as a Pangolin machine client next to its site. Provisioning keys
+# only bootstrap sites, so the client's id and secret are minted through the
+# Integration API from the controller, then handed to `pangolin service install
+# client`, which writes pangolin_site__client_env_file and the pangolin-client unit.
+
+- name: Read the client service environment
+  become: true
+  ansible.builtin.slurp:
+    src: "{{ pangolin_site__client_env_file }}"
+  register: pangolin_site__client_env
+  failed_when: false
+  no_log: true
+
+- name: Note whether the client is already provisioned
+  ansible.builtin.set_fact:
+    pangolin_site__client_provisioned: >-
+      {{ pangolin_site__client_env.content | default('') | b64decode
+         is search('^PANGOLIN_CLIENT_ID=.+', multiline=true) }}
+
+- name: Provision the client
+  when: not pangolin_site__client_provisioned
+  block:
+    - name: Check the Integration API settings were given
+      ansible.builtin.assert:
+        that:
+          # An empty template renders as None on ansible-core 2.19+.
+          - pangolin_site__api_key | default('', true) | length > 0
+          - pangolin_site__org_id | default('', true) | length > 0
+        fail_msg: >-
+          {{ inventory_hostname }} has no Pangolin client yet and pangolin_site__api_key or
+          pangolin_site__org_id is empty. Load the fnox environment on the controller so
+          PANGOLIN_API_KEY is exported, then re-run.
+        quiet: true
+      no_log: true
+
+    # The API hashes whatever secret it's given, so it's generated here and never read back.
+    - name: Generate the client secret
+      ansible.builtin.set_fact:
+        pangolin_site__client_secret: >-
+          {{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'digits'], length=48) }}
+      no_log: true
+
+    # Creates the client, or re-keys the one already named this: that means the host was
+    # rebuilt or an earlier run died before the install, and re-keying keeps its access
+    # grants. The API previews the next free subnet without reserving it, so throttle
+    # keeps two hosts minted in one play from being handed the same one.
+    - name: Mint the client {{ pangolin_site__client_name }}
+      delegate_to: localhost
+      become: false
+      throttle: 1
+      pangolin_client:
+        api_url: "{{ pangolin_site__api_url }}"
+        api_key: "{{ pangolin_site__api_key }}"
+        org_id: "{{ pangolin_site__org_id }}"
+        name: "{{ pangolin_site__client_name }}"
+        secret: "{{ pangolin_site__client_secret }}"
+      register: pangolin_site__client
+
+    # Writes the env file and unit, then enables and starts the service.
+    - name: Install the pangolin-client service
+      become: true
+      ansible.builtin.command:
+        argv:
+          - "{{ pangolin_site__install_dir }}/pangolin"
+          - service
+          - install
+          - client
+          - --id
+          - "{{ pangolin_site__client.client_id }}"
+          - --secret
+          - "{{ pangolin_site__client_secret }}"
+          - --endpoint
+          - "{{ pangolin_site__endpoint }}"
+      changed_when: true
+      no_log: true
+
+- name: Run the pangolin-client service
+  when: pangolin_site__client_provisioned or not ansible_check_mode
+  become: true
+  ansible.builtin.systemd_service:
+    name: pangolin-client
+    enabled: true
+    state: started

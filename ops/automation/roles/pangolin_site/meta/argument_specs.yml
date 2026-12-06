@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: Install the Pangolin CLI and run this host as a provisioned Pangolin site.
+    short_description: Install the Pangolin CLI and run this host as a provisioned Pangolin site and machine client.
     options:
       pangolin_site__version:
         type: str
@@ -40,3 +40,26 @@ argument_specs:
         type: str
         default: unix:///var/run/docker.sock
         description: Docker socket address (unix://, tcp://, http(s)://, ssh://) used when Docker is enabled.
+      pangolin_site__client_enabled:
+        type: bool
+        default: true
+        description: >-
+          Also run this host as a Pangolin machine client, installed with
+          `pangolin service install client`.
+      pangolin_site__client_name:
+        type: str
+        description: >-
+          Machine client name shown in Pangolin. Defaults to the site name. An existing
+          client with this name is re-keyed instead of minting a second one.
+      pangolin_site__api_url:
+        type: str
+        default: https://api.pangolin.net/v1
+        description: Pangolin Integration API base URL, including the version.
+      pangolin_site__org_id:
+        type: str
+        description: Pangolin organization the machine client is created in. Needed to mint a client.
+      pangolin_site__api_key:
+        type: str
+        description: >-
+          Integration API key, used from the controller to mint the machine client. Only
+          needed for hosts that have no client yet.

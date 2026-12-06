@@ -1,3 +1,6 @@
 pangolin_site__endpoint: https://pangolin.ktbcloud.com
 pangolin_site__name: "{{ kuid }}"
 pangolin_site__docker_enabled: true
+pangolin_site__api_url: https://pangolin-api.ktbcloud.com/v1
+pangolin_site__org_id: ktb-group
+pangolin_site__api_key: "{{ lookup('env', 'PANGOLIN_API_KEY') }}"
