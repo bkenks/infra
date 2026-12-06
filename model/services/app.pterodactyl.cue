@@ -17,7 +17,7 @@ pterodactyl: {
 	dbVersion:    "11.8"
 	cacheVersion: "8"
 	tz:           "America/New_York"
-	mailFrom:     "pterodactyl@\(ext.domains.ktbCloud)"
+	mailFrom:     "pterodactyl@notify.\(ext.domains.ktbCloud)"
 	opItem:       "pterodactyl"
 	// Loopback only: reached by the bare-metal Pangolin site on this host.
 	hostPort: 18080

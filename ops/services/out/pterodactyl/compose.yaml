@@ -21,7 +21,7 @@ services:
       APP_ENV: production
       APP_ENVIRONMENT_ONLY: "false"
       APP_TIMEZONE: America/New_York
-      APP_SERVICE_AUTHOR: pterodactyl@ktbcloud.com
+      APP_SERVICE_AUTHOR: pterodactyl@notify.ktbcloud.com
       TRUSTED_PROXIES: 10.250.3.1
       HASHIDS_LENGTH: "8"
       CACHE_DRIVER: redis
@@ -33,7 +33,7 @@ services:
       DB_DATABASE: panel
       DB_USERNAME: pterodactyl
       MAIL_DRIVER: smtp
-      MAIL_FROM: pterodactyl@ktbcloud.com
+      MAIL_FROM: pterodactyl@notify.ktbcloud.com
       MAIL_HOST: smtp.resend.com
       MAIL_PORT: "465"
       MAIL_ENCRYPTION: tls
