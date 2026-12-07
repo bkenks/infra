@@ -46,13 +46,13 @@ postgres_client_sites: {
 			healthcheck: snip.services.healthcheck.pgIsReady & {#user: "\"$$\(_scr.POSTGRES_USER._ID)\""}
 			ports:       ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
 			labels: [
-				"pangolin.public-resources.game-dashboard.name=Postgres Client Sites",
-				"pangolin.public-resources.game-dashboard.mode=http",
-				"pangolin.public-resources.game-dashboard.full-domain=\(D.host)",
-				"pangolin.public-resources.game-dashboard.policy=\(snip.pangolin.policies.auth_pocket_id_us)",
-				"pangolin.public-resources.game-dashboard.targets[0].method=http",
-				"pangolin.public-resources.game-dashboard.targets[0].hostname=\(snip.ips.loopback)",
-				"pangolin.public-resources.game-dashboard.targets[0].port=\(D.ports.external)",
+				"pangolin.private-resources.postgres-client-sites.name=Postgres Client Sites",
+				"pangolin.private-resources.postgres-client-sites.mode=http",
+				"pangolin.private-resources.postgres-client-sites.destination=\(snip.ips.loopback)",
+				"pangolin.private-resources.postgres-client-sites.destination-port=\(D.ports.external)",
+				"pangolin.private-resources.postgres-client-sites.full-domain=\(D.host)",
+				"pangolin.private-resources.postgres-client-sites.ssl=true",
+				"pangolin.private-resources.postgres-client-sites.scheme=http",
 			]
 
 			// ── RESOURCES ──────────────────────
