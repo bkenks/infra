@@ -10,7 +10,7 @@ postgres_client_sites: {
 	version: "16-alpine"
 	ports: {
 		internal: 5432
-		external: 185432
+		external: 18032
 	}
 
 	_scr: D.fnox.secrets
