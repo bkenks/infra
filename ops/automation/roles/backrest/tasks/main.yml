@@ -30,5 +30,32 @@
   become: true
   notify: Restart Backrest
 
+- name: Read the current Backrest config
+  ansible.builtin.slurp:
+    src: "{{ backrest__config_path }}"
+  register: backrest__config_file
+  failed_when: false
+  check_mode: false
+  no_log: true
+
+- name: Keep the current Backrest config
+  ansible.builtin.set_fact:
+    backrest__config_current: >-
+      {{ backrest__config_file.content | b64decode | from_json
+         if backrest__config_file.content is defined else {} }}
+  no_log: true
+
+# A new host has no instance ID until it is set in the UI's first-run setup,
+# and Backrest never lets it change afterwards. So the role leaves config.json
+# alone until that's done.
+- name: Report that Backrest is waiting for first-run setup
+  ansible.builtin.debug:
+    msg: >-
+      Backrest on {{ inventory_hostname }} has no instance ID yet, so its
+      config was left alone. Finish first-run setup in the UI
+      ({{ backrest__listen }}), then re-run to apply the managed repos and plans.
+  when: backrest__config_current.instance | default('') | length == 0
+
 - name: Ensure Backrest is configured
-  ansible.builtin.import_tasks: config.yml
+  ansible.builtin.include_tasks: config.yml
+  when: backrest__config_current.instance | default('') | length > 0

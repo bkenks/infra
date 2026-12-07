@@ -7,6 +7,9 @@
 # Backrest reads config.json once at startup and saves its in-memory copy on
 # every UI change, so the file is only written while the service is stopped.
 # If Backrest doesn't come back up, the previous file is restored.
+#
+# main.yml only includes this once config.json exists with an instance ID, so
+# there is always a previous file to compare against and roll back to.
 
 - name: Ensure every managed Backrest repo has its secrets
   ansible.builtin.assert:
@@ -28,19 +31,6 @@
       {{ repo.id | default('?') }}{{ ', ' if not loop.last }}
       {%- endfor -%}
 
-- name: Ensure the Backrest config directory exists
-  ansible.builtin.file:
-    path: "{{ backrest__config_path | dirname }}"
-    state: directory
-    mode: "0700"
-
-- name: Read the current Backrest config
-  ansible.builtin.slurp:
-    src: "{{ backrest__config_path }}"
-  register: backrest__config_file
-  failed_when: false
-  check_mode: false
-
 - name: Compose the Backrest config
   ansible.builtin.command:
     argv:
@@ -48,9 +38,7 @@
       - "{{ lookup('ansible.builtin.file', 'compose.jq') }}"
     stdin: >-
       {{ {
-           'config': backrest__config_file.content | b64decode | from_json
-                     if backrest__config_file.content is defined else none,
-           'seed': backrest__config_seed,
+           'config': backrest__config_current,
            'repos': backrest__repos,
            'plans': backrest__plans,
            'repos_absent': backrest__repos_absent,
@@ -85,7 +73,6 @@
         dest: "{{ backrest__config_path }}.ansible-prev"
         remote_src: true
         mode: "0600"
-      when: backrest__config_file.content is defined
       no_log: true
 
     - name: Stop Backrest so it can't overwrite the new config
@@ -125,14 +112,7 @@
         dest: "{{ backrest__config_path }}"
         remote_src: true
         mode: "0600"
-      when: backrest__config_file.content is defined
       no_log: true
-
-    - name: Remove the rejected Backrest config
-      ansible.builtin.file:
-        path: "{{ backrest__config_path }}"
-        state: absent
-      when: backrest__config_file.content is not defined
 
     - name: Restart Backrest on the previous config
       ansible.builtin.systemd_service:

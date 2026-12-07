@@ -20,12 +20,16 @@ service user, mode `0600`, because it holds repo secrets). The role owns parts o
 that file and leaves the rest to the UI. The decision is in
 `docs/adr/03-01-02-backrest-config-ownership.md`.
 
-| What                                                            | Owner            | On each run                     |
-| --------------------------------------------------------------- | ---------------- | ------------------------------- |
-| Repos in `backrest__repos`, plans in `backrest__plans`          | Ansible          | Replaced whole, matched by `id` |
-| Ids in `backrest__repos_absent` / `backrest__plans_absent`      | Ansible          | Deleted                         |
-| Keys in `backrest__config_seed` (`version`, `instance`, `auth`) | Ansible, then UI | Written only if missing         |
-| Every other repo, plan and key                                  | UI               | Left alone                      |
+On a new host the role installs Backrest and stops there. It doesn't touch
+`config.json` until the file exists and has an instance ID, which you set in the
+UI's first-run setup (Backrest never lets the instance ID change afterwards).
+Finish that setup, then re-run the role to apply the managed repos and plans.
+
+| What                                                       | Owner   | On each run                     |
+| ---------------------------------------------------------- | ------- | ------------------------------- |
+| Repos in `backrest__repos`, plans in `backrest__plans`     | Ansible | Replaced whole, matched by `id` |
+| Ids in `backrest__repos_absent` / `backrest__plans_absent` | Ansible | Deleted                         |
+| Every other repo, plan and key                             | UI      | Left alone                      |
 
 A UI edit to a managed repo or plan is reverted on the next run. To keep it, copy
 it into the vars. Repos and plans made in the UI under their own ids are never

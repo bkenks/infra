@@ -1,11 +1,10 @@
 # Builds the Backrest config Ansible wants from the one on disk.
 #
-# Input:  {config, seed, repos, plans, repos_absent, plans_absent}
-#         config is the parsed config.json, or null when there is none yet.
+# Input:  {config, repos, plans, repos_absent, plans_absent}
+#         config is the parsed config.json.
 # Output: {changed, drift, config}
 #
 # Ownership:
-#   - seed keys are written only when the config lacks them.
 #   - repos/plans listed by Ansible replace the entry with the same id, whole.
 #   - ids in *_absent are removed.
 #   - every other key, repo and plan is left exactly as Backrest wrote it.
@@ -29,8 +28,8 @@ def upsert($items; $absent):
       end);
 
 . as $in
-| ($in.config // {}) as $have
-| ($in.seed + $have
+| $in.config as $have
+| ($have
    | .repos = ((.repos // []) | upsert($in.repos; $in.repos_absent))
    | .plans = ((.plans // []) | upsert($in.plans; $in.plans_absent))
   ) as $want
@@ -46,7 +45,6 @@ def upsert($items; $absent):
 {
   changed: (($have | del(.modno) | prune) != ($want | del(.modno) | prune)),
   drift: {
-    seed: [$in.seed | keys[] | select($have[.] == null)],
     repos: drift("repos"; $in.repos; $in.repos_absent),
     plans: drift("plans"; $in.plans; $in.plans_absent)
   },
