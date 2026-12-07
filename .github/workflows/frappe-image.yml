@@ -1,0 +1,29 @@
+name: Frappe image
+
+# Builds the custom Frappe image (ERPNext + CRM, see
+# ops/services/frappe/apps.json) and pushes it to ghcr.io/bkenks/infra/frappe.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/frappe-image.yml
+      - ops/services/frappe/Containerfile
+      - ops/services/frappe/apps.json
+      - ops/services/vendor/frappe/resources/core/**
+  # Manual rebuild, to pick up new commits on the app branches.
+  workflow_dispatch:
+
+jobs:
+  docker:
+    uses: ktb-soft/workflows/.github/workflows/docker-publish.yml@main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image-name: bkenks/infra/frappe
+      context: ops/services
+      dockerfile: ops/services/frappe/Containerfile
+      # The apps are cloned from moving branches, so never reuse the cached
+      # bench layer from an earlier run.
+      build-args: |
+        CACHE_BUST=${{ github.run_id }}
