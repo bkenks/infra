@@ -18,13 +18,6 @@ services:
         - CMD-SHELL
         - pg_isready --username="$$POSTGRES_USER"
       timeout: 10s
-    labels:
-      - pangolin.private-resources.pg-client-sites.name=Postgres Client Sites
-      - pangolin.private-resources.pg-client-sites.mode=host
-      - pangolin.private-resources.pg-client-sites.destination=127.0.0.1
-      - pangolin.private-resources.pg-client-sites.destination-port=18032
-      - pangolin.private-resources.pg-client-sites.alias=pg-client-sites.ktbinternal.com
-      - pangolin.private-resources.pg-client-sites.tcp-ports=18032
     networks:
       db:
         aliases:

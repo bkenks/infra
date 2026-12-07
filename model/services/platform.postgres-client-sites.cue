@@ -46,15 +46,6 @@ postgres_client_sites: {
 			// ── CONTAINER ──────────────────────
 			healthcheck: snip.services.healthcheck.pgIsReady & {#user: "\"$$\(_scr.POSTGRES_USER._ID)\""}
 			ports:       ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
-			labels: [
-				"pangolin.private-resources.pg-client-sites.name=Postgres Client Sites",
-				"pangolin.private-resources.pg-client-sites.mode=host",
-				"pangolin.private-resources.pg-client-sites.destination=\(snip.ips.loopback)",
-				"pangolin.private-resources.pg-client-sites.destination-port=\(D.ports.external)",
-				"pangolin.private-resources.pg-client-sites.alias=\(D.host)",
-				"pangolin.private-resources.pg-client-sites.tcp-ports=18032",
-				// "pangolin.private-resources.pg-client-sites.udp-ports=",
-			]
 
 			// ── RESOURCES ──────────────────────
 			volumes: ["\(S.volumes.db._ID):/var/lib/postgresql/data"]
