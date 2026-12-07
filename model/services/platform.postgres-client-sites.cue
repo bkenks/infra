@@ -53,7 +53,7 @@ postgres_client_sites: {
 				"pangolin.private-resources.pg-client-sites.destination-port=\(D.ports.external)",
 				"pangolin.private-resources.pg-client-sites.alias=\(D.host)",
 				"pangolin.private-resources.pg-client-sites.tcp-ports=18032",
-				"pangolin.private-resources.pg-client-sites.udp-ports=",
+				// "pangolin.private-resources.pg-client-sites.udp-ports=",
 			]
 
 			// ── RESOURCES ──────────────────────

@@ -25,7 +25,6 @@ services:
       - pangolin.private-resources.pg-client-sites.destination-port=18032
       - pangolin.private-resources.pg-client-sites.alias=pg-client-sites.ktbinternal.com
       - pangolin.private-resources.pg-client-sites.tcp-ports=18032
-      - pangolin.private-resources.pg-client-sites.udp-ports=
     networks:
       db:
         aliases:
