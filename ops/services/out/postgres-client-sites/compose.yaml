@@ -18,6 +18,14 @@ services:
         - CMD-SHELL
         - pg_isready --username="$$POSTGRES_USER"
       timeout: 10s
+    labels:
+      - pangolin.public-resources.game-dashboard.name=Postgres Client Sites
+      - pangolin.public-resources.game-dashboard.mode=http
+      - pangolin.public-resources.game-dashboard.full-domain=postgres-client-sites
+      - pangolin.public-resources.game-dashboard.policy=auth-pocket-id-us
+      - pangolin.public-resources.game-dashboard.targets[0].method=http
+      - pangolin.public-resources.game-dashboard.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.game-dashboard.targets[0].port=18032
     networks:
       db:
         aliases:
