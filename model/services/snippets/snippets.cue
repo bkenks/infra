@@ -65,3 +65,10 @@ services: {
 		dockerSock: "/var/run/docker.sock:/var/run/docker.sock"
 	}
 }
+
+pangolin: {
+	policies: {
+		auth_pocket_id_us: "auth-pocket-id-us"
+		no_auth_us: "no-auth-us"
+	}
+}

@@ -12,6 +12,7 @@ postgres_client_sites: {
 		internal: 5432
 		external: 18032
 	}
+	host: "postgres-client-sites"
 
 	_scr: D.fnox.secrets
 
@@ -43,11 +44,20 @@ postgres_client_sites: {
 
 			// ── CONTAINER ──────────────────────
 			healthcheck: snip.services.healthcheck.pgIsReady & {#user: "\"$$\(_scr.POSTGRES_USER._ID)\""}
-			ports: ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
+			ports:       ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
+			labels: [
+				"pangolin.public-resources.game-dashboard.name=Postgres Client Sites",
+				"pangolin.public-resources.game-dashboard.mode=http",
+				"pangolin.public-resources.game-dashboard.full-domain=\(D.host)",
+				"pangolin.public-resources.game-dashboard.policy=\(snip.pangolin.policies.auth_pocket_id_us)",
+				"pangolin.public-resources.game-dashboard.targets[0].method=http",
+				"pangolin.public-resources.game-dashboard.targets[0].hostname=\(snip.ips.loopback)",
+				"pangolin.public-resources.game-dashboard.targets[0].port=\(D.ports.external)",
+			]
 
 			// ── RESOURCES ──────────────────────
-			volumes:  ["\(S.volumes.db._ID):/var/lib/postgresql/data"]
-			networks: (S.networks.db._ID): aliases: ["postgres-client-sites"]
+			volumes: ["\(S.volumes.db._ID):/var/lib/postgresql/data"]
+			networks: (S.networks.db._ID): aliases: [D.host]
 		}
 	}
 }
