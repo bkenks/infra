@@ -49,7 +49,7 @@ postgres_client_sites: {
 
 			// ── RESOURCES ──────────────────────
 			volumes: ["\(S.volumes.db._ID):/var/lib/postgresql/data"]
-			networks: (S.networks.db._ID): aliases: [D.host]
+			networks: (S.networks.db._ID): aliases: ["pg-client-sites"]
 		}
 	}
 }

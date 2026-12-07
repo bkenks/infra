@@ -21,7 +21,7 @@ services:
     networks:
       db:
         aliases:
-          - pg-client-sites.ktbinternal.com
+          - pg-client-sites
     ports:
       - "127.0.0.1:18032:5432"
     volumes:
