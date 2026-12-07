@@ -1,5 +1,7 @@
 # Backrest config ownership
 
+Superseded by `03-01-03-backrest-config-in-ui.md`.
+
 ## Context
 
 Backrest keeps its whole configuration (repos, plans, auth, multihost peers) in one `config.json`, and its web UI edits the same file. Backrest reads the file once at startup, holds it in memory, and writes that copy back on every UI save. A file edited while Backrest runs is therefore lost on the next UI save.
