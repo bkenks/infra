@@ -8,7 +8,10 @@ postgres_client_sites: {
 	let D = self
 
 	version: "16-alpine"
-	port:    5432
+	ports: {
+		internal: 5432
+		external: 185432
+	}
 
 	_scr: D.fnox.secrets
 
@@ -40,6 +43,7 @@ postgres_client_sites: {
 
 			// ── CONTAINER ──────────────────────
 			healthcheck: snip.services.healthcheck.pgIsReady & {#user: "\"$$\(_scr.POSTGRES_USER._ID)\""}
+			ports: ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
 
 			// ── RESOURCES ──────────────────────
 			volumes:  ["\(S.volumes.db._ID):/var/lib/postgresql/data"]

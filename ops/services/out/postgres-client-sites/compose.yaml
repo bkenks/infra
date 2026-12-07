@@ -22,6 +22,8 @@ services:
       db:
         aliases:
           - postgres-client-sites
+    ports:
+      - "127.0.0.1:185432:5432"
     volumes:
       - db:/var/lib/postgresql/data
 volumes:
