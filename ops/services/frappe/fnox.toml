@@ -9,4 +9,7 @@ vault   = "infra"
 
 [secrets]
 DB_PASSWORD     = { provider = "onepassword", value = "frappe/DB_PASSWORD" }
-ERPNEXT_VERSION = { default = "v16.50.0" }
+# Custom image (ERPNext + CRM, see apps.json), built by
+# .github/workflows/frappe-image.yml. Bump the tag after a rebuild.
+CUSTOM_IMAGE = { default = "ghcr.io/bkenks/infra/frappe" }
+CUSTOM_TAG   = { default = "sha-1df2176" }
