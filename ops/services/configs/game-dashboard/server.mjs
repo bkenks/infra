@@ -434,15 +434,41 @@ const HEADERS = {
   "Cache-Control": "no-store",
   "Content-Security-Policy":
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; " +
-    "img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; " +
-    "frame-ancestors 'none'",
+    "img-src data:; font-src 'self'; connect-src 'self'; base-uri 'none'; " +
+    "form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
 
-function reply(req, res, status, type, body) {
-  res.writeHead(status, { ...HEADERS, "Content-Type": type });
+function reply(req, res, status, type, body, headers = {}) {
+  res.writeHead(status, { ...HEADERS, "Content-Type": type, ...headers });
   res.end(req.method === "HEAD" ? undefined : body);
+}
+
+// The page is set in Switzer. Its licence allows self-hosting but not
+// redistribution, so the file can't be committed to a public repo. Fetch it
+// from Fontshare, its distributor, and serve it from memory instead. Until
+// that works the page falls back to the system font.
+const FONT_CSS = "https://api.fontshare.com/v2/css?f[]=switzer@1";
+const FONT_RETRY_MS = 10 * 60_000;
+let font = null;
+
+async function loadFont() {
+  try {
+    const signal = AbortSignal.timeout(15_000);
+    const css = await fetch(FONT_CSS, { signal });
+    const url = (await css.text()).match(
+      /\/\/cdn\.fontshare\.com\/[^'")\s]+\.woff2/,
+    );
+    if (!css.ok || !url) throw new Error("no woff2 in the font stylesheet");
+    const file = await fetch(`https:${url[0]}`, { signal });
+    if (!file.ok) throw new Error(`HTTP ${file.status}`);
+    font = Buffer.from(await file.arrayBuffer());
+    console.log(`font: loaded (${font.length} bytes)`);
+  } catch (err) {
+    console.error(`font: ${err.message}, retrying later`);
+    setTimeout(loadFont, FONT_RETRY_MS);
+  }
 }
 
 async function main() {
@@ -463,6 +489,10 @@ async function main() {
       reply(req, res, 200, "text/html; charset=utf-8", page);
     } else if (pathname === "/api/status") {
       reply(req, res, 200, "application/json", JSON.stringify(snapshot()));
+    } else if (pathname === "/fonts/switzer.woff2" && font) {
+      reply(req, res, 200, "font/woff2", font, {
+        "Cache-Control": "public, max-age=86400",
+      });
     } else if (pathname === "/healthz") {
       reply(req, res, 200, "text/plain", "ok");
     } else {
@@ -477,6 +507,7 @@ async function main() {
     process.on(signal, () => process.exit(0));
   }
 
+  loadFont();
   await refreshPanel();
   await refreshLive();
   every(config.panelIntervalMs, refreshPanel);

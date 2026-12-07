@@ -28,7 +28,9 @@ game_dashboard: {
 	// The app lists servers with a read-only application API key, over the
 	// panel's public address. That API doesn't report whether a server is
 	// running, so the app queries each game server itself at the address
-	// players use, which also proves the pangolin game ports work.
+	// players use, which also proves the pangolin game ports work. It also
+	// downloads the page's typeface from Fontshare at startup, because the
+	// font's licence keeps it out of this public repo.
 
 	_scr: D.fnox.secrets
 
