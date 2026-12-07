@@ -1,0 +1,29 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: postgres-client-sites
+networks:
+  db:
+    name: postgres-client-sites
+services:
+  db:
+    restart: unless-stopped
+    container_name: postgres-client-sites-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?err}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
+    image: docker.io/library/postgres:16-alpine
+    healthcheck:
+      interval: 5s
+      retries: 10
+      test:
+        - CMD-SHELL
+        - pg_isready --username="$$POSTGRES_USER"
+      timeout: 10s
+    networks:
+      db:
+        aliases:
+          - postgres-client-sites
+    volumes:
+      - db:/var/lib/postgresql/data
+volumes:
+  db:
+    name: postgres-client-sites_db

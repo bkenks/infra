@@ -6,6 +6,39 @@ every `mise run cue:render`, so don't put docs there.
 
 ## Post-deploy setup
 
+### Postgres (odin)
+
+Shared database server for the client sites on `odin`. It isn't published on
+the host; a site's stack joins the external `postgres_clients` network and
+connects to `postgres-db:5432`.
+
+The superuser's name and password are the `POSTGRES_USER` and
+`POSTGRES_PASSWORD` fields of the `ktb.websites.postgres` item in the `infra`
+1Password vault. Sites never use them. Postgres only reads them when it
+creates the data directory, on the first start. Changing the item after that
+does nothing until you also change the role inside Postgres.
+
+Each site gets its own role and database, named after the site. Create them
+before the site's first deploy, with the site's password from its own
+1Password item (for Mind Weight & Wellness: role and database `mww`,
+password `POSTGRES_PASSWORD` in `client.mww.prod`).
+Use hex passwords, because sites put them into a connection URL.
+
+```shell
+docker exec -it postgres-db sh -c 'psql -U "$POSTGRES_USER" -d postgres'
+```
+
+```sql
+CREATE ROLE mww LOGIN;
+\password mww
+CREATE DATABASE mww OWNER mww;
+REVOKE CONNECT ON DATABASE mww FROM PUBLIC;
+```
+
+`\password` asks for the password, so it stays out of the shell history. The
+`REVOKE` stops other sites' roles from connecting to this database; its owner
+can still connect.
+
 ### NetBox
 
 Runs on `littlebuddy` and is served at <https://netbox.ktbcloud.com>.
