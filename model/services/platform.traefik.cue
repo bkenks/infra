@@ -25,7 +25,7 @@ traefik: {
 
 		secrets: {
 			[_]: provider:           D.fnox.providers.onepassword._ID
-			CF_DNS_API_TOKEN: value: "traefik/CF_DNS_API_TOKEN"
+			CF_DNS_API_TOKEN: value: "cloudflare.api-token.mww.dns/API_TOKEN"
 		}
 	}
 

@@ -10,4 +10,4 @@ vault = 'infra'
 [secrets]
 [secrets.CF_DNS_API_TOKEN]
 provider = 'onepassword'
-value = 'traefik/CF_DNS_API_TOKEN'
+value = 'cloudflare.api-token.mww.dns/API_TOKEN'

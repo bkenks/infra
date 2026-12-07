@@ -191,9 +191,11 @@ and `itflow-app_data` volumes, plus the two keys above.
 
 Runs on `odin` as its public proxy on ports 80 and 443. This is a separate
 Traefik from the one in the `pangolin` stack on `pango`. Certificates come
-from Let's Encrypt over Cloudflare DNS, using the `CF_DNS_API_TOKEN` field of
-the `traefik` item in the `infra` 1Password vault, the same token Pangolin
-uses. Plain http redirects to https.
+from Let's Encrypt over Cloudflare DNS, using the `API_TOKEN` field of the
+`cloudflare.api-token.mww.dns` item in the `infra` 1Password vault. That token
+only covers `mindweightwellnesspro.com` (Zone Read and DNS Edit), so Traefik
+can't get certificates for any other domain until the token's policy includes
+it. Plain http redirects to https.
 
 Traefik only routes containers that opt in. To put a stack on `odin` behind
 it, in the stack's CUE:
