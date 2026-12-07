@@ -16,6 +16,8 @@ const config = {
   panelUrl: (process.env.PTERO_URL ?? "").replace(/\/+$/, ""),
   token: process.env.PTERO_API_TOKEN ?? "",
   title: process.env.SITE_TITLE || "Game Servers",
+  // Where the page is published; link previews need absolute URLs.
+  publicUrl: (process.env.PUBLIC_URL ?? "").replace(/\/+$/, ""),
   // Query this host instead of each allocation's public alias.
   pingHost: process.env.PING_HOST || null,
   panelIntervalMs: 60_000,
@@ -458,13 +460,76 @@ async function loadFonts() {
   return fonts;
 }
 
+// ————————————————————————————————————————————————
+// Link previews (Discord, iMessage, Slack, …)
+
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        char
+      ],
+  );
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// Crawlers fetch the page once when the link is pasted, so this is the live
+// status at that moment.
+function describe(data) {
+  const servers = data.servers;
+  if (!data.updatedAt || !servers.length) {
+    return "Live status for our game servers: who's online, and the address to hop in.";
+  }
+  const online = servers.filter((server) => server.state === "online");
+  const players = online.reduce((sum, s) => sum + s.players.online, 0);
+  let text =
+    `${online.length} of ${plural(servers.length, "server")} online · ` +
+    `${plural(players, "player")} on right now.`;
+  if (online.length) {
+    text += ` Up now: ${online.map((server) => server.name).join(", ")}.`;
+  }
+  return text.length > 280 ? `${text.slice(0, 279)}…` : text;
+}
+
+export function renderPage(template, data, publicUrl) {
+  const meta = {
+    description: describe(data),
+    "og:type": "website",
+    "og:title": data.title,
+    "og:description": describe(data),
+    "og:url": `${publicUrl}/`,
+    "og:image": `${publicUrl}/og.jpg`,
+    "og:image:type": "image/jpeg",
+    "og:image:width": "1200",
+    "og:image:height": "630",
+    "og:image:alt": `${data.title}: who's online, and the address to hop in`,
+    "twitter:card": "summary_large_image",
+    // The colour of the bar down the side of a Discord embed.
+    "theme-color": "#96b462",
+  };
+  const tags = Object.entries(meta)
+    .map(([key, value]) => {
+      const attr = key.startsWith("og:") ? "property" : "name";
+      return `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`;
+    })
+    .join("\n    ");
+  return template
+    .replace(
+      /<title>[^<]*<\/title>/,
+      `<title>${escapeHtml(data.title)}</title>`,
+    )
+    .replace(/<!-- social:[^>]*-->/, tags);
+}
+
 async function main() {
   if (!config.panelUrl || !config.token) {
     console.error("PTERO_URL and PTERO_API_TOKEN are required");
     process.exit(1);
   }
 
-  const page = await readFile(new URL("index.html", import.meta.url));
+  const page = await readFile(new URL("index.html", import.meta.url), "utf8");
+  const preview = await readFile(new URL("og.jpg", import.meta.url));
   const fonts = await loadFonts();
 
   const server = http.createServer((req, res) => {
@@ -472,7 +537,17 @@ async function main() {
     if (req.method !== "GET" && req.method !== "HEAD") {
       reply(req, res, 405, "text/plain", "method not allowed");
     } else if (pathname === "/") {
-      reply(req, res, 200, "text/html; charset=utf-8", page);
+      reply(
+        req,
+        res,
+        200,
+        "text/html; charset=utf-8",
+        renderPage(page, snapshot(), config.publicUrl),
+      );
+    } else if (pathname === "/og.jpg") {
+      reply(req, res, 200, "image/jpeg", preview, {
+        "Cache-Control": "public, max-age=86400",
+      });
     } else if (pathname === "/api/status") {
       reply(req, res, 200, "application/json", JSON.stringify(snapshot()));
     } else if (fonts.has(pathname)) {

@@ -8,7 +8,13 @@ import dgram from "node:dgram";
 import net from "node:net";
 import { test } from "node:test";
 
-import { pingBedrock, pingMinecraft, querySteam, toServer } from "./server.mjs";
+import {
+  pingBedrock,
+  pingMinecraft,
+  querySteam,
+  renderPage,
+  toServer,
+} from "./server.mjs";
 
 const HOST = "127.0.0.1";
 
@@ -220,4 +226,44 @@ test("panel: exposes nothing but the fields the page shows", () => {
     "port",
     "ports",
   ]);
+});
+
+const TEMPLATE =
+  "<head><title>Old</title>\n<!-- social: filled in by server.mjs -->\n</head>";
+
+const meta = (html, key) =>
+  html.match(new RegExp(`(?:name|property)="${key}" content="([^"]*)"`))?.[1];
+
+test("preview: describes the live status with absolute urls", () => {
+  const html = renderPage(
+    TEMPLATE,
+    {
+      title: "Game <Servers>",
+      updatedAt: "2026-12-07T00:00:00Z",
+      servers: [
+        { name: 'Modded "Survival"', state: "online", players: { online: 3 } },
+        { name: "Vanilla", state: "offline" },
+      ],
+    },
+    "https://play.example.test",
+  );
+  assert.match(html, /<title>Game &lt;Servers&gt;<\/title>/);
+  assert.equal(
+    meta(html, "og:description"),
+    "1 of 2 servers online · 3 players on right now. " +
+      "Up now: Modded &quot;Survival&quot;.",
+  );
+  assert.equal(meta(html, "og:image"), "https://play.example.test/og.jpg");
+  assert.equal(meta(html, "og:url"), "https://play.example.test/");
+  assert.equal(meta(html, "twitter:card"), "summary_large_image");
+  assert.doesNotMatch(html, /<!-- social/);
+});
+
+test("preview: falls back to a tagline before the first check", () => {
+  const html = renderPage(
+    TEMPLATE,
+    { title: "Game Servers", updatedAt: null, servers: [] },
+    "",
+  );
+  assert.match(meta(html, "description"), /^Live status for our game servers/);
 });

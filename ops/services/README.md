@@ -130,6 +130,11 @@ outlines, drawn in CSS and inline SVG with no image files. Its two typefaces,
 Grenze and Bitter, are in `fonts/` beside the app with their SIL Open Font
 License texts, which is what allows them to be committed to this public repo.
 
+Pasting the link into Discord or another chat app shows a preview card: the
+image `og.jpg` and a description with the live server and player counts at
+the moment the link was pasted. Discord caches previews, so a re-paste may
+show older numbers for a while.
+
 The app is the files in `ops/services/configs/game-dashboard`, mounted into a
 stock Node image. After changing them, restart the stack in Komodo; a
 redeploy alone won't pick them up. To run the tests:

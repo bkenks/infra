@@ -52,6 +52,7 @@ game_dashboard: {
 			environment: {
 				PORT:       "\(D.port)"
 				PTERO_URL:  "https://\(pterodactyl.host)"
+				PUBLIC_URL: "https://\(D.host)"
 				SITE_TITLE: D.title
 
 				(_scr.PTERO_API_TOKEN._ID): "${\(_scr.PTERO_API_TOKEN._ID):?err}"

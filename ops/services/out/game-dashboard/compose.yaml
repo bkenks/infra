@@ -10,6 +10,7 @@ services:
     environment:
       PORT: "8080"
       PTERO_URL: https://games.ktbcloud.com
+      PUBLIC_URL: https://play.ktbcloud.com
       SITE_TITLE: Game Servers
       PTERO_API_TOKEN: ${PTERO_API_TOKEN:?err}
     expose:
