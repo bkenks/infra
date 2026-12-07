@@ -6,7 +6,7 @@
 // with the query protocols below. No dependencies; needs Node 22 or newer.
 
 import dgram from "node:dgram";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import http from "node:http";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
@@ -445,30 +445,17 @@ function reply(req, res, status, type, body, headers = {}) {
   res.end(req.method === "HEAD" ? undefined : body);
 }
 
-// The page is set in Switzer. Its licence allows self-hosting but not
-// redistribution, so the file can't be committed to a public repo. Fetch it
-// from Fontshare, its distributor, and serve it from memory instead. Until
-// that works the page falls back to the system font.
-const FONT_CSS = "https://api.fontshare.com/v2/css?f[]=switzer@1";
-const FONT_RETRY_MS = 10 * 60_000;
-let font = null;
-
-async function loadFont() {
-  try {
-    const signal = AbortSignal.timeout(15_000);
-    const css = await fetch(FONT_CSS, { signal });
-    const url = (await css.text()).match(
-      /\/\/cdn\.fontshare\.com\/[^'")\s]+\.woff2/,
-    );
-    if (!css.ok || !url) throw new Error("no woff2 in the font stylesheet");
-    const file = await fetch(`https:${url[0]}`, { signal });
-    if (!file.ok) throw new Error(`HTTP ${file.status}`);
-    font = Buffer.from(await file.arrayBuffer());
-    console.log(`font: loaded (${font.length} bytes)`);
-  } catch (err) {
-    console.error(`font: ${err.message}, retrying later`);
-    setTimeout(loadFont, FONT_RETRY_MS);
+// The page's fonts (fonts/*.woff2, both under the SIL Open Font License),
+// read once and served from memory.
+async function loadFonts() {
+  const dir = new URL("fonts/", import.meta.url);
+  const fonts = new Map();
+  for (const name of await readdir(dir)) {
+    if (name.endsWith(".woff2")) {
+      fonts.set(`/fonts/${name}`, await readFile(new URL(name, dir)));
+    }
   }
+  return fonts;
 }
 
 async function main() {
@@ -477,9 +464,8 @@ async function main() {
     process.exit(1);
   }
 
-  const page = await readFile(
-    fileURLToPath(new URL("index.html", import.meta.url)),
-  );
+  const page = await readFile(new URL("index.html", import.meta.url));
+  const fonts = await loadFonts();
 
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url, "http://localhost");
@@ -489,8 +475,8 @@ async function main() {
       reply(req, res, 200, "text/html; charset=utf-8", page);
     } else if (pathname === "/api/status") {
       reply(req, res, 200, "application/json", JSON.stringify(snapshot()));
-    } else if (pathname === "/fonts/switzer.woff2" && font) {
-      reply(req, res, 200, "font/woff2", font, {
+    } else if (fonts.has(pathname)) {
+      reply(req, res, 200, "font/woff2", fonts.get(pathname), {
         "Cache-Control": "public, max-age=86400",
       });
     } else if (pathname === "/healthz") {
@@ -507,7 +493,6 @@ async function main() {
     process.on(signal, () => process.exit(0));
   }
 
-  loadFont();
   await refreshPanel();
   await refreshLive();
   every(config.panelIntervalMs, refreshPanel);

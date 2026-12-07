@@ -106,8 +106,8 @@ the same CUE file for why.
 A status page for friends at <https://play.ktbcloud.com>: a public Pangolin
 resource, US only, with no login. It lists every server in the Pterodactyl
 panel with its address, whether it is up, its version and who is playing.
-Run it on `littlebuddy`; it only needs outbound access to the panel, the
-game ports and Fontshare.
+Run it on `littlebuddy`; it only needs outbound access to the panel and the
+game ports.
 
 The stack reads the panel through the `API_TOKEN` field of the
 `ptero.api.dashboard` item in the `infra` 1Password vault: an application API
@@ -125,12 +125,10 @@ Live status comes from querying each game server at that address, not from
 the panel. Minecraft (Java and Bedrock) and games that answer Steam server
 queries show players and version. Any other game shows "No live status".
 
-The page borrows the look of the KTB Software site: its colours, type scale
-and Switzer typeface, with no logos or copy. Switzer's licence allows
-self-hosting but not redistribution, and this repo is public, so the font is
-not committed. The app downloads it from Fontshare at startup, keeps it in
-memory and serves it itself. If the download fails the page uses the system
-font and the app retries every ten minutes.
+The page is styled like a cosy game menu: parchment panels with hand-inked
+outlines, drawn in CSS and inline SVG with no image files. Its two typefaces,
+Grenze and Bitter, are in `fonts/` beside the app with their SIL Open Font
+License texts, which is what allows them to be committed to this public repo.
 
 The app is the files in `ops/services/configs/game-dashboard`, mounted into a
 stock Node image. After changing them, restart the stack in Komodo; a

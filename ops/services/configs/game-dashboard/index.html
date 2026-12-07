@@ -3,241 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>Game Servers</title>
     <link
       rel="preload"
       as="font"
       type="font/woff2"
       crossorigin
-      href="fonts/switzer.woff2"
+      href="fonts/grenze-700.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="fonts/bitter-400.woff2"
     />
     <style>
       /*
-       * Look borrowed from the KTB Software design system: a purple-tinted
-       * neutral, lime as punctuation, violet for links, Radix status colours,
-       * and Switzer with headings lighter than body. Colours and type only;
-       * no logos, names or copy.
+       * A cosy game-menu look: parchment panels with wobbly ink outlines on a
+       * slate table, sage, berry and lilac accents, and storybook type.
        *
-       * Layer 1 is the ramps, layer 2 the roles built on them. Everything
-       * below the tokens uses roles only.
+       * The wobble is an SVG filter (#rough, defined in the body). It is only
+       * ever applied to a panel's ::before, which draws the paper and the
+       * outline, so the text on top stays crisp.
        */
       @font-face {
-        font-family: "Switzer";
-        src: url("fonts/switzer.woff2") format("woff2");
-        font-weight: 100 900;
-        font-style: normal;
+        font-family: "Grenze";
+        src: url("fonts/grenze-700.woff2") format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Bitter";
+        src: url("fonts/bitter-400.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Bitter";
+        src: url("fonts/bitter-700.woff2") format("woff2");
+        font-weight: 700;
         font-display: swap;
       }
 
-      /* —— Layer 1: ramps, light —— */
       :root {
-        --gray-1: #fdfcff;
-        --gray-2: #faf8fe;
-        --gray-3: #f1eef8;
-        --gray-6: #dcd6e9;
-        --gray-7: #d2cbe2;
-        --gray-8: #c0b6d4;
-        --gray-9: #9288a6;
-        --gray-10: #877e99;
-        --gray-11: #686077;
-        --gray-12: #231d2d;
+        --ink: #3a2b20;
+        --ink-soft: #6a5340;
+        --paper: #f6e7c3;
+        --paper-board: #e3cc9a;
+        --paper-inset: #d7bd86;
+        --paper-light: #fbf2dc;
+        --slate: #47444d;
+        --slate-deep: #35323a;
+        --green: #96b462;
+        --red: #b9483c;
+        --purple: #a896cb;
+        --gold: #e8bc45;
 
-        --lime-3: #eef6d6;
-        --lime-6: #c8d88d;
-        --lime-9: #d1e76e;
-        --lime-11: #6a7821;
-        --lime-12: #39401b;
+        --font-title: "Grenze", Georgia, "Times New Roman", serif;
+        --font-body: "Bitter", Georgia, "Times New Roman", serif;
 
-        --violet-9: #7c2bce;
-        --violet-11: #7c2bce;
-        --pink-9: #ff8fb3;
-
-        --green-3: #e6f6eb;
-        --green-7: #8eceaa;
-        --green-9: #30a46c;
-        --green-11: #218358;
-        --green-12: #193b2d;
-        --red-3: #feebec;
-        --red-7: #f4a9aa;
-        --red-9: #e5484d;
-        --red-11: #ce2c31;
-        --red-12: #641723;
-        --amber-3: #fff7c2;
-        --amber-7: #e9c162;
-        --amber-9: #ffc53d;
-        --amber-11: #ab6400;
-        --amber-12: #4f3422;
-      }
-      @media (color-gamut: p3) {
-        :root {
-          --gray-1: oklch(99.2% 0.0041 300.3);
-          --gray-2: oklch(98.3% 0.0075 300.3);
-          --gray-3: oklch(95.6% 0.0136 300.3);
-          --gray-6: oklch(88.6% 0.0265 300.3);
-          --gray-7: oklch(85.4% 0.0326 300.3);
-          --gray-8: oklch(79.4% 0.0442 300.3);
-          --gray-9: oklch(64.6% 0.0445 300.3);
-          --gray-10: oklch(61.1% 0.0423 300.3);
-          --gray-11: oklch(50.5% 0.0366 300.3);
-          --gray-12: oklch(24.5% 0.0307 300.3);
-
-          --lime-3: oklch(95.9% 0.0432 118.4);
-          --lime-6: oklch(85.3% 0.0992 118.4);
-          --lime-9: oklch(88.8% 0.1488 118.4);
-          --lime-11: oklch(54.4% 0.1111 118.4);
-          --lime-12: oklch(35.4% 0.0573 118.4);
-        }
+        /* Paper grain and blotches, as SVG noise. */
+        --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        --blotch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .32 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
 
-      /* —— Layer 1: ramps, dark —— */
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --gray-1: #121015;
-          --gray-2: #1a181e;
-          --gray-3: #242129;
-          --gray-6: #3c3846;
-          --gray-7: #4b4457;
-          --gray-8: #645c75;
-          --gray-9: #736985;
-          --gray-10: #807792;
-          --gray-11: #b7afc8;
-          --gray-12: #efedf2;
-
-          --lime-3: #24271b;
-          --lime-6: #494f32;
-          --lime-9: #c5d58a;
-          --lime-11: #c5d58a;
-          --lime-12: #e6f0c8;
-
-          --green-3: #132d21;
-          --green-7: #28684a;
-          --green-11: #3dd68c;
-          --green-12: #b1f1cb;
-          --red-3: #3b1219;
-          --red-7: #8c333a;
-          --red-11: #ff9592;
-          --red-12: #ffd1d9;
-          --amber-3: #302008;
-          --amber-7: #714f19;
-          --amber-11: #ffca16;
-          --amber-12: #ffe7b3;
-        }
-      }
-      @media (prefers-color-scheme: dark) and (color-gamut: p3) {
-        :root {
-          --gray-1: oklch(17.8% 0.0108 300.3);
-          --gray-2: oklch(21.5% 0.0104 300.3);
-          --gray-3: oklch(25.5% 0.0141 300.3);
-          --gray-6: oklch(35% 0.0256 300.3);
-          --gray-7: oklch(40.2% 0.031 300.3);
-          --gray-8: oklch(49.2% 0.0405 300.3);
-          --gray-9: oklch(54% 0.043 300.3);
-          --gray-10: oklch(58.6% 0.0423 300.3);
-          --gray-11: oklch(77% 0.0356 300.3);
-          --gray-12: oklch(94.9% 0.0066 300.3);
-
-          --lime-3: oklch(26.6% 0.0217 118.4);
-          --lime-6: oklch(41.3% 0.0456 118.4);
-          --lime-9: oklch(84.3% 0.0992 118.4);
-          --lime-11: oklch(84.3% 0.0992 118.4);
-          --lime-12: oklch(93.7% 0.0527 118.4);
-        }
-      }
-
-      /* —— Layer 2: roles —— */
-      :root {
-        --text-solid: var(--gray-12);
-        --text-soft: var(--gray-11);
-        --text-quiet: var(--gray-9);
-        --text-accent: var(--lime-11);
-        --text-link: var(--violet-11);
-
-        --bg-quiet: var(--gray-1);
-        --bg-subdued: var(--gray-2);
-        --bg-muted: var(--gray-3);
-        --border-quiet: var(--gray-6);
-        --border-subdued: var(--gray-7);
-
-        --action-bg-quiet: var(--gray-3);
-        --action-border-quiet: var(--gray-8);
-        --action-border-quietHover: var(--gray-9);
-
-        --accent-bg-subdued: var(--lime-3);
-        --accent-border-quiet: var(--lime-6);
-        --accent-text-onSubdued: var(--lime-12);
-        --accent-indicator: var(--lime-11);
-        --focus-ring: var(--violet-9);
-
-        --success-bg: var(--green-3);
-        --success-border: var(--green-7);
-        --success-text: var(--green-12);
-        --success-indicator: var(--green-11);
-        --danger-bg: var(--red-3);
-        --danger-border: var(--red-7);
-        --danger-text: var(--red-12);
-        --danger-indicator: var(--red-11);
-        --warning-bg: var(--amber-3);
-        --warning-border: var(--amber-7);
-        --warning-text: var(--amber-12);
-        --warning-indicator: var(--amber-11);
-
-        /* Shadows are tinted with the neutral, not plain grey. */
-        --shadow-tint: 35 29 45;
-        --shadow-sm:
-          0 5px 14px 0 rgb(var(--shadow-tint) / 0.08),
-          0 2px 8px 0 rgb(var(--shadow-tint) / 0.05);
-
-        --glow:
-          radial-gradient(
-            40% 55% at 30% 35%,
-            var(--lime-9) 0%,
-            transparent 70%
-          ),
-          radial-gradient(
-            45% 60% at 70% 55%,
-            var(--violet-9) 0%,
-            transparent 72%
-          ),
-          radial-gradient(40% 45% at 45% 85%, var(--pink-9) 0%, transparent 70%);
-        --glow-opacity: 0.75;
-
-        --radius-sm: 4px;
-        --radius-md: 6px;
-        --radius-lg: 8px;
-        --radius-xl: 12px;
-        --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
-        --font: "Switzer", system-ui, -apple-system, sans-serif;
-        --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-        --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
-        --ease-in-out: cubic-bezier(0.45, 0.05, 0.55, 0.95);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --text-link: var(--lime-11);
-          --accent-indicator: var(--lime-9);
-          --focus-ring: var(--lime-9);
-          --success-indicator: var(--green-9);
-          --danger-indicator: var(--red-9);
-          --warning-indicator: var(--amber-9);
-          --shadow-tint: 0 0 0;
-          /* Lime blurs to olive on a dark ground, so violet and pink only. */
-          --glow:
-            radial-gradient(
-              45% 50% at 60% 45%,
-              var(--violet-9) 0%,
-              transparent 70%
-            ),
-            radial-gradient(
-              30% 35% at 35% 65%,
-              var(--pink-9) 0%,
-              transparent 70%
-            );
-          --glow-opacity: 0.5;
-        }
-      }
-
-      /* —— Base —— */
       *,
       *::before,
       *::after {
@@ -249,29 +80,20 @@
       body {
         min-height: 100vh;
         margin: 0;
-        display: flex;
-        flex-direction: column;
-        font-family: var(--font);
+        font-family: var(--font-body);
         font-size: 1rem;
-        font-weight: 400;
-        line-height: 1.4;
-        color: var(--text-solid);
-        background: var(--bg-quiet);
-        -webkit-font-smoothing: antialiased;
+        line-height: 1.45;
+        color: var(--ink);
+        background:
+          var(--grain),
+          radial-gradient(120% 90% at 50% 0%, var(--slate), var(--slate-deep));
       }
-      main {
-        flex: 1;
-      }
-      /* Headings run lighter than body; that inversion carries the look. */
       h1,
-      h2 {
-        margin: 0;
-        font-weight: 300;
-      }
+      h2,
       p,
+      ul,
       dl,
-      dd,
-      ul {
+      dd {
         margin: 0;
         padding: 0;
       }
@@ -281,271 +103,363 @@
       li {
         overflow-wrap: anywhere;
       }
+      svg.defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .i {
+        flex: none;
+        width: 22px;
+        height: 22px;
+      }
       :focus-visible {
-        outline: 2px solid var(--focus-ring);
+        outline: 3px solid var(--gold);
         outline-offset: 2px;
       }
-      .container {
-        width: 100%;
-        max-width: 1200px;
-        margin-inline: auto;
-        padding-inline: var(--gutter);
-      }
-      .eyebrow {
-        font-size: 0.75rem;
-        line-height: 1.33;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-accent);
-      }
-      .sm {
-        font-size: 0.875rem;
-        line-height: 1.43;
-      }
-      .soft {
-        color: var(--text-soft);
-      }
-      .quiet {
-        color: var(--text-quiet);
-      }
 
-      /* —— Hero —— */
-      .hero {
+      /* —— Panels: paper and outline live on ::before so they can wobble —— */
+      .panel {
+        /* Custom properties inherit, so each panel starts from the defaults
+           instead of picking up the panel it sits in. */
+        --fill: var(--paper);
+        --line: 3px;
+        --line-bottom: var(--line);
+        --radius: 12px;
         position: relative;
         isolation: isolate;
-        overflow: hidden;
-        padding: 80px 0 56px;
       }
-      .hero::before {
+      .panel::before {
         content: "";
         position: absolute;
+        inset: 0;
         z-index: -1;
-        pointer-events: none;
-        top: -30%;
-        right: -12%;
-        width: 62%;
-        height: 150%;
-        background: var(--glow);
-        filter: blur(48px) saturate(1.15);
-        opacity: var(--glow-opacity);
-        transform: rotate(-14deg);
-        border-radius: 45% 55% 40% 60%;
-      }
-      .hero .container {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-      }
-      h1 {
-        max-width: 24ch;
-        text-wrap: balance;
-        font-size: clamp(2.125rem, 1.4rem + 3.6vw, 3.5rem);
-        line-height: 1.03;
-        letter-spacing: -0.025em;
+        background: var(--grain), var(--blotch), var(--fill);
+        border: var(--line) solid var(--ink);
+        border-bottom-width: var(--line-bottom);
+        border-radius: var(--radius);
+        filter: url(#rough);
       }
 
-      /* —— Totals band —— */
-      .band {
-        padding-block: 48px;
-        background: var(--bg-subdued);
-        border-block: 1px solid var(--border-quiet);
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px clamp(12px, 3vw, 28px) 36px;
       }
-      .totals {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(45%, 240px), 1fr));
-        gap: 32px;
-      }
-      .total {
+
+      /* —— HUD: the row of little gauges —— */
+      .hud {
         display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding-left: 16px;
-        /* The rail carries no text, so the bright accent can fill it. */
-        border-left: 2px solid var(--accent-indicator);
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 26px;
       }
-      .total dd {
-        order: -1;
-        font-size: clamp(2rem, 1.6rem + 2vw, 3rem);
-        font-weight: 300;
-        line-height: 1.15;
-        letter-spacing: -0.02em;
+      .chip {
+        --radius: 9px;
+        --line-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px 11px 10px;
+      }
+      .chip .label {
+        display: block;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        color: var(--ink-soft);
+      }
+      .chip .value {
+        display: block;
+        font-family: var(--font-title);
+        font-size: 1.375rem;
+        line-height: 1;
         font-variant-numeric: tabular-nums;
       }
-      .total dt {
+      .meter {
+        position: relative;
+        min-width: 112px;
+        height: 24px;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        background: var(--paper-inset);
+      }
+      .meter .fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        min-width: 4px;
+        border-right: 2px solid var(--ink);
+        background: var(--meter, var(--green));
+        transition: width 0.4s ease-out;
+      }
+      .meter .text {
+        position: relative;
+        display: block;
+        padding: 0 8px;
+        text-align: center;
+        font-weight: 700;
         font-size: 0.875rem;
-        line-height: 1.43;
-        color: var(--text-soft);
+        line-height: 20px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* —— The board, with its tabs —— */
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 4px;
+        padding: 0 18px;
+        margin-bottom: -4px;
+      }
+      .tab {
+        --fill: var(--paper-inset);
+        --radius: 12px 12px 0 0;
+        padding: 8px 18px 10px;
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font-family: var(--font-title);
+        font-size: 1.25rem;
+        line-height: 1;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .tab small {
+        margin-left: 6px;
+        font-family: var(--font-body);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        vertical-align: 2px;
+      }
+      .tab:hover {
+        --fill: var(--paper);
+      }
+      .tab[aria-pressed="true"] {
+        --fill: var(--green);
+        padding-top: 12px;
+      }
+      .tab:nth-child(3)[aria-pressed="true"] {
+        --fill: var(--purple);
+      }
+      .board {
+        --fill: var(--paper-board);
+        --line: 4px;
+        --radius: 16px;
+        padding: clamp(18px, 3vw, 30px);
+      }
+      .sprig {
+        position: absolute;
+        z-index: -1;
+        width: 92px;
+        height: 92px;
+        color: var(--ink);
+        pointer-events: none;
+      }
+      .sprig.one {
+        top: -22px;
+        right: -18px;
+        transform: rotate(180deg);
+      }
+      .sprig.two {
+        bottom: -20px;
+        left: -18px;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-bottom: clamp(18px, 3vw, 28px);
+        font-family: var(--font-title);
+        font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+        line-height: 1.05;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-align: center;
+        text-wrap: balance;
+      }
+      .flourish {
+        flex: 0 1 120px;
+        min-width: 0;
+        height: 26px;
+        color: var(--ink);
+      }
+      .flourish.flip {
+        transform: scaleX(-1);
       }
 
       /* —— Server cards —— */
       #servers {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-        gap: 24px;
-        padding-block: 56px 64px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: 18px;
       }
       .card {
+        --line-bottom: 6px;
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        padding: 24px;
-        background: var(--bg-quiet);
-        border: 1px solid var(--border-quiet);
-        border-radius: var(--radius-xl);
-        box-shadow: var(--shadow-sm);
+        gap: 12px;
+        padding: 12px 14px 18px;
+        transition: transform 0.18s ease-out;
+      }
+      .card:hover {
+        transform: translateY(-3px) rotate(-0.4deg);
+      }
+      .plaque {
+        --radius: 7px;
+        --line: 2px;
+        --line-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 10px 8px;
+        font-family: var(--font-title);
+        font-size: 1.0625rem;
+        line-height: 1.1;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .plaque .i {
+        width: 18px;
+        height: 18px;
+      }
+      .plaque .twinkle {
+        margin-left: auto;
+      }
+      .tone-good {
+        --fill: var(--green);
+      }
+      .tone-bad {
+        --fill: var(--red);
+        color: var(--paper-light);
+      }
+      .tone-magic {
+        --fill: var(--purple);
+      }
+      .tone-plain {
+        --fill: var(--paper-inset);
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(0.72) rotate(18deg);
+          opacity: 0.65;
+        }
+      }
+      .twinkle {
+        animation: twinkle 2.6s ease-in-out infinite;
       }
       .head {
         display: flex;
         align-items: center;
         gap: 12px;
       }
-      .icon {
+      .tile {
+        --radius: 11px;
+        --line-bottom: 5px;
         flex: none;
-        width: 48px;
-        height: 48px;
+        width: 58px;
+        height: 58px;
         display: grid;
         place-items: center;
-        border: 1px solid var(--accent-border-quiet);
-        border-radius: var(--radius-lg);
-        background: var(--accent-bg-subdued);
-        color: var(--accent-text-onSubdued);
-        font-size: 1.375rem;
-        font-weight: 300;
+        color: var(--paper-light);
+      }
+      .tile::before {
+        box-shadow: inset 0 0 0 2px rgb(248 236 208 / 0.55);
+      }
+      .tile svg,
+      .tile img {
+        width: 38px;
+        height: 38px;
+      }
+      .tile img {
+        border-radius: 4px;
         image-rendering: pixelated;
       }
-      img.icon {
-        border-color: var(--border-quiet);
-        background: var(--bg-muted);
+      .tile-0 {
+        --fill: #43602f;
+      }
+      .tile-1 {
+        --fill: #4c416c;
+      }
+      .tile-2 {
+        --fill: #3d4c61;
+      }
+      .tile-3 {
+        --fill: #70403a;
       }
       .names {
         flex: 1;
         min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
       }
       h2 {
-        font-size: 1.375rem;
-        line-height: 1.1;
-        letter-spacing: -0.01em;
-      }
-      /* One status treatment: soft ground, dark text, a dot. Never a fill. */
-      .badge {
-        align-self: flex-start;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 8px;
-        border: 1px solid var(--badge-border);
-        border-radius: var(--radius-sm);
-        font-size: 0.75rem;
-        line-height: 1.33;
+        font-family: var(--font-title);
+        font-size: 1.5rem;
+        line-height: 1.05;
         letter-spacing: 0.01em;
-        white-space: nowrap;
-        color: var(--badge-text);
-        background: var(--badge-bg);
       }
-      .badge::before {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--badge-dot);
+      .small {
+        font-size: 0.875rem;
       }
-      .badge-neutral {
-        --badge-bg: var(--bg-muted);
-        --badge-text: var(--text-solid);
-        --badge-border: var(--border-quiet);
-        --badge-dot: var(--text-quiet);
+      .soft {
+        color: var(--ink-soft);
       }
-      .badge-success {
-        --badge-bg: var(--success-bg);
-        --badge-text: var(--success-text);
-        --badge-border: var(--success-border);
-        --badge-dot: var(--success-indicator);
-      }
-      .badge-danger {
-        --badge-bg: var(--danger-bg);
-        --badge-text: var(--danger-text);
-        --badge-border: var(--danger-border);
-        --badge-dot: var(--danger-indicator);
-      }
-      .badge-warning {
-        --badge-bg: var(--warning-bg);
-        --badge-text: var(--warning-text);
-        --badge-border: var(--warning-border);
-        --badge-dot: var(--warning-indicator);
+      .motd {
+        font-style: italic;
       }
       a {
-        color: var(--text-link);
-        text-decoration: none;
-        text-underline-offset: 0.18em;
-        text-decoration-thickness: 1px;
-        border-radius: 2px;
-        transition: color 0.24s var(--ease-in-out);
+        color: #4a3a86;
+        font-weight: 700;
+        text-decoration: underline dotted;
+        text-underline-offset: 0.2em;
       }
       a:hover {
-        text-decoration: underline;
+        text-decoration-style: solid;
       }
-      .address {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 8px 8px 8px 12px;
-        background: var(--bg-subdued);
-        border: 1px solid var(--border-quiet);
-        border-radius: var(--radius-md);
-      }
-      .address code {
-        flex: 1;
-        min-width: 0;
-        overflow-wrap: anywhere;
-        font-family: var(--font-mono);
-        font-size: 0.875rem;
-      }
-      button {
-        flex: none;
-        min-height: 32px;
-        padding: 0 12px;
-        border: 1px solid var(--action-border-quiet);
-        border-radius: var(--radius-sm);
-        background: transparent;
-        color: var(--text-solid);
-        font: inherit;
-        font-size: 0.875rem;
-        line-height: 1;
-        cursor: pointer;
-        transition:
-          background-color 0.3s var(--ease-out),
-          border-color 0.24s var(--ease-in-out);
-      }
-      button:hover {
-        border-color: var(--action-border-quietHover);
-        background: var(--action-bg-quiet);
+      .rule {
+        height: 0;
+        border: 0;
+        border-top: 2px dotted rgb(58 43 32 / 0.5);
+        margin: 2px 0;
       }
       .facts {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px 32px;
+        align-items: center;
+        gap: 10px 18px;
       }
       .fact {
         display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      .fact dd {
-        order: -1;
-        font-size: 1.375rem;
-        font-weight: 300;
-        line-height: 1.1;
-        letter-spacing: -0.01em;
-        font-variant-numeric: tabular-nums;
+        align-items: center;
+        gap: 7px;
       }
       .fact dt {
-        font-size: 0.75rem;
-        line-height: 1.33;
-        letter-spacing: 0.01em;
-        color: var(--text-soft);
+        display: flex;
+      }
+      .fact dd {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .fact .meter {
+        --meter: #d9695a;
+        min-width: 96px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .players {
         display: flex;
@@ -553,120 +467,547 @@
         gap: 6px;
         list-style: none;
       }
-      .players .badge::before {
-        content: none;
+      .players li {
+        padding: 1px 9px 2px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--paper-light);
+        font-size: 0.8125rem;
+        font-weight: 700;
       }
-      .empty {
+      .address {
+        --fill: var(--paper-inset);
+        --radius: 9px;
+        --line: 2px;
+        --line-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding: 8px 8px 11px 12px;
+      }
+      .address code {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-family: var(--font-body);
+        font-size: 0.9375rem;
+        font-weight: 700;
+      }
+      .button {
+        --fill: var(--green);
+        --radius: 8px;
+        --line: 2px;
+        --line-bottom: 5px;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px 9px;
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font-family: var(--font-title);
+        font-size: 1.125rem;
+        line-height: 1.1;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button:hover {
+        --fill: #a9c577;
+        text-decoration: none;
+      }
+      .button:active {
+        --line-bottom: 2px;
+        padding: 8px 14px 6px;
+      }
+      .note {
+        --fill: var(--paper);
         grid-column: 1 / -1;
-        padding: 24px;
-        background: var(--bg-subdued);
-        border-radius: var(--radius-lg);
+        padding: 22px;
+        text-align: center;
       }
 
       /* —— Footer —— */
-      footer .container {
+      footer {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        padding-top: 24px;
-        padding-bottom: 32px;
+        gap: 12px 20px;
+        margin-top: 26px;
+        color: #d9cdb4;
+        font-size: 0.875rem;
       }
-      footer {
-        border-top: 1px solid var(--border-quiet);
+      footer .button {
+        --fill: var(--paper);
       }
-      .callout {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .callout:hover {
-        text-decoration: none;
-      }
-      .callout svg {
-        flex: none;
-        transition: transform 0.24s var(--ease-out);
-      }
-      .callout:hover svg,
-      .callout:focus-visible svg {
-        transform: translateX(3px);
+      footer .button:hover {
+        --fill: var(--paper-light);
       }
 
+      @media (max-width: 560px) {
+        .flourish {
+          display: none;
+        }
+        .chip {
+          flex: 1 1 auto;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
-          transition-duration: 0.01ms !important;
+          animation: none !important;
+          transition: none !important;
+        }
+        .card:hover {
+          transform: none;
         }
       }
     </style>
   </head>
   <body>
-    <header class="hero">
-      <div class="container">
-        <p class="eyebrow">Live status</p>
-        <h1 id="title">Game Servers</h1>
-      </div>
-    </header>
+    <svg class="defs" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- Nudges every pixel a little, which makes straight outlines look
+             drawn by hand. -->
+        <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.03"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="4"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
 
-    <section class="band" aria-label="Totals">
-      <dl class="container totals">
-        <div class="total">
-          <dt>Servers online</dt>
-          <dd id="total-servers">–</dd>
-        </div>
-        <div class="total">
-          <dt>Players on right now</dt>
-          <dd id="total-players">–</dd>
-        </div>
-        <div class="total">
-          <dt id="checked-label">Last checked</dt>
-          <dd id="checked">–</dd>
-        </div>
-      </dl>
-    </section>
+        <symbol id="i-heart" viewBox="0 0 24 24">
+          <path
+            d="M12 20.5C6.5 16.6 3.5 13.3 3.5 9.4a4.4 4.4 0 0 1 8.5-1.7 4.4 4.4 0 0 1 8.5 1.7c0 3.9-3 7.2-8.5 11.1z"
+            fill="#d9695a"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M7.2 8.2c.5-1 1.4-1.5 2.4-1.5"
+            fill="none"
+            stroke="#f8ecd0"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </symbol>
 
-    <main class="container">
-      <section id="servers" aria-label="Servers"></section>
-    </main>
+        <symbol id="i-hourglass" viewBox="0 0 24 24">
+          <path
+            d="M7 4h10v2.5L13.2 12l3.8 5.5V20H7v-2.5l3.8-5.5L7 6.5z"
+            fill="#f8ecd0"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path d="M9.4 18.6h5.2L12 14.9z" fill="#e8bc45" />
+          <path
+            d="M5.5 4h13M5.5 20h13"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </symbol>
 
-    <footer>
-      <div class="container sm soft">
-        <span>Refreshes on its own every 15 seconds.</span>
-        <a id="panel" class="callout" hidden rel="noopener">
-          Manage servers
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <symbol id="i-castle" viewBox="0 0 24 24">
+          <path
+            d="M4 20V8h3v2h2.5V8h5v2H17V8h3v12z"
+            fill="#c9c2d6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M10 20v-4a2 2 0 0 1 4 0v4z"
+            fill="#6a5340"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <symbol id="i-scroll" viewBox="0 0 24 24">
+          <path
+            d="M6.5 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2h-12a2 2 0 0 1-2-2z"
+            fill="#f8ecd0"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M6.5 7.5H4a1.5 1.5 0 0 1 0-3h2.5M9.5 9h6M9.5 12.5h6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <symbol id="i-flag" viewBox="0 0 24 24">
+          <path
+            d="M7 5c3-1.6 5 1.6 10 0v8c-5 1.6-7-1.6-10 0z"
+            fill="#a896cb"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M7 4v17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+
+        <symbol id="i-sparkle" viewBox="0 0 24 24">
+          <path
+            d="M12 2.5Q13 11 21.5 12 13 13 12 21.5 11 13 2.5 12 11 11 12 2.5z"
+            fill="#e8bc45"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <symbol id="i-dot" viewBox="0 0 24 24">
+          <circle
+            cx="12"
+            cy="12"
+            r="6"
+            fill="currentColor"
+            fill-opacity="0.35"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </symbol>
+
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path
+            d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"
+            fill="#f8ecd0"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <!-- Tile glyphs: light ink on a dark tile. -->
+        <symbol id="i-sword" viewBox="0 0 24 24">
+          <g transform="rotate(45 12 12)">
             <path
-              d="M2 8h11M9 4l4 4-4 4"
-              fill="none"
+              d="M12 .5l2.3 3V14H9.7V3.5z"
+              fill="#dfe6ea"
               stroke="currentColor"
-              stroke-width="1.25"
-              stroke-linecap="round"
+              stroke-width="1.5"
               stroke-linejoin="round"
             />
+            <rect
+              x="6.5"
+              y="14"
+              width="11"
+              height="2.6"
+              rx="1.2"
+              fill="#e8bc45"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M12 16.6V21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.4"
+              stroke-linecap="round"
+            />
+            <circle
+              cx="12"
+              cy="22.3"
+              r="1.5"
+              fill="#e8bc45"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+          </g>
+        </symbol>
+
+        <symbol id="i-leaf" viewBox="0 0 24 24">
+          <path
+            d="M12 22c0-5 .5-8 1-11"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            d="M13 11C10.5 6.5 12.5 3 17.5 2c2 4.5.5 8.5-4.5 9z"
+            fill="#96b462"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12.2 16.5C8 16.8 5 14.5 4 10.5c4.5-1 7.5 1.5 8.2 6z"
+            fill="#96b462"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12.3 19c2.5-3 5.5-3.6 8.2-2.3-1.3 3-4.5 4-8.2 2.3z"
+            fill="#96b462"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <symbol id="i-potion" viewBox="0 0 24 24">
+          <path
+            d="M10 3.5h4v5l4.3 7.5a3.3 3.3 0 0 1-2.9 5H8.6a3.3 3.3 0 0 1-2.9-5L10 8.5z"
+            fill="#f8ecd0"
+            fill-opacity="0.25"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M7.6 14.5h8.8l1.3 2.3a2.3 2.3 0 0 1-2 3.4H8.3a2.3 2.3 0 0 1-2-3.4z"
+            fill="#d9695a"
+          />
+          <path
+            d="M9 3.5h6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+          <circle cx="10.5" cy="17.3" r="1" fill="#f8ecd0" />
+        </symbol>
+
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path
+            d="M12 2.5l7.5 2.5v6.5c0 4.8-3 8-7.5 10-4.5-2-7.5-5.2-7.5-10V5z"
+            fill="#a896cb"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12 6v12M7.5 11h9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </symbol>
+
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path
+            d="M9 3Q9.8 9.2 16 10 9.8 10.8 9 17 8.2 10.8 2 10 8.2 9.2 9 3z"
+            fill="#e8bc45"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M18 13q.5 3.5 4 4-3.5.5-4 4-.5-3.5-4-4 3.5-.5 4-4z"
+            fill="#e8bc45"
+            stroke="currentColor"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <!-- One leaf, pointing right from its stem end at 0,0. -->
+        <path
+          id="leaf"
+          d="M0 0C3-5 9-5 13 0 9 5 3 5 0 0z"
+          fill="#96b462"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+
+        <symbol id="flourish" viewBox="0 0 120 26">
+          <path
+            d="M3 13C16 2 26 24 40 13S66 2 82 13"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <use
+            href="#leaf"
+            transform="translate(20 10) rotate(-70) scale(.7)"
+          />
+          <use href="#leaf" transform="translate(40 13) rotate(60) scale(.7)" />
+          <use href="#leaf" transform="translate(60 9) rotate(-60) scale(.7)" />
+          <g
+            transform="translate(100 13)"
+            stroke="currentColor"
+            stroke-width="1.4"
+          >
+            <circle cx="0" cy="-6.5" r="4.2" fill="#a896cb" />
+            <circle cx="6.2" cy="-2" r="4.2" fill="#a896cb" />
+            <circle cx="3.8" cy="5.3" r="4.2" fill="#a896cb" />
+            <circle cx="-3.8" cy="5.3" r="4.2" fill="#a896cb" />
+            <circle cx="-6.2" cy="-2" r="4.2" fill="#a896cb" />
+            <circle cx="0" cy="0" r="3.2" fill="#e8bc45" />
+          </g>
+        </symbol>
+
+        <symbol id="sprig" viewBox="0 0 92 92">
+          <path
+            d="M6 88C12 46 46 12 88 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <use
+            href="#leaf"
+            transform="translate(9 72) rotate(-140) scale(1.45)"
+          />
+          <use
+            href="#leaf"
+            transform="translate(13 60) rotate(-10) scale(1.45)"
+          />
+          <use
+            href="#leaf"
+            transform="translate(22 44) rotate(-125) scale(1.45)"
+          />
+          <use
+            href="#leaf"
+            transform="translate(32 32) rotate(5) scale(1.45)"
+          />
+          <use
+            href="#leaf"
+            transform="translate(44 22) rotate(-110) scale(1.45)"
+          />
+          <use
+            href="#leaf"
+            transform="translate(60 13) rotate(20) scale(1.45)"
+          />
+          <use
+            href="#leaf"
+            transform="translate(74 9) rotate(-95) scale(1.1)"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="page">
+      <section class="hud" aria-label="Totals">
+        <div class="chip panel">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#i-castle" />
           </svg>
-        </a>
+          <div>
+            <span class="label">Servers up</span>
+            <div class="meter">
+              <span class="fill" id="servers-fill" hidden></span>
+              <span class="text" id="total-servers">–</span>
+            </div>
+          </div>
+        </div>
+        <div class="chip panel">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#i-heart" />
+          </svg>
+          <div>
+            <span class="label">Players on</span>
+            <span class="value" id="total-players">–</span>
+          </div>
+        </div>
+        <div class="chip panel">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#i-hourglass" />
+          </svg>
+          <div>
+            <span class="label" id="checked-label">Last checked</span>
+            <span class="value" id="checked">–</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs" role="group" aria-label="Show">
+        <button class="tab panel" type="button" data-filter="all">
+          All<small></small>
+        </button>
+        <button class="tab panel" type="button" data-filter="online">
+          Online<small></small>
+        </button>
+        <button class="tab panel" type="button" data-filter="offline">
+          Asleep<small></small>
+        </button>
       </div>
-    </footer>
+
+      <main class="board panel">
+        <svg class="sprig one" viewBox="0 0 92 92" aria-hidden="true">
+          <use href="#sprig" />
+        </svg>
+        <svg class="sprig two" viewBox="0 0 92 92" aria-hidden="true">
+          <use href="#sprig" />
+        </svg>
+        <h1>
+          <svg class="flourish" viewBox="0 0 120 26" aria-hidden="true">
+            <use href="#flourish" />
+          </svg>
+          <span id="title">Game Servers</span>
+          <svg class="flourish flip" viewBox="0 0 120 26" aria-hidden="true">
+            <use href="#flourish" />
+          </svg>
+        </h1>
+        <section id="servers" aria-label="Servers"></section>
+      </main>
+
+      <footer>
+        <span>Refreshes on its own every 15 seconds.</span>
+        <a id="panel" class="button panel" hidden rel="noopener">
+          Manage servers
+        </a>
+      </footer>
+    </div>
 
     <script>
       const REFRESH_MS = 15000;
       const STALE_MS = 90000;
 
+      // state: [label, tone, icon]
       const STATES = {
-        online: ["Online", "success"],
-        offline: ["Offline", "danger"],
-        checking: ["Checking…", "neutral"],
-        unknown: ["No live status", "neutral"],
-        installing: ["Installing", "warning"],
-        install_failed: ["Install failed", "danger"],
-        reinstall_failed: ["Install failed", "danger"],
-        restoring_backup: ["Restoring backup", "warning"],
-        suspended: ["Suspended", "danger"],
-        maintenance: ["Maintenance", "warning"],
+        online: ["Online", "good", "sparkle"],
+        offline: ["Asleep", "bad", "moon"],
+        checking: ["Checking…", "plain", "dot"],
+        unknown: ["No live status", "plain", "dot"],
+        installing: ["Installing", "magic", "hourglass"],
+        install_failed: ["Install failed", "bad", "dot"],
+        reinstall_failed: ["Install failed", "bad", "dot"],
+        restoring_backup: ["Restoring backup", "magic", "hourglass"],
+        suspended: ["Suspended", "bad", "dot"],
+        maintenance: ["Maintenance", "magic", "hourglass"],
       };
+      // States that say nothing about whether you can join.
+      const UNDECIDED = new Set(["checking", "unknown"]);
+      const GLYPHS = ["sword", "leaf", "potion", "shield", "star"];
       const DEFAULT_MOTD = "A Minecraft Server";
+      const SVG = "http://www.w3.org/2000/svg";
 
       const $ = (id) => document.getElementById(id);
 
@@ -678,6 +1019,30 @@
         }
         node.append(...children.filter((child) => child != null));
         return node;
+      }
+
+      function icon(name, className = "i") {
+        const svg = document.createElementNS(SVG, "svg");
+        svg.setAttribute("class", className);
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS(SVG, "use");
+        use.setAttribute("href", `#i-${name}`);
+        svg.append(use);
+        return svg;
+      }
+
+      // A bar that is `part` of `whole` full, with the numbers written on it.
+      function meter(part, whole) {
+        const fill = el("span", { class: "fill" });
+        fill.style.width = `${Math.min(100, (part / whole) * 100)}%`;
+        fill.hidden = part <= 0;
+        return el(
+          "div",
+          { class: "meter" },
+          fill,
+          el("span", { class: "text" }, `${part} / ${whole}`),
+        );
       }
 
       // Text with its http(s) URLs turned into links.
@@ -695,45 +1060,64 @@
       }
 
       function copyButton(text) {
-        const button = el("button", { type: "button" }, "Copy");
+        const button = el(
+          "button",
+          { type: "button", class: "button panel" },
+          "Copy",
+        );
         button.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(text);
-            button.textContent = "Copied";
+            button.textContent = "Copied!";
           } catch {
-            button.textContent = "Copy failed";
+            button.textContent = "Oops";
           }
           setTimeout(() => (button.textContent = "Copy"), 1500);
         });
         return button;
       }
 
-      const fact = (label, value) =>
+      const fact = (glyph, label, value) =>
         el(
           "div",
           { class: "fact" },
-          el("dt", null, label),
+          el("dt", null, icon(glyph), el("span", { class: "sr" }, label)),
           el("dd", null, value),
         );
 
+      // The same server always gets the same tile.
+      function pick(id, count) {
+        let sum = 0;
+        for (const char of id) sum += char.charCodeAt(0);
+        return sum % count;
+      }
+
       function card(server) {
-        const [label, tone] = STATES[server.state] ?? [server.state, "neutral"];
+        const [label, tone, glyph] = STATES[server.state] ?? [
+          server.state,
+          "plain",
+          "dot",
+        ];
         const online = server.state === "online";
 
-        const icon = server.icon
-          ? el("img", { class: "icon", src: server.icon, alt: "" })
-          : el(
-              "div",
-              { class: "icon", "aria-hidden": "true" },
-              server.name.trim().charAt(0).toUpperCase(),
-            );
+        const tile = el(
+          "div",
+          { class: `tile panel tile-${pick(server.id, 4)}` },
+          server.icon
+            ? el("img", { src: server.icon, alt: "" })
+            : icon(GLYPHS[pick(server.id, GLYPHS.length)], ""),
+        );
 
         const facts = [];
         if (online) {
           const { online: count, max } = server.players;
-          facts.push(fact("Players", max ? `${count} / ${max}` : `${count}`));
-          if (server.version) facts.push(fact("Version", server.version));
-          if (server.map) facts.push(fact("Map", server.map));
+          facts.push(
+            fact("heart", "Players", max ? meter(count, max) : `${count}`),
+          );
+          if (server.version) {
+            facts.push(fact("scroll", "Version", server.version));
+          }
+          if (server.map) facts.push(fact("flag", "Map", server.map));
         }
 
         const names = online ? server.players.names : [];
@@ -745,97 +1129,121 @@
 
         return el(
           "article",
-          { class: "card" },
-          el("span", { class: `badge badge-${tone}` }, label),
+          { class: "card panel" },
+          el(
+            "div",
+            { class: `plaque panel tone-${tone}` },
+            icon(glyph),
+            label,
+            online ? icon("sparkle", "i twinkle") : null,
+          ),
           el(
             "div",
             { class: "head" },
-            icon,
+            tile,
             el(
               "div",
               { class: "names" },
               el("h2", null, server.name),
-              el("p", { class: "sm soft" }, server.game),
+              el("p", { class: "small soft" }, server.game),
             ),
           ),
           server.description
-            ? el("p", { class: "soft" }, ...linkified(server.description))
+            ? el("p", null, ...linkified(server.description))
             : null,
-          motd ? el("p", { class: "sm quiet" }, motd) : null,
-          server.address
-            ? el(
-                "div",
-                { class: "address" },
-                el("code", null, server.address),
-                copyButton(server.address),
-              )
-            : null,
+          motd ? el("p", { class: "small soft motd" }, `“${motd}”`) : null,
+          facts.length ? el("hr", { class: "rule" }) : null,
           facts.length ? el("dl", { class: "facts" }, ...facts) : null,
           names.length
             ? el(
                 "ul",
                 { class: "players", "aria-label": "Players online" },
-                ...names.map((name) =>
-                  el("li", { class: "badge badge-neutral" }, name),
-                ),
-                unnamed > 0
-                  ? el(
-                      "li",
-                      { class: "badge badge-neutral" },
-                      `+${unnamed} more`,
-                    )
-                  : null,
+                ...names.map((name) => el("li", null, name)),
+                unnamed > 0 ? el("li", null, `+${unnamed} more`) : null,
+              )
+            : null,
+          server.address
+            ? el(
+                "div",
+                { class: "address panel" },
+                el("code", null, server.address),
+                copyButton(server.address),
               )
             : null,
         );
       }
 
+      const FILTERS = {
+        all: () => true,
+        online: (server) => server.state === "online",
+        offline: (server) =>
+          server.state !== "online" && !UNDECIDED.has(server.state),
+      };
+      const EMPTY = {
+        all: "No servers yet.",
+        online: "Nothing is online right now.",
+        offline: "Nothing is asleep. Everything's up!",
+      };
+
+      let data = null;
+      let filter = "all";
       let shown = null;
-      let updatedAt = null;
       let failed = false;
 
       function renderChecked() {
-        if (!updatedAt) return;
-        const stale = Date.now() - new Date(updatedAt) > STALE_MS;
-        $("checked").textContent = new Date(updatedAt).toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-        });
+        if (!data?.updatedAt) return;
+        const stale = Date.now() - new Date(data.updatedAt) > STALE_MS;
+        $("checked").textContent = new Date(data.updatedAt).toLocaleTimeString(
+          [],
+          { hour: "numeric", minute: "2-digit" },
+        );
         $("checked-label").textContent = failed
-          ? "Last checked · connection lost, retrying"
+          ? "Connection lost, retrying"
           : stale
-            ? "Last checked · live status has stalled"
+            ? "Live status has stalled"
             : "Last checked";
       }
 
-      function render(data) {
-        updatedAt = data.updatedAt;
+      function render() {
+        const servers = data.servers;
         document.title = data.title;
         $("title").textContent = data.title;
         $("panel").href = data.panelUrl;
         $("panel").hidden = false;
 
-        const servers = data.servers;
-        const online = servers.filter((s) => s.state === "online");
+        const online = servers.filter(FILTERS.online);
         const playing = online.reduce((sum, s) => sum + s.players.online, 0);
         $("total-servers").textContent = servers.length
           ? `${online.length} / ${servers.length}`
           : "–";
+        $("servers-fill").style.width = servers.length
+          ? `${(online.length / servers.length) * 100}%`
+          : "0";
+        $("servers-fill").hidden = !online.length;
         $("total-players").textContent = servers.length ? `${playing}` : "–";
 
+        for (const tab of document.querySelectorAll(".tab")) {
+          const name = tab.dataset.filter;
+          tab.setAttribute("aria-pressed", String(name === filter));
+          tab.querySelector("small").textContent = servers.length
+            ? servers.filter(FILTERS[name]).length
+            : "";
+        }
+
         // Rebuilding the cards on every poll would make icons flicker.
-        const key = JSON.stringify([servers, data.panelOk]);
+        const visible = servers.filter(FILTERS[filter]);
+        const key = JSON.stringify([visible, filter, data.panelOk]);
         if (key === shown) return;
         shown = key;
-        if (servers.length) {
-          $("servers").replaceChildren(...servers.map(card));
+        if (visible.length) {
+          $("servers").replaceChildren(...visible.map(card));
         } else {
           $("servers").replaceChildren(
             el(
               "p",
-              { class: "empty soft" },
-              data.panelOk
-                ? "No servers yet."
+              { class: "note panel" },
+              servers.length || data.panelOk
+                ? EMPTY[filter]
                 : "Can't load the server list right now.",
             ),
           );
@@ -847,12 +1255,20 @@
         try {
           const res = await fetch("api/status", { cache: "no-store" });
           if (!res.ok) throw new Error(res.status);
-          render(await res.json());
+          data = await res.json();
+          render();
           failed = false;
         } catch {
           failed = true;
         }
         renderChecked();
+      }
+
+      for (const tab of document.querySelectorAll(".tab")) {
+        tab.addEventListener("click", () => {
+          filter = tab.dataset.filter;
+          if (data) render();
+        });
       }
 
       refresh();
