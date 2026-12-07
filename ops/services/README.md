@@ -186,3 +186,26 @@ the runtime (Apache, PHP). Take a backup before either kind of update.
 
 Nothing backs up this stack yet. The data to keep is the `itflow-db_data`
 and `itflow-app_data` volumes, plus the two keys above.
+
+### Traefik
+
+Runs on `odin` as its public proxy on ports 80 and 443. This is a separate
+Traefik from the one in the `pangolin` stack on `pango`. Certificates come
+from Let's Encrypt over Cloudflare DNS, using the `CF_DNS_API_TOKEN` field of
+the `traefik` item in the `infra` 1Password vault, the same token Pangolin
+uses. Plain http redirects to https.
+
+Traefik only routes containers that opt in. To put a stack on `odin` behind
+it, in the stack's CUE:
+
+1. Declare the network as external:
+   `networks: proxy: {name: traefik.network, external: true}`, and add
+   `proxy` to the service's `networks`.
+2. Add labels to the service:
+   - `traefik.enable=true`
+   - ``traefik.http.routers.<name>.rule=Host(`<host>`)``
+   - `traefik.http.services.<name>.loadbalancer.server.port=<container port>`
+
+Routes that don't come from containers go in `configDynamic` in
+`model/services/platform.traefik.cue`. Traefik reloads them without a
+restart.
