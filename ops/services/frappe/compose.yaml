@@ -9,14 +9,20 @@ include:
       - ../vendor/frappe/overrides/compose.redis.yaml
       - ../vendor/frappe/overrides/compose.migrator.yaml
 
-networks:
-  newt_gw_001:
-    external: true
-
 services:
   frontend:
     container_name: frappe-frontend
-    networks: [default, newt_gw_001]
+    # Loopback only: reached by the bare-metal Pangolin site on this host.
+    ports:
+      - "127.0.0.1:18082:8080"
+    labels:
+      - pangolin.public-resources.frappe.name=Frappe
+      - pangolin.public-resources.frappe.mode=http
+      - pangolin.public-resources.frappe.full-domain=erp.ktbcloud.com
+      - pangolin.public-resources.frappe.policy=auth-pocket-id-us
+      - pangolin.public-resources.frappe.targets[0].method=http
+      - pangolin.public-resources.frappe.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.frappe.targets[0].port=18082
   db:
     environment:
       MYSQL_ROOT_PASSWORD: !reset null
