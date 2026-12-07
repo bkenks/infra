@@ -1,0 +1,11 @@
+- name: Ubuntu UFW is configured
+  hosts: all
+
+  roles:
+    - role: ktb.ubuntu.access
+      vars:
+        access__should_create_admin_user: false
+        access__should_lock_root: false
+        access__should_harden_sshd: false
+        access__should_enable_fail2ban: false
+        access__should_enable_firewall: true

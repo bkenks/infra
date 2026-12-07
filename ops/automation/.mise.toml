@@ -25,6 +25,8 @@ ANSIBLE_INVENTORY        = "{{ config_root }}/inventory"
 ANSIBLE_PIPELINING       = "True"
 ANSIBLE_ROLES_PATH       = "{{ config_root }}/.galaxy/roles:{{ config_root }}/roles"
 
+[shell_alias]
+ap = "ansible-playbook"
 
 [tasks."fnox:pull"]
 run = "fnox sync --source onepassword --local-file --force"

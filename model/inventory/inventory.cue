@@ -52,6 +52,15 @@ hosts: schema.#Hosts & {
 		os:       schema.#OS.ubuntu
 		arch:     schema.#Arch.amd64
 	}
+
+	odin: schema.#Host & {
+		kuid:     "000-0hq"
+		provider: schema.#Provider.vultr
+		kind:     schema.#Kind.vm
+		roles:    [schema.#Role.edge]
+		os:       schema.#OS.ubuntu
+		arch:     schema.#Arch.amd64
+	}
 }
 
 routers: {

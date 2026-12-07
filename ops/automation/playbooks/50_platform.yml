@@ -33,11 +33,11 @@
 
 # # Commented out because of changing instance IDs
 # # Uncomment after updating role to not preconfigure config.json
-# - name: Backrest runs on every host
-#   hosts: all
-#   tags: [backrest]
+- name: Backrest runs on every host
+  hosts: all
+  tags: [backrest]
 
-#   tasks:
-#     - name: Backrest is installed
-#       ansible.builtin.import_role:
-#         name: backrest
+  tasks:
+    - name: Backrest is installed
+      ansible.builtin.import_role:
+        name: backrest
