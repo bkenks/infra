@@ -1,8 +1,18 @@
 ---
+# Ask the live connection rather than ansible_facts.user_id: facts were gathered
+# by bootstrap as root on a fresh host and go stale once sshd.yml moves the
+# connection onto the admin user.
+- name: Read the connected user
+  ansible.builtin.command: whoami
+  become: false
+  changed_when: false
+  check_mode: false
+  register: access__connected_user
+
 - name: Assert the connection is a non-root user
   ansible.builtin.assert:
     that:
-      - ansible_facts.user_id != 'root'
+      - access__connected_user.stdout != 'root'
     fail_msg: >-
       Refusing to lock root while connected as root: there would be no
       non-root way back in afterwards.
