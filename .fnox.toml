@@ -1,4 +1,9 @@
 [providers]
+  [providers."op:ktbs:infra"]
+  account = "ktbsoft.1password.com"
+  type    = "1password"
+  vault   = "infra"
+
   [providers."op:personal:credential"]
   account = "my.1password.com"
   type    = "1password"
@@ -7,3 +12,4 @@
 [secrets]
 GITHUB_TOKEN     = { provider = "op:personal:credential", value = "github.pat/token", description = "Github PAT" }
 PANGOLIN_API_KEY = { provider = "op:personal:credential", value = "pangolin.personal/credential" }
+PTERO_API_TOKEN  = { provider = "op:ktbs:infra", value = "ptero.api.dashboard/API_TOKEN" }
