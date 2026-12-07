@@ -1,0 +1,12 @@
+# Handwritten, like this stack's compose.yaml: the stack is not modeled in CUE.
+root = true
+
+[providers]
+[providers.onepassword]
+account = "FUKUXFLIDREQDELXYP2PALUAVY"
+type    = "1password"
+vault   = "infra"
+
+[secrets]
+DB_PASSWORD     = { provider = "onepassword", value = "frappe/DB_PASSWORD" }
+ERPNEXT_VERSION = { default = "v16.50.0" }

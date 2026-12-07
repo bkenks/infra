@@ -100,3 +100,50 @@ comment on `gamePortFirst` in `model/services/app.pterodactyl-wings.cue`.
 SFTP (port 2022) is published on the LAN only. Game server files live in
 `/var/lib/pterodactyl/volumes` on `littlebuddy`, outside `/srv/docker`; see
 the same CUE file for why.
+
+### ITFlow
+
+Runs on `bill` and is served at <https://portal.ktbcloud.com>, a public
+Pangolin resource, US only, with no Pocket ID in front; ITFlow's own logins
+protect it. Staff and the client portal share this one address.
+
+ITFlow has no official image. The stack uses the community image
+(`itfloworg/itflow`), which upstream doesn't support, so expect to debug it
+without help from the ITFlow forum. The image is only the runtime: on first
+start it git-clones ITFlow into the `itflow-app_data` volume, which then
+holds the code, `config.php` and uploads.
+
+Before the first deploy, add an `itflow` item to the `infra` 1Password vault
+with two fields. Use letters and digits only: Compose interpolates `$`, and
+the image writes the password into `config.php` with `sed`.
+
+- `DB_PASSWORD`
+- `DB_ROOT_PASSWORD`
+
+Then deploy `itflow`. The first start takes a minute or two while it clones.
+Open <https://portal.ktbcloud.com>, which lands on the setup wizard:
+
+1. Database: name `itflow`, host `itflow-db`, user `itflow`, password
+   `DB_PASSWORD` from 1Password.
+2. Create the first admin account, then fill in the company and region.
+3. The last step shows the backup key. Save it in the `itflow` 1Password
+   item before finishing: backups can't be restored without it, and mail
+   and integration secrets are encrypted with a key derived from it.
+
+After the wizard:
+
+- Admin → Backup → export the credential vault master key and save it in
+  1Password too.
+- Admin → Cron: check the jobs have run. `crond` in the app container runs
+  `cron/cron.php` every minute; recurring invoices, autopay and mail
+  depend on it.
+- Admin → Settings → Mail: set up SMTP so invoices and ticket replies send.
+- Admin → Integrations → Payment Providers: add Stripe with test keys
+  first, run Check Connection, then switch to live keys.
+
+Updates: ITFlow updates itself from Admin → Update using git inside the
+volume, so the image digest in `model/services/app.itflow.cue` only changes
+the runtime (Apache, PHP). Take a backup before either kind of update.
+
+Nothing backs up this stack yet. The data to keep is the `itflow-db_data`
+and `itflow-app_data` volumes, plus the two keys above.
