@@ -101,6 +101,35 @@ SFTP (port 2022) is published on the LAN only. Game server files live in
 `/var/lib/pterodactyl/volumes` on `littlebuddy`, outside `/srv/docker`; see
 the same CUE file for why.
 
+### Game dashboard
+
+A status page for friends at <https://play.ktbcloud.com>: a public Pangolin
+resource, US only, with no login. It lists every server in the Pterodactyl
+panel with its address, whether it is up, its version and who is playing.
+Run it on `littlebuddy`; it only needs outbound access to the panel and the
+game ports.
+
+The stack reads the panel through the `API_TOKEN` field of the
+`ptero.api.dashboard` item in the `infra` 1Password vault: an application API
+key (Admin → Application API) with read on servers, allocations, nodes, nests
+and eggs. Nothing else is needed before the first deploy.
+
+What friends see comes from the panel, so that is where to edit it:
+
+- A server's name and description are shown as written, and links in the
+  description are clickable. Put the modpack link or whitelist rules there.
+- The address is the alias and port of the server's primary allocation.
+- Every server in the panel is listed. There is no way to hide one.
+
+Live status comes from querying each game server at that address, not from
+the panel. Minecraft (Java and Bedrock) and games that answer Steam server
+queries show players and version. Any other game shows "No live status".
+
+The app is the files in `ops/services/configs/game-dashboard`, mounted into a
+stock Node image. After changing them, restart the stack in Komodo; a
+redeploy alone won't pick them up. To run the tests:
+`node --test ops/services/configs/game-dashboard/`.
+
 ### ITFlow
 
 Runs on `bill` and is served at <https://portal.ktbcloud.com>, a public
