@@ -2,6 +2,7 @@ package services
 
 import (
 	snip "github.com/bkenks/infra/model/services/snippets"
+	ext "github.com/bkenks/infra/model/externals"
 )
 
 postgres_client_sites: {
@@ -12,7 +13,7 @@ postgres_client_sites: {
 		internal: 5432
 		external: 18032
 	}
-	host: "postgres-client-sites"
+	host: "pg-client-sites.\(ext.domains.ktbInternal)"
 
 	_scr: D.fnox.secrets
 
@@ -47,12 +48,12 @@ postgres_client_sites: {
 			ports:       ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
 			labels: [
 				"pangolin.private-resources.postgres-client-sites.name=Postgres Client Sites",
-				"pangolin.private-resources.postgres-client-sites.mode=http",
+				"pangolin.private-resources.postgres-client-sites.mode=host",
 				"pangolin.private-resources.postgres-client-sites.destination=\(snip.ips.loopback)",
 				"pangolin.private-resources.postgres-client-sites.destination-port=\(D.ports.external)",
-				"pangolin.private-resources.postgres-client-sites.full-domain=\(D.host)",
-				"pangolin.private-resources.postgres-client-sites.ssl=true",
-				"pangolin.private-resources.postgres-client-sites.scheme=http",
+				"pangolin.private-resources.postgres-client-sites.alias=\(D.host)",
+				"pangolin.private-resources.postgres-client-sites.tcp-ports=18032",
+				"pangolin.private-resources.postgres-client-sites.udp-ports=",
 			]
 
 			// ── RESOURCES ──────────────────────

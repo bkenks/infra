@@ -20,16 +20,16 @@ services:
       timeout: 10s
     labels:
       - pangolin.private-resources.postgres-client-sites.name=Postgres Client Sites
-      - pangolin.private-resources.postgres-client-sites.mode=http
+      - pangolin.private-resources.postgres-client-sites.mode=host
       - pangolin.private-resources.postgres-client-sites.destination=127.0.0.1
       - pangolin.private-resources.postgres-client-sites.destination-port=18032
-      - pangolin.private-resources.postgres-client-sites.full-domain=postgres-client-sites
-      - pangolin.private-resources.postgres-client-sites.ssl=true
-      - pangolin.private-resources.postgres-client-sites.scheme=http
+      - pangolin.private-resources.postgres-client-sites.alias=pg-client-sites.ktbinternal.com
+      - pangolin.private-resources.postgres-client-sites.tcp-ports=18032
+      - pangolin.private-resources.postgres-client-sites.udp-ports=
     networks:
       db:
         aliases:
-          - postgres-client-sites
+          - pg-client-sites.ktbinternal.com
     ports:
       - "127.0.0.1:18032:5432"
     volumes:
