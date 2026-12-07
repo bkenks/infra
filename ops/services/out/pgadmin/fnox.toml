@@ -1,0 +1,25 @@
+# GENERATED from CUE — DO NOT EDIT.
+root = true
+
+[providers]
+[providers.onepassword]
+account = 'FUKUXFLIDREQDELXYP2PALUAVY'
+type = '1password'
+vault = 'infra'
+
+[secrets]
+[secrets.PGADMIN_DEFAULT_EMAIL]
+provider = 'onepassword'
+value = 'pgadmin/DEFAULT_EMAIL'
+
+[secrets.PGADMIN_DEFAULT_PASSWORD]
+provider = 'onepassword'
+value = 'pgadmin/DEFAULT_PASSWORD'
+
+[secrets.PGADMIN_OIDC_CLIENT_ID]
+provider = 'onepassword'
+value = 'pgadmin/OIDC_CLIENT_ID'
+
+[secrets.PGADMIN_OIDC_CLIENT_SECRET]
+provider = 'onepassword'
+value = 'pgadmin/OIDC_CLIENT_SECRET'

@@ -1,0 +1,48 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: pgadmin
+services:
+  app:
+    restart: unless-stopped
+    container_name: pgadmin-app
+    environment:
+      PGADMIN_LISTEN_PORT: "80"
+      PGADMIN_DISABLE_POSTFIX: "true"
+      PGADMIN_CONFIG_AUTHENTICATION_SOURCES: '[''oauth2'']'
+      PGADMIN_CONFIG_OAUTH2_AUTO_CREATE_USER: "True"
+      PGADMIN_CONFIG_OAUTH2_CONFIG: '[{''OAUTH2_NAME'': ''pocket-id'', ''OAUTH2_DISPLAY_NAME'': ''Pocket ID'', ''OAUTH2_CLIENT_ID'': ''${PGADMIN_OIDC_CLIENT_ID:?err}'', ''OAUTH2_CLIENT_SECRET'': ''${PGADMIN_OIDC_CLIENT_SECRET:?err}'', ''OAUTH2_SERVER_METADATA_URL'': ''https://id.ktbcloud.com/.well-known/openid-configuration'', ''OAUTH2_AUTHORIZATION_URL'': ''https://id.ktbcloud.com/authorize'', ''OAUTH2_TOKEN_URL'': ''https://id.ktbcloud.com/api/oidc/token'', ''OAUTH2_API_BASE_URL'': ''https://id.ktbcloud.com/'', ''OAUTH2_USERINFO_ENDPOINT'': ''https://id.ktbcloud.com/api/oidc/userinfo'', ''OAUTH2_SCOPE'': ''openid email profile'', ''OAUTH2_ICON'': ''fa-openid'', ''OAUTH2_BUTTON_COLOR'': ''#000000''}]'
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?err}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?err}
+    image: docker.io/dpage/pgadmin4:9.19
+    expose:
+      - 80
+    healthcheck:
+      interval: 30s
+      retries: 5
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://localhost:80/misc/ping
+      timeout: 10s
+      start_period: 60s
+    labels:
+      - pangolin.public-resources.pgadmin.name=pgAdmin
+      - pangolin.public-resources.pgadmin.mode=http
+      - pangolin.public-resources.pgadmin.full-domain=pgadmin.ktbcloud.com
+      - pangolin.public-resources.pgadmin.policy=auth-pocket-id-us
+      - pangolin.public-resources.pgadmin.targets[0].method=http
+      - pangolin.public-resources.pgadmin.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.pgadmin.targets[0].port=18050
+      - pangolin.public-resources.pgadmin.targets[0].healthcheck.enabled=true
+      - pangolin.public-resources.pgadmin.targets[0].healthcheck.hostname=127.0.0.1
+      - pangolin.public-resources.pgadmin.targets[0].healthcheck.port=18050
+      - pangolin.public-resources.pgadmin.targets[0].healthcheck.path=/misc/ping
+      - pangolin.public-resources.pgadmin.targets[0].healthcheck.scheme=http
+    ports:
+      - "127.0.0.1:18050:80"
+    volumes:
+      - data:/var/lib/pgadmin
+volumes:
+  data:
+    name: pgadmin_data

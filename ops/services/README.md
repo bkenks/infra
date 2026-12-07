@@ -6,6 +6,23 @@ every `mise run cue:render`, so don't put docs there.
 
 ## Post-deploy setup
 
+### pgAdmin (blip)
+
+Served at <https://pgadmin.ktbcloud.com> (public Pangolin resource behind
+Pocket ID). Before the first deploy:
+
+1. In Pocket ID, create an OIDC client named `pgAdmin` with callback URL
+   `https://pgadmin.ktbcloud.com/oauth2/authorize`.
+2. Create the `pgadmin` item in the `infra` 1Password vault with
+   `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` from that client, plus
+   `DEFAULT_EMAIL` and `DEFAULT_PASSWORD`. pgAdmin needs the default account
+   to start, but you can only sign in with Pocket ID. Pocket ID users get a
+   pgAdmin account the first time they sign in.
+
+Postgres on `odin` is only published on odin's loopback. To register it, set
+the server's host to `127.0.0.1`, port `18032`, and set up an SSH tunnel to
+`odin` on the server's SSH Tunnel tab.
+
 ### Postgres (odin)
 
 Shared database server for the client sites on `odin`. It isn't published on
