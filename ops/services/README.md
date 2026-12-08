@@ -94,13 +94,14 @@ Before the first deploy:
 On first start, Frigate prints the `admin` password in its logs:
 `docker logs frigate-app 2>&1 | grep -i password`.
 
-### Pterodactyl
+### Pelican (game server panel)
 
-Two stacks on `littlebuddy`: `pterodactyl` (the panel, at
-<https://games.ktbcloud.com>) and `pterodactyl-wings` (the daemon that runs
-the game servers, at <https://wings.ktbcloud.com>). Both are public Pangolin
-resources, US only, with no Pocket ID in front; Pterodactyl's own logins
-protect them.
+Two stacks on `littlebuddy`, still named after Pterodactyl, which they ran
+until 2026-12-07 (`docs/log/01-04-01-pterodactyl-to-pelican.md`):
+`pterodactyl` (the Pelican panel, at <https://games.ktbcloud.com>) and
+`pterodactyl-wings` (Pelican Wings, the daemon that runs the game servers, at
+<https://wings.ktbcloud.com>). Both are public Pangolin resources, US only,
+with no Pocket ID in front; the panel's own logins protect them.
 
 Before the first deploy, add a `pterodactyl` item to the `infra` 1Password
 vault with three fields. Use letters and digits only, since Compose
@@ -115,31 +116,37 @@ Then:
 
 1. Redeploy the `pangolin` stack on `pango` so it listens on the game ports.
    This drops every Pangolin tunnel for a few seconds.
-2. Deploy `pterodactyl`. When `pterodactyl-app` is healthy, create the admin
+2. Deploy `pterodactyl`. The stack sets `APP_INSTALLED=true`, so the panel
+   migrates the database on start instead of opening the web installer. When
+   `pterodactyl-app` is healthy, seed the stock eggs and create the admin
    account on `littlebuddy`:
 
    ```shell
+   docker exec pterodactyl-app php artisan db:seed --force
    docker exec -it pterodactyl-app php artisan p:user:make
    ```
 
-3. In the panel, go to Admin → Locations and create one. Then go to
-   Admin → Nodes → Create New with these values:
+3. In the panel, go to Admin → Nodes → Create with these values:
 
    | Field                        | Value                          |
    | ---------------------------- | ------------------------------ |
    | FQDN                         | `wings.ktbcloud.com`           |
-   | Communicate Over SSL         | Use SSL Connection             |
-   | Behind Proxy                 | Behind Proxy                   |
-   | Daemon Port                  | `443`                          |
-   | Daemon SFTP Port             | `2022`                         |
+   | SSL                          | on                             |
+   | Behind proxy                 | on                             |
+   | Connection port              | `443`                          |
+   | Listening port               | `443`                          |
+   | SFTP port                    | `2022`                         |
    | Daemon Server File Directory | `/var/lib/pterodactyl/volumes` |
 
-4. Open the node's Configuration tab and save its contents on `littlebuddy`
-   as `/etc/pterodactyl/config.yml`, unchanged. Wings listens on 443 inside
-   its container in plain http, which is what that file describes.
-5. Deploy `pterodactyl-wings`. The node's heart in Admin → Nodes turns green
-   when the panel can reach it.
-6. On the node's Allocation tab, add IP `0.0.0.0`, alias
+4. Open the node's Configuration File tab and save its contents on
+   `littlebuddy` as `/etc/pelican/config.yml`. Wings listens on 443 inside its
+   container in plain http, which is what that file describes. Keep the
+   directories in it on the `/var/lib/pterodactyl`, `/var/log/pterodactyl`
+   and `/tmp/pterodactyl` paths the stack mounts (see the CUE file).
+5. Deploy `pterodactyl-wings`. The node shows as online in Admin → Nodes
+   when the panel can reach it. If the panel times out on port 8080, the
+   node's connection port is wrong.
+6. On the node's Allocations tab, add IP `0.0.0.0`, alias
    `games.ktbcloud.com` and ports `25565-25572`.
 
 Players connect to `games.ktbcloud.com:<port>`. Only ports 25565–25572 are
