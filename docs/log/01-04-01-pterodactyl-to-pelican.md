@@ -44,6 +44,17 @@ v1.0.0-rc.5, Wings v1.0.0-rc.4), following the Docker path of
   asked for `include=nest` and keyed Minecraft detection on the nest name, so
   it now falls back to the egg's first tag.
 
+- **Pangolin 502 on games.ktbcloud.com.** When the panel container was
+  replaced (21:53:23), littlebuddy's Pangolin site closed its tunnel listener
+  for the panel (`TCP listener closed, stopping proxy handler for :60534`) and
+  never reopened it, while Traefik kept routing there. The panel worked for a
+  few minutes (cached connections), then every request got `Bad Gateway`. Wings
+  got a stop _and_ start at 21:53:51 and was fine. The site re-created the
+  listener at 22:03:25 on a resync (Traefik moved to the new port), which
+  cleared it. If it recurs: compare the `NN-<name>-service` URL in Pangolin's
+  Traefik config with `journalctl -u pangolin-site | grep "tcp proxy"`, and
+  re-push the target or restart `pangolin-site`.
+
 ## Notes
 
 - Wings rewrote `/etc/pelican/config.yml` to its new schema on first boot,
