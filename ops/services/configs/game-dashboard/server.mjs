@@ -1,4 +1,4 @@
-// Public status page for a Pelican panel: lists every server in the panel
+// Public status page for a Pterodactyl panel: lists every server in the panel
 // and shows whether it is up, which version it runs and who is playing.
 //
 // The panel's application API knows which servers exist but not whether they
@@ -44,7 +44,7 @@ async function listServers() {
   const servers = [];
   for (let page = 1; ; page++) {
     const body = await panelGet(
-      `servers?include=allocations,egg,node&per_page=100&page=${page}`,
+      `servers?include=allocations,egg,nest,node&per_page=100&page=${page}`,
     );
     servers.push(...body.data.map((item) => toServer(item.attributes)));
     const pages = body.meta?.pagination?.total_pages ?? 1;
@@ -59,13 +59,9 @@ export function toServer(attrs) {
   const allocations = (rel.allocations?.data ?? []).map((a) => a.attributes);
   const primary =
     allocations.find((a) => a.id === attrs.allocation) ?? allocations[0];
-  const eggAttrs = rel.egg?.attributes ?? {};
-  const egg = eggAttrs.name ?? "";
-  // Pelican has no nests; eggs migrated from Pterodactyl carry the old nest
-  // name (e.g. "Minecraft") as a tag instead.
-  const tags = Array.isArray(eggAttrs.tags) ? eggAttrs.tags : [];
-  const nest = rel.nest?.attributes?.name ?? tags[0] ?? "";
-  const minecraft = /minecraft/i.test(`${tags.join(" ")} ${nest} ${egg}`);
+  const nest = rel.nest?.attributes?.name ?? "";
+  const egg = rel.egg?.attributes?.name ?? "";
+  const minecraft = /minecraft/i.test(`${nest} ${egg}`);
 
   let host = null;
   let address = null;

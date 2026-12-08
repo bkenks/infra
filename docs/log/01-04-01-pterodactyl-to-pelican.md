@@ -1,4 +1,7 @@
-# 01-04-01 Pterodactyl to Pelican
+# 01-04-01 Pterodactyl to Pelican (rolled back)
+
+Rolled back the same evening; see [Rollback](#rollback). The stacks run
+Pterodactyl again.
 
 2026-12-07 evening (US Eastern). The game server panel on littlebuddy moved from
 Pterodactyl (panel v1.15.3, Wings v1.13.6) to its fork Pelican (panel
@@ -66,3 +69,22 @@ v1.0.0-rc.5, Wings v1.0.0-rc.4), following the Docker path of
   `pterodactyl-app_logs`, `/etc/pterodactyl`, and the backups above. Rollback is
   restoring `panel-final.sql` into `pterodactyl-db_data` and redeploying the
   parent of 30f3fe9.
+
+## Rollback
+
+Same evening, about 20 minutes after the cutover. Pelican's UI felt slower
+than Pterodactyl's, and Pterodactyl 2.0 is in open beta, so the gain wasn't
+worth running a release candidate. Steps:
+
+1. Reverted 30f3fe9 (stacks and dashboard) and restored the Pterodactyl
+   section of `ops/services/README.md`.
+2. Stopped the Pelican panel, saved its database as
+   `panel-pelican-at-rollback.sql` in the backup directory, then dropped
+   `panel` and loaded `panel-final.sql` (the dump taken right before the
+   cutover). Pelican's migrations can't be reversed, so the dump is the way
+   back. Anything done in the panel while Pelican ran is gone.
+3. Redeployed `pterodactyl`, `pterodactyl-wings` and `game-dashboard`.
+
+Pelican Wings never touched what Pterodactyl Wings reads:
+`/etc/pterodactyl/config.yml`, `/var/lib/pterodactyl/wings.db` and the game
+server container were unchanged.

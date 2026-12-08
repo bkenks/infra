@@ -7,14 +7,12 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-// Pelican Wings (the Pterodactyl Wings fork); migrated from Pterodactyl
-// Wings on 2026-12-07. Based on github.com/pelican/wings
-// docker-compose.example.yml.
+// Based on github.com/pterodactyl/wings docker-compose.example.yml.
 pterodactyl_wings: {
 	let D = self
 
 	host:     "wings.\(ext.domains.ktbCloud)"
-	version:  "v1.0.0-rc.4"
+	version:  "v1.13.6"
 	tz:       "America/New_York"
 	sftpPort: 2022
 	// The port Wings listens on comes from api.port in config.yml, which the
@@ -39,7 +37,7 @@ pterodactyl_wings: {
 	gamePortRange: "\(gamePortFirst)-\(gamePortLast)"
 	gamePorts:     list.Range(gamePortFirst, gamePortLast+1, 1)
 
-	// The panel's node daemon on littlebuddy: it starts one container per
+	// Pterodactyl's node daemon on littlebuddy: it starts one container per
 	// game server on the host's Docker and publishes that server's allocated
 	// ports on the host. https://wings.ktbcloud.com is a public pangolin
 	// resource with no SSO, because the panel and browser consoles
@@ -50,20 +48,15 @@ pterodactyl_wings: {
 	// is why these stay at upstream's /etc, /var/lib, /var/log and /tmp
 	// locations instead of under /srv/docker/bind-mounts.
 	//
-	// Pelican Wings reads /etc/pelican/config.yml. That file was copied from
-	// Pterodactyl's /etc/pterodactyl/config.yml, which names every directory
-	// explicitly, so the data still lives under the /var/lib/pterodactyl,
-	// /var/log/pterodactyl and /tmp/pterodactyl paths and on the
-	// pterodactyl_nw network. /etc/pterodactyl is kept on the host, unused,
-	// for rollback. Wings exits until the config exists; create the node in
-	// the panel first (ops/services/README.md).
+	// Wings exits until /etc/pterodactyl/config.yml exists; create the node
+	// in the panel first (ops/services/README.md).
 
 	compose: {
 		let C = self
 		name: "pterodactyl-wings"
 
 		services: wings: {
-			image:          "ghcr.io/pelican/wings:\(D.version)"
+			image:          "ghcr.io/pterodactyl/wings:\(D.version)"
 			container_name: C.name
 			tty:            true
 			environment: {
@@ -79,7 +72,7 @@ pterodactyl_wings: {
 			volumes: [
 				snip.services.volumes.dockerSock,
 				"/var/lib/docker/containers/:/var/lib/docker/containers/",
-				"/etc/pelican/:/etc/pelican/",
+				"/etc/pterodactyl/:/etc/pterodactyl/",
 				"/var/lib/pterodactyl/:/var/lib/pterodactyl/",
 				"/var/log/pterodactyl/:/var/log/pterodactyl/",
 				"/tmp/pterodactyl/:/tmp/pterodactyl/",
@@ -87,7 +80,7 @@ pterodactyl_wings: {
 				"/etc/ssl/certs:/etc/ssl/certs:ro",
 			]
 			labels: [
-				"pangolin.public-resources.pterodactyl-wings.name=Pelican Wings",
+				"pangolin.public-resources.pterodactyl-wings.name=Pterodactyl Wings",
 				"pangolin.public-resources.pterodactyl-wings.mode=http",
 				"pangolin.public-resources.pterodactyl-wings.full-domain=\(D.host)",
 				"pangolin.public-resources.pterodactyl-wings.policy=no-auth-us",

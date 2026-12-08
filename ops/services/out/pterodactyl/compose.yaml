@@ -19,27 +19,24 @@ services:
     environment:
       APP_URL: https://games.ktbcloud.com
       APP_ENV: production
-      APP_DEBUG: "false"
+      APP_ENVIRONMENT_ONLY: "false"
       APP_TIMEZONE: America/New_York
-      APP_INSTALLED: "true"
-      XDG_DATA_HOME: /pelican-data
-      BEHIND_PROXY: "true"
+      APP_SERVICE_AUTHOR: pterodactyl@notify.ktbcloud.com
       TRUSTED_PROXIES: 10.250.3.1
-      CACHE_STORE: redis
+      HASHIDS_LENGTH: "8"
+      CACHE_DRIVER: redis
       SESSION_DRIVER: redis
-      QUEUE_CONNECTION: redis
+      QUEUE_DRIVER: redis
       REDIS_HOST: pterodactyl-cache
-      DB_CONNECTION: mariadb
       DB_HOST: pterodactyl-db
       DB_PORT: "3306"
       DB_DATABASE: panel
       DB_USERNAME: pterodactyl
-      MAIL_MAILER: smtp
-      MAIL_FROM_ADDRESS: pelican@notify.ktbcloud.com
-      MAIL_FROM_NAME: Pelican
+      MAIL_DRIVER: smtp
+      MAIL_FROM: pterodactyl@notify.ktbcloud.com
       MAIL_HOST: smtp.resend.com
       MAIL_PORT: "465"
-      MAIL_SCHEME: smtps
+      MAIL_ENCRYPTION: tls
       MAIL_USERNAME: resend
       APP_KEY: ${APP_KEY:?err}
       DB_PASSWORD: ${DB_PASSWORD:?err}
@@ -51,12 +48,12 @@ services:
       retries: 5
       test:
         - CMD-SHELL
-        - curl -fsS http://localhost:80/up || exit 1
+        - curl -fsS http://localhost:80/ || exit 1
       timeout: 10s
       start_period: 120s
-    image: ghcr.io/pelican/panel:v1.0.0-rc.5
+    image: ghcr.io/pterodactyl/panel:v1.15.3
     labels:
-      - pangolin.public-resources.pterodactyl.name=Pelican
+      - pangolin.public-resources.pterodactyl.name=Pterodactyl
       - pangolin.public-resources.pterodactyl.mode=http
       - pangolin.public-resources.pterodactyl.full-domain=games.ktbcloud.com
       - pangolin.public-resources.pterodactyl.policy=no-auth-us
@@ -66,9 +63,8 @@ services:
     ports:
       - "127.0.0.1:18080:80"
     volumes:
-      - panel_data:/pelican-data
-      - panel_logs:/var/www/html/storage/logs
-      - panel_plugins:/var/www/html/plugins
+      - app_var:/app/var
+      - app_logs:/app/storage/logs
   cache:
     restart: unless-stopped
     container_name: pterodactyl-cache
@@ -106,11 +102,9 @@ services:
     volumes:
       - db_data:/var/lib/mysql
 volumes:
-  panel_data:
-    name: pterodactyl-panel_data
-  panel_logs:
-    name: pterodactyl-panel_logs
-  panel_plugins:
-    name: pterodactyl-panel_plugins
+  app_var:
+    name: pterodactyl-app_var
+  app_logs:
+    name: pterodactyl-app_logs
   db_data:
     name: pterodactyl-db_data

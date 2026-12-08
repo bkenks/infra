@@ -9,9 +9,9 @@ services:
       WINGS_UID: 988
       WINGS_GID: 988
       WINGS_USERNAME: pterodactyl
-    image: ghcr.io/pelican/wings:v1.0.0-rc.4
+    image: ghcr.io/pterodactyl/wings:v1.13.6
     labels:
-      - pangolin.public-resources.pterodactyl-wings.name=Pelican Wings
+      - pangolin.public-resources.pterodactyl-wings.name=Pterodactyl Wings
       - pangolin.public-resources.pterodactyl-wings.mode=http
       - pangolin.public-resources.pterodactyl-wings.full-domain=wings.ktbcloud.com
       - pangolin.public-resources.pterodactyl-wings.policy=no-auth-us
@@ -105,7 +105,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /var/lib/docker/containers/:/var/lib/docker/containers/
-      - /etc/pelican/:/etc/pelican/
+      - /etc/pterodactyl/:/etc/pterodactyl/
       - /var/lib/pterodactyl/:/var/lib/pterodactyl/
       - /var/log/pterodactyl/:/var/log/pterodactyl/
       - /tmp/pterodactyl/:/tmp/pterodactyl/
