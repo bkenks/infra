@@ -88,3 +88,13 @@ worth running a release candidate. Steps:
 Pelican Wings never touched what Pterodactyl Wings reads:
 `/etc/pterodactyl/config.yml`, `/var/lib/pterodactyl/wings.db` and the game
 server container were unchanged.
+
+The Pangolin listener bug hit again on the rollback deploys: the site closed
+the tunnel listeners for both the panel and Wings (22:10:25, 22:10:59) and
+didn't reopen them, so `games` and `wings` returned 502. With no players
+connected, `sudo systemctl restart pangolin-site` on littlebuddy brought every
+listener back at once. It seems to happen whenever a stack's Pangolin labels
+change (here the resource names), so expect it on the next relabel.
+
+Pelican's volumes (`pterodactyl-panel_*`), `/etc/pelican` and its images were
+removed afterwards. The backup directory on littlebuddy stays.
