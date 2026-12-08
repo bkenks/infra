@@ -196,6 +196,18 @@ test("panel: uses the primary allocation and hides the default port", () => {
   assert.equal(server.panelState, null);
 });
 
+test("panel: takes the game from a Pelican egg's tags when there is no nest", () => {
+  const relationships = panelServer().relationships;
+  delete relationships.nest;
+  relationships.egg = {
+    attributes: { name: "Modrinth Generic", tags: ["Minecraft"] },
+  };
+  const server = toServer(panelServer({ relationships }));
+  assert.equal(server.game, "Minecraft · Modrinth Generic");
+  assert.equal(server.minecraft, true);
+  assert.equal(server.address, "a.test");
+});
+
 test("panel: keeps a non-default port in the address", () => {
   assert.equal(
     toServer(panelServer({ allocation: 1 })).address,

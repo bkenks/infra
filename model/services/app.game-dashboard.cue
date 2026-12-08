@@ -17,7 +17,7 @@ game_dashboard: {
 	hostPort: 18082
 
 	// Status page for friends (https://play.ktbcloud.com, public pangolin
-	// resource, US only, no login): every server in the Pterodactyl panel
+	// resource, US only, no login): every server in the Pelican panel
 	// with its address, whether it is up, its version and who is playing.
 	//
 	// There is no image to build. A stock Node image runs the dependency-free

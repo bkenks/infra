@@ -5,7 +5,11 @@ import (
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
-// Based on github.com/pterodactyl/panel docker-compose.example.yml.
+// Pelican panel (pelican.dev), the Pterodactyl fork; migrated from
+// Pterodactyl on 2026-12-07 (docs/log/01-04-01-pterodactyl-to-pelican.md).
+// Based on github.com/pelican/panel compose-full-stack.yml. The stack keeps
+// the pterodactyl name so the Komodo stack, Pangolin resource, database
+// volume and secrets carried over unchanged.
 pterodactyl: {
 	let D = self
 
@@ -13,11 +17,11 @@ pterodactyl: {
 	port:         80
 	dbPort:       3306
 	cachePort:    6379
-	version:      "v1.15.3"
+	version:      "v1.0.0-rc.5"
 	dbVersion:    "11.8"
 	cacheVersion: "8"
 	tz:           "America/New_York"
-	mailFrom:     "pterodactyl@notify.\(ext.domains.ktbCloud)"
+	mailFrom:     "pelican@notify.\(ext.domains.ktbCloud)"
 	opItem:       "pterodactyl"
 	// Loopback only: reached by the bare-metal Pangolin site on this host.
 	hostPort: 18080
@@ -30,11 +34,12 @@ pterodactyl: {
 
 	// Game server panel on littlebuddy (https://games.ktbcloud.com, public
 	// pangolin resource, US only). Not behind Pocket ID: friends sign in with
-	// Pterodactyl's own accounts. Pangolin terminates TLS, so LE_EMAIL stays
-	// unset and the image serves plain http on :80. The panel only manages
-	// servers; the pterodactyl-wings stack runs them. APP_KEY encrypts
-	// values in the database and must never change once data exists.
-	// First-run steps: ops/services/README.md.
+	// the panel's own accounts. Pangolin terminates TLS, so BEHIND_PROXY makes
+	// the image's Caddy serve plain http on :80 with no Let's Encrypt. The
+	// panel only manages servers; the pterodactyl-wings stack runs them.
+	// APP_KEY encrypts values in the database and must never change once
+	// data exists; it is the key Pterodactyl used. First-run steps:
+	// ops/services/README.md.
 
 	_scr: D.fnox.secrets
 
@@ -56,7 +61,9 @@ pterodactyl: {
 		name: "pterodactyl"
 
 		volumes: {
-			for svcVol in ["app_var", "app_logs", "db_data"] {
+			// pterodactyl-app_var and pterodactyl-app_logs (the Pterodactyl
+			// image's volumes) are left on the host, unused, for rollback.
+			for svcVol in ["panel_data", "panel_logs", "panel_plugins", "db_data"] {
 				(svcVol): name: "pterodactyl-\(svcVol)"
 			}
 		}
@@ -65,35 +72,41 @@ pterodactyl: {
 
 		services: {
 			app: {
-				image: "ghcr.io/pterodactyl/panel:\(D.version)"
+				image: "ghcr.io/pelican/panel:\(D.version)"
 				depends_on: {
 					cache: condition: "service_healthy"
 					db: condition:    "service_healthy"
 				}
 				environment: {
-					APP_URL:              "https://\(D.host)"
-					APP_ENV:              "production"
-					APP_ENVIRONMENT_ONLY: "false"
-					APP_TIMEZONE:         D.tz
-					APP_SERVICE_AUTHOR:   D.mailFrom
+					APP_URL:      "https://\(D.host)"
+					APP_ENV:      "production"
+					APP_DEBUG:    "false"
+					APP_TIMEZONE: D.tz
+					// The database already exists: run migrations on start
+					// instead of opening the web installer.
+					APP_INSTALLED: "true"
+					XDG_DATA_HOME: "/pelican-data"
+					BEHIND_PROXY:  "true"
 					// Trust X-Forwarded-* only from the pangolin site.
-					TRUSTED_PROXIES: D.gateway
-					HASHIDS_LENGTH:  "8"
-					CACHE_DRIVER:    "redis"
-					SESSION_DRIVER:  "redis"
-					QUEUE_DRIVER:    "redis"
-					REDIS_HOST:      S.services.cache.container_name
-					DB_HOST:         S.services.db.container_name
-					DB_PORT:         "\(D.dbPort)"
-					DB_DATABASE:     "panel"
-					DB_USERNAME:     S.name
-					MAIL_DRIVER:     "smtp"
-					MAIL_FROM:       D.mailFrom
-					MAIL_HOST:       "smtp.resend.com"
-					// 465 with "tls" makes Laravel use implicit TLS (smtps).
-					MAIL_PORT:       "465"
-					MAIL_ENCRYPTION: "tls"
-					MAIL_USERNAME:   "resend"
+					TRUSTED_PROXIES:  D.gateway
+					CACHE_STORE:      "redis"
+					SESSION_DRIVER:   "redis"
+					QUEUE_CONNECTION: "redis"
+					REDIS_HOST:       S.services.cache.container_name
+					// Without it Pelican falls back to SQLite.
+					DB_CONNECTION: "mariadb"
+					DB_HOST:       S.services.db.container_name
+					DB_PORT:       "\(D.dbPort)"
+					DB_DATABASE:   "panel"
+					DB_USERNAME:   S.name
+					MAIL_MAILER:       "smtp"
+					MAIL_FROM_ADDRESS: D.mailFrom
+					MAIL_FROM_NAME:    "Pelican"
+					MAIL_HOST:         "smtp.resend.com"
+					MAIL_PORT:         "465"
+					// Implicit TLS on 465.
+					MAIL_SCHEME:   "smtps"
+					MAIL_USERNAME: "resend"
 
 					(_scr.APP_KEY._ID):       "${\(_scr.APP_KEY._ID):?err}"
 					(_scr.DB_PASSWORD._ID):   "${\(_scr.DB_PASSWORD._ID):?err}"
@@ -102,14 +115,15 @@ pterodactyl: {
 				expose: [D.port]
 				ports:  ["\(snip.ips.loopback):\(D.hostPort):\(D.port)"]
 				volumes: [
-					// Holds the .env the entrypoint writes on first start.
-					"\(S.volumes.app_var._ID):/app/var",
-					"\(S.volumes.app_logs._ID):/app/storage/logs",
+					// Holds the .env (settings edited in the panel land there).
+					"\(S.volumes.panel_data._ID):/pelican-data",
+					"\(S.volumes.panel_logs._ID):/var/www/html/storage/logs",
+					"\(S.volumes.panel_plugins._ID):/var/www/html/plugins",
 				]
-				// Migrations run on every start, before nginx comes up.
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.port, start_period: "120s"}
+				// Migrations run on every start, before Caddy comes up.
+				healthcheck: snip.services.healthcheck.httpGet & {#port: D.port, #path: "/up", start_period: "120s"}
 				labels: [
-					"pangolin.public-resources.pterodactyl.name=Pterodactyl",
+					"pangolin.public-resources.pterodactyl.name=Pelican",
 					"pangolin.public-resources.pterodactyl.mode=http",
 					"pangolin.public-resources.pterodactyl.full-domain=\(D.host)",
 					"pangolin.public-resources.pterodactyl.policy=no-auth-us",
