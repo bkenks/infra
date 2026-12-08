@@ -43,6 +43,7 @@ traefik: {
 			ports: [
 				"80:80",
 				"443:443",
+				"443:443/udp",
 			]
 			networks: [S.networks.proxy._ID]
 			volumes: [
@@ -78,11 +79,7 @@ traefik: {
 					}
 					websecure: {
 						address: ":443"
-						// HTTP/3 off (2026-12-08): browser uploads to the mww (Payload)
-						// admin arrived without their file ("No files were uploaded")
-						// while the same upload works over HTTP/1.1; QUIC was the
-						// prime suspect. Re-enable with `http3: advertisedPort: 443`
-						// plus the "443:443/udp" port.
+						http3: advertisedPort: 443
 						http: tls: certResolver: "cloudflare"
 					}
 				}

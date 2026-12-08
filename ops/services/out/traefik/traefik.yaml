@@ -12,6 +12,8 @@ entryPoints:
           scheme: https
   websecure:
     address: :443
+    http3:
+      advertisedPort: 443
     http:
       tls:
         certResolver: cloudflare
