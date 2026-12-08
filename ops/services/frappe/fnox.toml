@@ -12,4 +12,4 @@ DB_PASSWORD     = { provider = "onepassword", value = "frappe/DB_PASSWORD" }
 # Custom image (ERPNext + CRM, see apps.json), built by
 # .github/workflows/frappe-image.yml. Bump the tag after a rebuild.
 CUSTOM_IMAGE = { default = "ghcr.io/bkenks/infra/frappe" }
-CUSTOM_TAG   = { default = "sha-6015ab5" }
+CUSTOM_TAG   = { default = "sha-132f717" }
