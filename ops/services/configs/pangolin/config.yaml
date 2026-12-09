@@ -13,6 +13,8 @@ domains:
     base_domain: ktbinternal.com
   domain2:
     base_domain: ktbcloud.com
+  domain3:
+    base_domain: ktb.dev
 server:
   cors:
     origins:
