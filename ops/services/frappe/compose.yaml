@@ -23,6 +23,34 @@ services:
       - pangolin.public-resources.frappe.targets[0].method=http
       - pangolin.public-resources.frappe.targets[0].hostname=127.0.0.1
       - pangolin.public-resources.frappe.targets[0].port=18082
+      # Guest checkout for the Helcim app (github.com/bkenks/frappe-helcim):
+      # customers pay from an emailed link without a Pocket ID login. These
+      # rules sit on top of the policy's. Rule 0 keeps the policy's US-only
+      # restriction in force for the paths the later rules let through.
+      - pangolin.public-resources.frappe.rules[0].action=deny
+      - pangolin.public-resources.frappe.rules[0].match=country_is_not
+      - pangolin.public-resources.frappe.rules[0].value=US
+      - pangolin.public-resources.frappe.rules[1].action=allow
+      - pangolin.public-resources.frappe.rules[1].match=path
+      - pangolin.public-resources.frappe.rules[1].value=/helcim_checkout
+      - pangolin.public-resources.frappe.rules[2].action=allow
+      - pangolin.public-resources.frappe.rules[2].match=path
+      - pangolin.public-resources.frappe.rules[2].value=/api/method/frappe_helcim.checkout.start_checkout
+      - pangolin.public-resources.frappe.rules[3].action=allow
+      - pangolin.public-resources.frappe.rules[3].match=path
+      - pangolin.public-resources.frappe.rules[3].value=/api/method/frappe_helcim.checkout.confirm_payment
+      - pangolin.public-resources.frappe.rules[4].action=allow
+      - pangolin.public-resources.frappe.rules[4].match=path
+      - pangolin.public-resources.frappe.rules[4].value=/payment-success
+      - pangolin.public-resources.frappe.rules[5].action=allow
+      - pangolin.public-resources.frappe.rules[5].match=path
+      - pangolin.public-resources.frappe.rules[5].value=/message
+      - pangolin.public-resources.frappe.rules[6].action=allow
+      - pangolin.public-resources.frappe.rules[6].match=path
+      - pangolin.public-resources.frappe.rules[6].value=/assets/*
+      - pangolin.public-resources.frappe.rules[7].action=allow
+      - pangolin.public-resources.frappe.rules[7].match=path
+      - pangolin.public-resources.frappe.rules[7].value=/website_script.js
   db:
     environment:
       MYSQL_ROOT_PASSWORD: !reset null
