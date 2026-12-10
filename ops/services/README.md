@@ -94,6 +94,96 @@ Before the first deploy:
 On first start, Frigate prints the `admin` password in its logs:
 `docker logs frigate-app 2>&1 | grep -i password`.
 
+### Hermes Agent
+
+Runs on `littlebuddy`. The Webapp is at <https://hermes.ktbinternal.com>, a
+private Pangolin resource, so the Pangolin client must be connected. Hermes
+adds its own Pocket ID sign-in on top. Anyone it admits acts as the owner,
+with a shell in the container, so limit the client to admins.
+
+Before the first deploy:
+
+1. In Pocket ID, create an OIDC client named `Hermes Agent`. Make it a
+   public client with PKCE, set the callback URL to
+   `https://hermes.ktbinternal.com/auth/callback`, and allow only the admins
+   group.
+2. Add a `hermes-agent` item to the `infra` 1Password vault with these
+   fields. The stack won't start without them:
+   - `OIDC_CLIENT_ID`: the client ID from step 1.
+   - `API_SERVER_KEY`: `openssl rand -hex 32`. This is the bearer token for
+     the API server, which is reachable only from inside the stack's
+     network.
+
+After the first deploy, on `littlebuddy`:
+
+1. Run the setup wizard. It saves model-provider and messaging keys to
+   `/opt/data/.env` in the `hermes-agent-app_data` volume. Those keys are
+   managed there, not in 1Password.
+
+   ```shell
+   docker exec -it hermes-agent-app hermes setup
+   ```
+
+2. Open `config.yaml` with `docker exec -it hermes-agent-app hermes config edit`
+   and set the following. Only `config.yaml` has these settings. The
+   trusted proxy is the gateway of the stack's network, and the bare-metal
+   Pangolin site connects through it.
+
+   ```yaml
+   webapp:
+     enabled: true
+     host: 0.0.0.0
+     port: 9120
+     public_url: https://hermes.ktbinternal.com
+   dashboard:
+     trusted_proxies: ["10.250.4.1"]
+     oauth:
+       provider: self-hosted
+   ```
+
+3. Restart the stack. Then `docker exec hermes-agent-app hermes webapp --status`
+   should report the Webapp is serving.
+
+### Logs: Loki, Grafana, Alloy
+
+`loki` and `grafana` run on `blip`, and `alloy` runs on every host. Grafana
+is at <https://grafana.ktbcloud.com>, a public Pangolin resource behind
+Pocket ID (US only), and Grafana signs in through Pocket ID too. See ADR
+01-02-02 for the design.
+
+Before the first deploy:
+
+1. In Pocket ID, create the group `grafana_admins` and add yourself. Its
+   members become Grafana server admins; everyone else is a Viewer.
+2. In Pocket ID, create an OIDC client named `Grafana` with PKCE and the
+   callback URL `https://grafana.ktbcloud.com/login/generic_oauth`.
+3. Add a `grafana` item to the `infra` 1Password vault with these fields:
+   - `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` from that client.
+   - `ADMIN_PASSWORD`: the local `admin` account. The login form is off,
+     so this is break-glass only. Grafana only reads it when it creates its
+     database, on the first start.
+4. In Pangolin, give odin's machine client (`000-0hq`) the `Server` role.
+   The `loki.ktbinternal.com` private resource is granted to that role, and
+   odin's client has no roles yet. Every other host's client already has it.
+
+Then deploy in this order:
+
+1. `loki` on `blip`. Its labels create the private resource
+   `loki.ktbinternal.com`, and it creates the `loki_query` network that
+   Grafana joins. To check it, run `getent hosts loki.ktbinternal.com` on
+   any host, then `curl http://loki.ktbinternal.com:3100/ready`.
+2. `grafana` on `blip`.
+3. `alloy` on each host, as `alloy_<host>`. It needs no variables: the host
+   label is the host's kuid.
+
+On its first start, Alloy reads each container's existing log file.
+Lines older than a week show up in Loki's logs as "timestamp too old"
+and are dropped. That's expected.
+
+To see what an Alloy instance is doing, open its debug UI. It listens on
+the host's loopback, so tunnel to it: `ssh -L 12345:127.0.0.1:12345 <kuid>`,
+then go to <http://localhost:12345>.
+
 ### Pterodactyl
 
 Two stacks on `littlebuddy`: `pterodactyl` (the panel, at

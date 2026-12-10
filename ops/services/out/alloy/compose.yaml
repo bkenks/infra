@@ -1,0 +1,27 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: alloy
+services:
+  app:
+    restart: unless-stopped
+    container_name: alloy-app
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      LOKI_PUSH_URL: http://loki.ktbinternal.com:3100/loki/api/v1/push
+    image: docker.io/grafana/alloy:v1.22.1
+    labels:
+      komodo.skip: ""
+    network_mode: host
+    volumes:
+      - app_data:/var/lib/alloy/data
+      - ../../configs/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+volumes:
+  app_data:
+    name: alloy-app_data

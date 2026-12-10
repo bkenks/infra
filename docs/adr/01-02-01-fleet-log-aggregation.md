@@ -1,5 +1,7 @@
 # 01-02-01 Fleet logs go to VictoriaLogs, collected by Vector off the docker socket
 
+Superseded by 01-02-02 (Loki, Alloy and Grafana).
+
 ## Decision
 
 `platform/monitoring/victorialogs` runs one VictoriaLogs on `littlebuddy`, published on

@@ -1,0 +1,97 @@
+// Fleet log pipeline: container logs and the systemd journal → Loki.
+// Mounted by the alloy stack (model/services/platform.alloy.cue), which sets
+// LOKI_PUSH_URL. See docs/adr/01-02-02-fleet-logs-to-loki.md.
+
+// ── Docker containers ────────────────────────────────────────────────
+
+discovery.docker "containers" {
+	host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+	targets = []
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		target_label  = "compose_project"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "compose_service"
+	}
+}
+
+loki.source.docker "containers" {
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.docker.containers.targets
+	relabel_rules = discovery.relabel.containers.rules
+	labels        = {job = "docker"}
+	forward_to    = [loki.write.loki.receiver]
+}
+
+// ── systemd journal ──────────────────────────────────────────────────
+
+loki.relabel "journal" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		target_label  = "unit"
+	}
+
+	// service_name is the unit, or the syslog identifier for unit-less
+	// entries such as the kernel's.
+	rule {
+		source_labels = ["__journal_syslog_identifier"]
+		regex         = "(.+)"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		regex         = "(.+)"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__journal_priority_keyword"]
+		target_label  = "level"
+	}
+}
+
+loki.source.journal "journal" {
+	relabel_rules = loki.relabel.journal.rules
+	labels        = {job = "journal"}
+	// Loki rejects entries older than a week by default; stay inside that on
+	// a first start.
+	max_age    = "24h"
+	forward_to = [loki.write.loki.receiver]
+}
+
+// ── Loki ─────────────────────────────────────────────────────────────
+
+loki.write "loki" {
+	endpoint {
+		url = sys.env("LOKI_PUSH_URL")
+
+		// Retry forever: while Loki is unreachable the sources block instead of
+		// the batches being dropped after the default 10 retries.
+		max_backoff_retries = 0
+	}
+
+	// Host networking makes this the host's hostname, i.e. its kuid.
+	external_labels = {host = constants.hostname}
+}

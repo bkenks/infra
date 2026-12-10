@@ -1,0 +1,21 @@
+# GENERATED from CUE — DO NOT EDIT.
+root = true
+
+[providers]
+[providers.onepassword]
+account = 'FUKUXFLIDREQDELXYP2PALUAVY'
+type = '1password'
+vault = 'infra'
+
+[secrets]
+[secrets.GF_AUTH_GENERIC_OAUTH_CLIENT_ID]
+provider = 'onepassword'
+value = 'grafana/OIDC_CLIENT_ID'
+
+[secrets.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET]
+provider = 'onepassword'
+value = 'grafana/OIDC_CLIENT_SECRET'
+
+[secrets.GF_SECURITY_ADMIN_PASSWORD]
+provider = 'onepassword'
+value = 'grafana/ADMIN_PASSWORD'

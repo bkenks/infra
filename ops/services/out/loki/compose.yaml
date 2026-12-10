@@ -1,0 +1,32 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: loki
+networks:
+  query:
+    name: loki_query
+services:
+  app:
+    restart: unless-stopped
+    container_name: loki-app
+    command:
+      - -config.file=/etc/loki/config.yaml
+    image: docker.io/grafana/loki:3.7.11
+    expose:
+      - 3100
+    labels:
+      komodo.skip: ""
+      pangolin.private-resources.loki.name: Loki
+      pangolin.private-resources.loki.mode: host
+      pangolin.private-resources.loki.destination: 127.0.0.1
+      pangolin.private-resources.loki.alias: loki.ktbinternal.com
+      pangolin.private-resources.loki.tcp-ports: "3100"
+      pangolin.private-resources.loki.roles[0]: Server
+    networks:
+      - query
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - app_data:/loki
+      - ./loki-config.yaml:/etc/loki/config.yaml:ro
+volumes:
+  app_data:
+    name: loki-app_data

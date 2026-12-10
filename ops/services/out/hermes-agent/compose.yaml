@@ -1,0 +1,56 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: hermes-agent
+networks:
+  default:
+    name: hermes-agent_default
+    ipam:
+      config:
+        - subnet: 10.250.4.0/24
+          gateway: 10.250.4.1
+services:
+  app:
+    command:
+      - gateway
+      - run
+    container_name: hermes-agent-app
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4g
+    environment:
+      TZ: America/New_York
+      API_SERVER_ENABLED: "true"
+      API_SERVER_HOST: 0.0.0.0
+      API_SERVER_PORT: "8642"
+      HERMES_DASHBOARD_OIDC_ISSUER: https://id.ktbcloud.com
+      API_SERVER_KEY: ${API_SERVER_KEY:?err}
+      HERMES_DASHBOARD_OIDC_CLIENT_ID: ${HERMES_DASHBOARD_OIDC_CLIENT_ID:?err}
+    expose:
+      - 9120
+      - 8642
+    healthcheck:
+      interval: 30s
+      retries: 5
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8642/health || exit 1
+      timeout: 10s
+      start_period: 120s
+    image: docker.io/nousresearch/hermes-agent:v1.0.0
+    labels:
+      - pangolin.private-resources.hermes-agent.name=Hermes Agent
+      - pangolin.private-resources.hermes-agent.mode=http
+      - pangolin.private-resources.hermes-agent.destination=127.0.0.1
+      - pangolin.private-resources.hermes-agent.destination-port=18120
+      - pangolin.private-resources.hermes-agent.full-domain=hermes.ktbinternal.com
+      - pangolin.private-resources.hermes-agent.ssl=true
+      - pangolin.private-resources.hermes-agent.scheme=http
+    ports:
+      - "127.0.0.1:18120:9120"
+    restart: unless-stopped
+    volumes:
+      - app_data:/opt/data
+volumes:
+  app_data:
+    name: hermes-agent-app_data

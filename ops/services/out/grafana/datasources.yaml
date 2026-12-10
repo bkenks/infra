@@ -1,0 +1,12 @@
+# GENERATED from CUE — DO NOT EDIT.
+apiVersion: 1
+datasources:
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki-app:3100
+    isDefault: true
+    editable: false
+    jsonData:
+      maxLines: 1000
