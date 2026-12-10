@@ -18,7 +18,7 @@ services:
       pangolin.private-resources.loki.mode: host
       pangolin.private-resources.loki.destination: 127.0.0.1
       pangolin.private-resources.loki.alias: loki.ktbinternal.com
-      pangolin.private-resources.loki.tcp-ports: "3100"
+      pangolin.private-resources.loki.tcp-ports: "3100-3100"
       pangolin.private-resources.loki.roles[0]: Server
     networks:
       - query

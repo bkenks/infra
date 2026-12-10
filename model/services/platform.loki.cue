@@ -59,8 +59,11 @@ loki: {
 				"pangolin.private-resources.loki.mode":        "host"
 				"pangolin.private-resources.loki.destination": snip.ips.loopback
 				"pangolin.private-resources.loki.alias":       D.alias
-				"pangolin.private-resources.loki.tcp-ports":   "\(D.port)"
-				"pangolin.private-resources.loki.roles[0]":    "Server"
+				// A one-port range: Pangolin turns all-digit label values into
+				// numbers, which fail its port-range string check and drop the
+				// whole resource without an error on the site.
+				"pangolin.private-resources.loki.tcp-ports": "\(D.port)-\(D.port)"
+				"pangolin.private-resources.loki.roles[0]":  "Server"
 			}
 		}
 	}
