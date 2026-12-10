@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     container_name: traefik-proxy
     command:
-      - --configFile=/etc/traefik/traefik.yaml
+      - --configFile=/etc/traefik/traefik
     environment:
       CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN:?err}
     image: docker.io/library/traefik:v3.6
@@ -19,7 +19,7 @@ services:
         - CMD
         - traefik
         - healthcheck
-        - --configFile=/etc/traefik/traefik.yaml
+        - --configFile=/etc/traefik/traefik
       timeout: 5s
     networks:
       - proxy
@@ -29,8 +29,8 @@ services:
       - 443:443/udp
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
-      - ./dynamic.yaml:/etc/traefik/dynamic.yaml:ro
+      - ./traefik:/etc/traefik/traefik:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
       - letsencrypt:/letsencrypt
 volumes:
   letsencrypt:
