@@ -3,7 +3,7 @@ package services
 import (
 	"list"
 
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -11,7 +11,7 @@ import (
 pterodactyl_wings: {
 	let D = self
 
-	host:     "wings.\(ext.domains.ktbCloud)"
+	host:     "wings.\(netwk.domains.ktbCloud)"
 	version:  "v1.13.6"
 	tz:       "America/New_York"
 	sftpPort: 2022

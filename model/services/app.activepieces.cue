@@ -1,14 +1,14 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 activepieces: {
 	let D = self
 
-	host:      "activepieces.\(ext.domains.ktbCloud)"
+	host:      "activepieces.\(netwk.domains.ktbCloud)"
 	hostPort:  8081
 	port:      80
 	cachePort: 6379

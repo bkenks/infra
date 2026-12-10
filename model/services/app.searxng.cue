@@ -1,14 +1,14 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 searxng: {
 	let D = self
 
-	host:         "search.\(ext.domains.ktbInternal)"
+	host:         "search.\(netwk.domains.ktbInternal)"
 	port:         8080
 	hostPort:     8888
 	cachePort:    6379

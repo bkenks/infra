@@ -1,7 +1,7 @@
 package services
 
 import (
-	"github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -12,7 +12,7 @@ docuseal: {
 	dbPort:    5432
 	version:   "2.5.3"
 	dbVersion: "18"
-	host:      "docuseal.\(externals.domains.ktbCloud)"
+	host:      "docuseal.\(netwk.domains.ktbCloud)"
 
 	_scr: D.fnox.secrets
 

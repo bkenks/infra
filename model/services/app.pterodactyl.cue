@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -9,7 +9,7 @@ import (
 pterodactyl: {
 	let D = self
 
-	host:         "games.\(ext.domains.ktbCloud)"
+	host:         "games.\(netwk.domains.ktbCloud)"
 	port:         80
 	dbPort:       3306
 	cachePort:    6379
@@ -17,7 +17,7 @@ pterodactyl: {
 	dbVersion:    "11.8"
 	cacheVersion: "8"
 	tz:           "America/New_York"
-	mailFrom:     "pterodactyl@notify.\(ext.domains.ktbCloud)"
+	mailFrom:     "pterodactyl@notify.\(netwk.domains.ktbCloud)"
 	opItem:       "pterodactyl"
 	// Loopback only: reached by the bare-metal Pangolin site on this host.
 	hostPort: 18080

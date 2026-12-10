@@ -1,14 +1,14 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 grist: {
 	let D = self
 
-	host:         "grist.\(ext.domains.ktbCloud)"
+	host:         "grist.\(netwk.domains.ktbCloud)"
 	port:         8484
 	cachePort:    6379
 	dbPort:       5432
@@ -61,7 +61,7 @@ grist: {
 					TYPEORM_DATABASE:      S.name
 					TYPEORM_USERNAME:      S.name
 					TYPEORM_PASSWORD:      "${\(_scr.POSTGRES_PASSWORD._ID):?err}"
-					GRIST_OIDC_IDP_ISSUER: "https://id.\(ext.domains.ktbCloud)"
+					GRIST_OIDC_IDP_ISSUER: "https://id.\(netwk.domains.ktbCloud)"
 					GRIST_OIDC_IDP_SCOPES: "openid email profile groups"
 
 					(_scr.GRIST_SESSION_SECRET._ID):         "${\(_scr.GRIST_SESSION_SECRET._ID):?err}"

@@ -8,7 +8,8 @@ import (
 	"tool/file"
 	"tool/exec"
 
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
+	std "github.com/bkenks/infra/model/standard"
 	svc "github.com/bkenks/infra/model/services"
 	exp "github.com/bkenks/infra/model/exports"
 )
@@ -40,7 +41,7 @@ command: render: {
 	storeNetworks: file.Create & {
 		filename: out.files.networks.absPath
 		contents: cueHeader + yaml.Marshal({
-			docker_networks: [for _, n in ext.dockerNetworks {n.asNew}]
+			docker_networks: [for _, n in netwk.docker_networks {n.asNew}]
 		})
 	}
 
@@ -50,7 +51,7 @@ command: render: {
 	}
 
 	storePaths: file.Create & {
-		let dir = ext.dirs.host
+		let dir = std.dirs.host
 		filename: out.files.paths.absPath
 		contents: cueHeader + yaml.Marshal(dir)
 	}

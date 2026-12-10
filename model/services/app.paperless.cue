@@ -1,14 +1,15 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
+std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 paperless: {
 	let D = self
 
-	host:             "paper.\(ext.domains.ktbInternal)"
+	host:             "paper.\(netwk.domains.ktbInternal)"
 	cachePort:        6379
 	dbPort:           5432
 	converterPort:    3000
@@ -19,7 +20,7 @@ paperless: {
 	converterVersion: "8.25"
 	parserVersion:    "latest"
 	version:          "latest"
-	bindDir:          "\(ext.dirs.host.dockerBindMounts)/apps/paperless"
+	bindDir:          "\(std.dirs.host.dockerBindMounts)/apps/paperless"
 
 	_scr: D.fnox.secrets
 

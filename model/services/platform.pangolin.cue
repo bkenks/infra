@@ -3,7 +3,7 @@ package services
 import (
 	"strings"
 
-	ext "github.com/bkenks/infra/model/externals"
+std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -15,10 +15,10 @@ pangolin: {
 	traefikVersion: "v3.6"
 	busyboxVersion: "1.37.0"
 	port:           3001
-	_dbm:           ext.dirs.host.dockerBindMounts
+	_dbm:           std.dirs.host.dockerBindMounts
 	configDir:      _dbm + "/pangolin/config"
 
-	configs: ext.dirs.repo.configs + "/" + D.compose.name
+	configs: std.dirs.repo.configs + "/" + D.compose.name
 
 	geoliteMirror: "https://github.com/GitSquared/node-geolite2-redist/raw/refs/heads/master/redist/"
 	initDir:       "/app/config"

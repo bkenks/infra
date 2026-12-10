@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -26,7 +26,7 @@ stream: {
 	sonarrVersion:     "4.0.20"
 
 	tz:       "America/New_York"
-	bindRoot: "\(ext.dirs.host.dockerBindMounts)/stream"
+	bindRoot: "\(std.dirs.host.dockerBindMounts)/stream"
 	// Automounted from the NAS by the nfs_mount Ansible role. rslave lets
 	// containers started before the NAS was reachable see it once it mounts.
 	sharedData: {
@@ -40,7 +40,7 @@ stream: {
 		(D._scr.RADARR_API_KEY._ID): "${\(D._scr.RADARR_API_KEY._ID):?err}"
 		(D._scr.SONARR_API_KEY._ID): "${\(D._scr.SONARR_API_KEY._ID):?err}"
 	}
-	configs: ext.dirs.repo.configs + "/" + D.compose.name
+	configs: std.dirs.repo.configs + "/" + D.compose.name
 
 	// Media library and downloads live on the Synology NAS share
 	// /volume1/streaming, automounted at /mnt/streaming on paiki

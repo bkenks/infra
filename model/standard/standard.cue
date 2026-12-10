@@ -1,4 +1,4 @@
-package externals
+package standard
 
 dirs: {
 	host: {
@@ -15,16 +15,4 @@ dirs: {
 	}
 
 	repo: configs: "../../configs"
-}
-
-domains: {
-	ktbInternal:    "ktbinternal.com"
-	lanKtbInternal: "lan.\(ktbInternal)"
-	ktbCloud:       "ktbcloud.com"
-}
-
-dockerNetworks: {}
-
-routes: {
-	pangolin: "https://pangolin." + domains.ktbCloud
 }

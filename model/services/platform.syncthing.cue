@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+std "github.com/bkenks/infra/model/standard"
 )
 
 syncthing: {
@@ -25,7 +25,7 @@ syncthing: {
 			// —————————————————————————
 			container_name: C.name
 			volumes: [
-				"\(ext.dirs.host.syncthingSync):/sync",
+				"\(std.dirs.host.syncthingSync):/sync",
 				"\(C.volumes.config._ID):/var/syncthing",
 			]
 			network_mode: "host"

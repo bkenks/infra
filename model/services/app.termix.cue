@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -9,7 +9,7 @@ import (
 termix: {
 	let D = self
 
-	host:    "termix.\(ext.domains.ktbInternal)"
+	host:    "termix.\(netwk.domains.ktbInternal)"
 	port:    8080
 	version: "26.11.3"
 

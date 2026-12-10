@@ -1,21 +1,22 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
+std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 komodo: {
 	let D = self
 
-	host:         "komo.\(ext.domains.ktbInternal)"
-	webhookHost:  "komo-hooks.\(ext.domains.ktbCloud)"
+	host:         "komo.\(netwk.domains.ktbInternal)"
+	webhookHost:  "komo-hooks.\(netwk.domains.ktbCloud)"
 	port:         9120
 	mongoPort:    27017
 	version:      "2.3.4"
 	mongoVersion: "8.2.4"
 
-	_bm:     ext.dirs.host.dockerBindMounts
+	_bm:     std.dirs.host.dockerBindMounts
 	bindDir: _bm + "/dcm"
 
 	// Deploy orchestrator core. Deployed by Ansible

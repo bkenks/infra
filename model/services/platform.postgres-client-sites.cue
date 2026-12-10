@@ -2,7 +2,7 @@ package services
 
 import (
 	snip "github.com/bkenks/infra/model/services/snippets"
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 )
 
 postgres_client_sites: {
@@ -13,7 +13,7 @@ postgres_client_sites: {
 		internal: 5432
 		external: 18032
 	}
-	host: "pg-client-sites.\(ext.domains.ktbInternal)"
+	host: "pg-client-sites.\(netwk.domains.ktbInternal)"
 
 	_scr: D.fnox.secrets
 

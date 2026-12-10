@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+std "github.com/bkenks/infra/model/standard"
 )
 
 restic_repo~(STK): {
@@ -12,8 +12,8 @@ restic_repo~(STK): {
 		external: 18000
 	}
 	mounts: {
-		nas_restic_repos: "\(ext.dirs.nas.volume_primary)/restic-repos"
-		nas_config_dir:   "\(ext.dirs.nas.volume_primary)/docker/restic-repo/config"
+		nas_restic_repos: "\(std.dirs.nas.volume_primary)/restic-repos"
+		nas_config_dir:   "\(std.dirs.nas.volume_primary)/docker/restic-repo/config"
 	}
 
 	// ── COMPOSE ──────────────────────

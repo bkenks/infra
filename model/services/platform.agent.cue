@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -28,7 +28,7 @@ agent: {
 			volumes: [
 				"\(S.volumes.log_agent_buffer._ID):/var/lib/vector",
 				"\(snip.services.volumes.dockerSock):ro",
-				"\(ext.dirs.repo.configs)/\(S.name)/vector.yaml:/etc/vector/vector.yaml:ro",
+				"\(std.dirs.repo.configs)/\(S.name)/vector.yaml:/etc/vector/vector.yaml:ro",
 			]
 			labels: snip.services.labels.komodoSkip
 		}

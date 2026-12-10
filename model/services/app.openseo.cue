@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -10,7 +10,7 @@ openseo: {
 
 	port:    3001
 	version: "0.1.13"
-	host:    "seo.\(ext.domains.ktbInternal)"
+	host:    "seo.\(netwk.domains.ktbInternal)"
 
 	_scr: D.fnox.secrets
 

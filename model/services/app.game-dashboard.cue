@@ -1,18 +1,19 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
+std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 game_dashboard: {
 	let D = self
 
-	host:    "play.\(ext.domains.ktbCloud)"
+	host:    "play.\(netwk.domains.ktbCloud)"
 	port:    8080
 	version: "24-alpine"
 	title:   "Game Servers"
-	configs: ext.dirs.repo.configs + "/" + D.compose.name
+	configs: std.dirs.repo.configs + "/" + D.compose.name
 	// Loopback only: reached by the bare-metal Pangolin site on this host.
 	hostPort: 18082
 

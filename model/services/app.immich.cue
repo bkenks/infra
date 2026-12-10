@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -14,7 +14,7 @@ immich: {
 	dbImage:    "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23"
 	cacheImage: "docker.io/valkey/valkey:9@sha256:8436e10bc65c94886a91d4415b6a6dfa9cb5a306fb3b996e5bb67cd2b4854193"
 	tz:         "America/New_York"
-	bindDir:    "\(ext.dirs.host.dockerBindMounts)/apps/immich"
+	bindDir:    "\(std.dirs.host.dockerBindMounts)/apps/immich"
 
 	// Photo library. Library bind-mounted from host path
 	// /mnt/immich-library. Public at https://immich.homektb.com via

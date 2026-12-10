@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -53,7 +53,7 @@ pocket_id: {
 			ports:   ["127.0.0.1:\(D.hostPort):\(D.port)"]
 			secrets: [D.encKeyRef]
 			environment: {
-				APP_URL:             "https://id." + ext.domains.ktbCloud
+				APP_URL:             "https://id." + netwk.domains.ktbCloud
 				TRUST_PROXY:         D.gateway
 				MAXMIND_LICENSE_KEY: ""
 				PUID:                1000

@@ -1,7 +1,8 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
+std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -9,14 +10,14 @@ import (
 frigate: {
 	let D = self
 
-	host:       "frigate.\(ext.domains.ktbInternal)"
+	host:       "frigate.\(netwk.domains.ktbInternal)"
 	version:    "0.18.3"
 	uiPort:     8971 // authenticated UI/API
 	rtspPort:   8554 // go2rtc restream
 	webrtcPort: 8555
 	tz:         "America/New_York"
-	bindDir:    "\(ext.dirs.host.dockerBindMounts)/apps/frigate"
-	configs:    ext.dirs.repo.configs + "/" + D.compose.name
+	bindDir:    "\(std.dirs.host.dockerBindMounts)/apps/frigate"
+	configs:    std.dirs.repo.configs + "/" + D.compose.name
 
 	busyboxVersion: "1.37.0"
 	// Copy the repo seed only when /config has no config.yml yet, so edits

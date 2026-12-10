@@ -1,7 +1,7 @@
 package services
 
 import (
-    ext "github.com/bkenks/infra/model/externals"
+    netwk "github.com/bkenks/infra/model/network"
     snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -21,7 +21,7 @@ it_tools: {
             labels: [
                 "pangolin.public-resources.it-tools.name=IT Tools",
                 "pangolin.public-resources.it-tools.mode=http",
-                "pangolin.public-resources.it-tools.full-domain=tools.\(ext.domains.ktbCloud)",
+                "pangolin.public-resources.it-tools.full-domain=tools.\(netwk.domains.ktbCloud)",
                 "pangolin.public-resources.it-tools.policy=auth-pocket-id-us",
                 "pangolin.public-resources.it-tools.targets[0].method=http",
                 "pangolin.public-resources.it-tools.targets[0].hostname=\(snip.ips.loopback)",

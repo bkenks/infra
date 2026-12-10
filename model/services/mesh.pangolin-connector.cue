@@ -1,7 +1,7 @@
 package services
 
 import (
-	ext "github.com/bkenks/infra/model/externals"
+	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 	inv "github.com/bkenks/infra/model/inventory"
 )
@@ -22,7 +22,7 @@ pangolinConnector: {
 		services: connector: {
 			image: "fosrl/pangolin-cli:\(_version)"
 			environment: {
-				PANGOLIN_ENDPOINT:       ext.routes.pangolin
+				PANGOLIN_ENDPOINT:       netwk.routes.pangolin
 				(S.fnox._refSiteID):     "${\(S.fnox._refSiteID):?err}"
 				(S.fnox._refSiteSecret): "${\(S.fnox._refSiteSecret):?err}"
 			}
