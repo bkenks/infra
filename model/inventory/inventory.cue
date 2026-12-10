@@ -5,8 +5,11 @@ import (
 	netwk "github.com/bkenks/infra/model/network"
 )
 
-hosts: sch.#Hosts & {
-	[_]: {let H = self, fqdn: "\(H.kuid).\(netwk.domains.lanKtbInternal)"}
+hosts: {
+	[_]: {
+		let H = self
+		fqdn: "\(H.kuid).\(netwk.domains.lanKtbInternal)"
+	}
 
 	littlebuddy: sch.#Host & {
 		kuid:     "000-015"
@@ -60,12 +63,5 @@ hosts: sch.#Hosts & {
 		roles:    [sch.#Role.edge]
 		os:       sch.#OS.ubuntu
 		arch:     sch.#Arch.amd64
-	}
-}
-
-routers: {
-	sparky: {
-		kuid: "000-06y"
-		fqdn: "\(kuid).\(netwk.domains.lanKtbInternal)"
 	}
 }

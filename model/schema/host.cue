@@ -2,11 +2,8 @@ package schema
 
 import (
 	"net"
-	dc "cue.dev/x/dockercompose"
-	"github.com/bkenks/infra/model/schema/encoding"
 )
 
-// ——————————————————————————————————————————————————————————————————————————————————————————————————
 #Host: {
 	kuid:      string
 	site?:     #Site.#enum
@@ -70,29 +67,4 @@ import (
 	edge:          "edge"
 	apps:          "apps"
 	mesh:          "mesh"
-}
-
-// ——————————————————————————————————————————————————————————————————————————————————————————————————
-_AssignIDs: [_]~(ID,_): {_ID: ID}
-
-#DockerCompose: dc.#Schema & {
-	name!: encoding.#Kebab
-
-	networks?: {
-		[string]: {
-			name!: string
-		}
-	}
-
-	volumes?: {
-		[string]: {
-			name!: string
-		}
-	}
-
-	services?: {
-		[string]: {
-			container_name!: encoding.#Kebab
-		}
-	}
 }
