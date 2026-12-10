@@ -87,8 +87,8 @@ searxng: {
 
 	files: {
 		configSettings: {
-			filename: "settings.yml"
-			format:   "yaml"
+			filename: "settings"
+			format:   "yml"
 			contents: {
 				use_default_settings: true
 

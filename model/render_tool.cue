@@ -98,10 +98,12 @@ command: render: {
 					for id, fv in stack.files {
 						("write_" + id): file.Create & {
 							$after:   mkdir
-							filename: path.Join([outStk, fv.filename])
+
+							filename_buffer: "\(fv.filename).\(fv.format)"
+							filename: path.Join([outStk, filename_buffer])
 							contents: cueHeader + [
 								if fv.format == "toml" {toml.Marshal(fv.contents)},
-								if fv.format == "yaml" {yaml.Marshal(fv.contents)},
+								if fv.format == "yaml" || fv.format == "yml" {yaml.Marshal(fv.contents)},
 							][0]
 						}
 					}

@@ -63,7 +63,7 @@ traefik: {
 
 	files: {
 		configStatic: {
-			filename: "traefik.yaml"
+			filename: "traefik"
 			format:   "yaml"
 			contents: {
 				log: level: "INFO"
@@ -90,7 +90,8 @@ traefik: {
 						network:          D.network
 					}
 					file: {
-						filename: "\(D.etc)/\(D.files.configDynamic.filename)"
+						_f: D.files.configDynamic
+						filename: "\(D.etc)/\(_f.filename).\(_f.format)"
 						watch:    true
 					}
 				}
@@ -107,7 +108,7 @@ traefik: {
 
 		// Routes and middlewares that don't come from Docker labels.
 		configDynamic: {
-			filename: "dynamic.yaml"
+			filename: "dynamic"
 			format:   "yaml"
 			contents: {
 				tls: options: default: minVersion: "VersionTLS12"

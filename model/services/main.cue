@@ -36,4 +36,6 @@ _AssignIDs: [_]~(ID,_): {_ID: ID}
 		}
 
 	}
+
+	files?: {...}
 }
