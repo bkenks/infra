@@ -38,7 +38,7 @@ traefik: {
 
 		services: proxy: {
 			image: "docker.io/library/traefik:\(D.version)"
-			command: ["--configFile=\(D.etc)/\(D.files.configStatic.filename)"]
+			command: ["--configFile=\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format)"]
 			environment: (_scr.CF_DNS_API_TOKEN._ID): "${\(_scr.CF_DNS_API_TOKEN._ID):?err}"
 			ports: [
 				"80:80",
@@ -48,12 +48,12 @@ traefik: {
 			networks: [S.networks.proxy._ID]
 			volumes: [
 				"\(snip.services.volumes.dockerSock):ro",
-				"./\(D.files.configStatic.filename):\(D.etc)/\(D.files.configStatic.filename):ro",
-				"./\(D.files.configDynamic.filename):\(D.etc)/\(D.files.configDynamic.filename):ro",
+				"./\(D.files.configStatic.filename).\(D.files.configStatic.format):\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format):ro",
+				"./\(D.files.configDynamic.filename).\(D.files.configDynamic.format):\(D.etc)/\(D.files.configDynamic.filename).\(D.files.configDynamic.format):ro",
 				"\(S.volumes.letsencrypt._ID):\(D.acmeDir)",
 			]
 			healthcheck: {
-				test: ["CMD", "traefik", "healthcheck", "--configFile=\(D.etc)/\(D.files.configStatic.filename)"]
+				test: ["CMD", "traefik", "healthcheck", "--configFile=\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format)"]
 				interval: "10s"
 				timeout:  "5s"
 				retries:  5

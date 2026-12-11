@@ -53,7 +53,7 @@ searxng: {
 				volumes: [
 					// Entrypoint seeds settings.yml here on first start.
 					"\(S.volumes.app_config._ID):/etc/searxng"
-					"./\(D.files.configSettings.filename):/etc/searxng/settings.yml"
+					"./\(D.files.configSettings.filename).\(D.files.configSettings.format):/etc/searxng/settings.yml"
 					"\(S.volumes.app_data._ID):/var/cache/searxng"
 				]
 				// Image ships no curl; use the app's venv Python.

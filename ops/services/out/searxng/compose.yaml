@@ -33,7 +33,7 @@ services:
       - "8888:8080"
     volumes:
       - app_config:/etc/searxng
-      - ./settings:/etc/searxng/settings.yml
+      - ./settings.yml:/etc/searxng/settings.yml
       - app_data:/var/cache/searxng
   cache:
     restart: unless-stopped
