@@ -32,8 +32,12 @@ default `json-file` driver never rotates, so any chatty container could fill the
 
 ## Consequences
 
-- A limit set too low shows up as a restart loop. Check `oom_kill` in `memory.events`, or
-  `State.OOMKilled` in `docker inspect`, and raise that service's `mem_limit`.
+- A limit set too low shows up as a restart loop. `State.OOMKilled` in `docker inspect` is
+  set only when the container's main process is killed. A killed child (a build step, a
+  worker) shows only as exit 137. Check the kernel log (`journalctl -k | grep -i oom`) and
+  raise that service's `mem_limit`. OpenSEO hit this: it runs a Vite build on every start.
+- Before these limits, peaks above RAM could spill into swap, and `memory.peak` doesn't
+  count swap. The first deploy is the real test.
 - Page cache counts against the limit, but the kernel reclaims it before it OOM-kills
   anything. tmpfs and `shm_size` also count and can't be reclaimed (Frigate's 1 GB
   `/tmp/cache`, for example).

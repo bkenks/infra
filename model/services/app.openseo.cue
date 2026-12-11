@@ -30,7 +30,8 @@ openseo: {
 		name: "openseo"
 		volumes: app_data: name: "openseo-app_data"
 		services: app: {
-			mem_limit: "2g"
+			// Runs a Vite build on every start that peaks near 2 GB.
+			mem_limit: "4g"
 			image:     "ghcr.io/every-app/open-seo:\(D.version)"
 			environment: {
 				// Required so the cloudflare:workers bindings see Compose env vars.
