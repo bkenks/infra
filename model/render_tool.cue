@@ -5,6 +5,7 @@ import (
 	"strings"
 	"encoding/yaml"
 	"encoding/toml"
+	"encoding/json"
 	"tool/file"
 	"tool/exec"
 
@@ -101,9 +102,12 @@ command: render: {
 
 							filename_buffer: "\(fv.filename).\(fv.format)"
 							filename: path.Join([outStk, filename_buffer])
-							contents: cueHeader + [
-								if fv.format == "toml" {toml.Marshal(fv.contents)},
-								if fv.format == "yaml" || fv.format == "yml" {yaml.Marshal(fv.contents)},
+							// JSON has no comments, so it carries no header; say
+							// it's generated inside the document instead.
+							contents: [
+								if fv.format == "toml" {cueHeader + toml.Marshal(fv.contents)},
+								if fv.format == "yaml" || fv.format == "yml" {cueHeader + yaml.Marshal(fv.contents)},
+								if fv.format == "json" {json.Indent(json.Marshal(fv.contents), "", "  ") + "\n"},
 							][0]
 						}
 					}

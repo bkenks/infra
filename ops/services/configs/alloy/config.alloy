@@ -1,6 +1,8 @@
-// Fleet log pipeline: container logs and the systemd journal → Loki.
-// Mounted by the alloy stack (model/services/platform.alloy.cue), which sets
-// LOKI_PUSH_URL. See docs/adr/01-02-02-fleet-logs-to-loki.md.
+// Fleet pipeline: container logs and the systemd journal → Loki; host,
+// container and Alloy metrics → Prometheus. Mounted by the alloy stack
+// (model/services/platform.alloy.cue), which sets LOKI_PUSH_URL and
+// PROMETHEUS_REMOTE_WRITE_URL. See docs/adr/01-02-02-fleet-logs-to-loki.md
+// and docs/adr/01-04-01-fleet-metrics-to-prometheus.md.
 
 // ── Docker containers ────────────────────────────────────────────────
 
@@ -90,6 +92,107 @@ loki.write "loki" {
 		// Retry forever: while Loki is unreachable the sources block instead of
 		// the batches being dropped after the default 10 retries.
 		max_backoff_retries = 0
+	}
+
+	// Host networking makes this the host's hostname, i.e. its kuid.
+	external_labels = {host = constants.hostname}
+}
+
+// ── Metrics ──────────────────────────────────────────────────────────
+
+// Host metrics (node_exporter), read through the host root mounted at
+// /rootfs. job="node" is what the Node Exporter Full dashboard expects.
+prometheus.exporter.unix "host" {
+	procfs_path       = "/rootfs/proc"
+	sysfs_path        = "/rootfs/sys"
+	rootfs_path       = "/rootfs"
+	udev_data_path    = "/rootfs/run/udev/data"
+	enable_collectors = ["processes"]
+}
+
+// Exporter targets carry job="integrations/<name>", which job_name doesn't
+// override; set it here.
+discovery.relabel "metrics_host" {
+	targets = prometheus.exporter.unix.host.targets
+
+	rule {
+		target_label = "job"
+		replacement  = "node"
+	}
+}
+
+prometheus.scrape "host" {
+	targets         = discovery.relabel.metrics_host.output
+	scrape_interval = "15s"
+	forward_to      = [prometheus.remote_write.prometheus.receiver]
+}
+
+// Per-container metrics (cAdvisor). Only the Compose project and service
+// labels are kept from each container's labels; the rest would add a metric
+// label per Docker label. The root cgroup is the whole host, which
+// node_exporter already covers, and its disk stats collide with themselves.
+prometheus.exporter.cadvisor "containers" {
+	docker_only                  = true
+	store_container_labels       = false
+	allowlisted_container_labels = ["com.docker.compose.project", "com.docker.compose.service"]
+	disable_root_cgroup_stats    = true
+}
+
+discovery.relabel "metrics_containers" {
+	targets = prometheus.exporter.cadvisor.containers.targets
+
+	rule {
+		target_label = "job"
+		replacement  = "cadvisor"
+	}
+}
+
+prometheus.scrape "containers" {
+	targets         = discovery.relabel.metrics_containers.output
+	scrape_interval = "15s"
+	forward_to      = [prometheus.remote_write.prometheus.receiver]
+}
+
+// Alloy's own metrics: what it's shipping, and what's failing.
+prometheus.exporter.self "alloy" { }
+
+discovery.relabel "metrics_alloy" {
+	targets = prometheus.exporter.self.alloy.targets
+
+	rule {
+		target_label = "job"
+		replacement  = "alloy"
+	}
+}
+
+prometheus.scrape "alloy" {
+	targets         = discovery.relabel.metrics_alloy.output
+	scrape_interval = "15s"
+	forward_to      = [prometheus.relabel.alloy.receiver]
+}
+
+// Some of Alloy's metrics (loki.write's) label the endpoint as `host`, and
+// remote_write's external `host` label doesn't override an existing one.
+// Rename it so `host` always means the machine.
+prometheus.relabel "alloy" {
+	forward_to = [prometheus.remote_write.prometheus.receiver]
+
+	rule {
+		source_labels = ["host"]
+		target_label  = "endpoint"
+	}
+
+	rule {
+		action = "labeldrop"
+		regex  = "host"
+	}
+}
+
+// The WAL under the storage path buffers samples while Prometheus is
+// unreachable (up to max_keepalive_time, 8h by default).
+prometheus.remote_write "prometheus" {
+	endpoint {
+		url = sys.env("PROMETHEUS_REMOTE_WRITE_URL")
 	}
 
 	// Host networking makes this the host's hostname, i.e. its kuid.

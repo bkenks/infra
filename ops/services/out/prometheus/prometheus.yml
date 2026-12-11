@@ -1,0 +1,22 @@
+# GENERATED from CUE — DO NOT EDIT.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+storage:
+  tsdb:
+    retention:
+      time: 90d
+    out_of_order_time_window: 8h
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+  - job_name: loki
+    static_configs:
+      - targets:
+          - loki-app:3100
+  - job_name: grafana
+    static_configs:
+      - targets:
+          - grafana-app:3000

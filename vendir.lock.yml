@@ -8,4 +8,10 @@ directories:
             - v4.0.1
         path: .
     path: ops/services/vendor/frappe
+  - contents:
+      - git:
+          commitTitle: Update rate_interval info
+          sha: 379822b9c49a10a3d42c3eec5ed8e6b24271c7bc
+        path: .
+    path: ops/services/vendor/grafana-dashboards
 kind: LockConfig

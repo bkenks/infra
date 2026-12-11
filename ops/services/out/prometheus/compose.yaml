@@ -1,0 +1,53 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: prometheus
+networks:
+  query:
+    name: prometheus_query
+  loki:
+    name: loki_query
+    external: true
+services:
+  app:
+    restart: unless-stopped
+    container_name: prometheus-app
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver
+    expose:
+      - 9090
+    healthcheck:
+      interval: 30s
+      retries: 5
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://localhost:9090/-/healthy
+      timeout: 10s
+      start_period: 30s
+    image: docker.io/prom/prometheus:v3.16.0
+    labels:
+      komodo.skip: ""
+      pangolin.private-resources.prometheus.name: Prometheus
+      pangolin.private-resources.prometheus.mode: host
+      pangolin.private-resources.prometheus.destination: 127.0.0.1
+      pangolin.private-resources.prometheus.alias: prometheus.ktbinternal.com
+      pangolin.private-resources.prometheus.tcp-ports: "9090-9090"
+      pangolin.private-resources.prometheus.roles[0]: Server
+    mem_limit: 2g
+    memswap_limit: 2g
+    networks:
+      - query
+      - loki
+    pids_limit: 1024
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - app_data:/prometheus
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+volumes:
+  app_data:
+    name: prometheus-app_data

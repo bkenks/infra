@@ -14,5 +14,8 @@ dirs: {
 		volume_primary: "/volume1"
 	}
 
-	repo: configs: "../../configs"
+	repo: {
+		configs: "../../configs"
+		vendor:  "../../vendor"
+	}
 }

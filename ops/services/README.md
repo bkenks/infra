@@ -144,12 +144,12 @@ After the first deploy, on `littlebuddy`:
 3. Restart the stack. Then `docker exec hermes-agent-app hermes webapp --status`
    should report the Webapp is serving.
 
-### Logs: Loki, Grafana, Alloy
+### Logs and metrics: Loki, Prometheus, Grafana, Alloy
 
-`loki` and `grafana` run on `blip`, and `alloy` runs on every host. Grafana
-is at <https://grafana.ktbcloud.com>, a public Pangolin resource behind
-Pocket ID (US only), and Grafana signs in through Pocket ID too. See ADR
-01-02-02 for the design.
+`loki`, `prometheus` and `grafana` run on `blip`, and `alloy` runs on every
+host. Grafana is at <https://grafana.ktbcloud.com>, a public Pangolin
+resource behind Pocket ID (US only), and Grafana signs in through Pocket ID
+too. See ADRs 01-02-02 (logs) and 01-04-01 (metrics) for the design.
 
 Before the first deploy:
 
@@ -162,19 +162,30 @@ Before the first deploy:
    - `ADMIN_PASSWORD`: the local `admin` account. The login form is off,
      so this is break-glass only. Grafana only reads it when it creates its
      database, on the first start.
-4. In Pangolin, give odin's machine client (`000-0hq`) the `Server` role.
-   The `loki.ktbinternal.com` private resource is granted to that role, and
-   odin's client has no roles yet. Every other host's client already has it.
+4. In Pangolin, check that every host's machine client has the `Server`
+   role. The `loki.ktbinternal.com` and `prometheus.ktbinternal.com`
+   private resources are granted to that role.
+5. On every host, `/etc/resolv.conf` must point at the systemd-resolved
+   stub, or the aliases won't resolve. The `system` role in
+   `10_system.yml` does that.
 
-Then deploy in this order:
+Then deploy in this order. Each stack creates a `<stack>_query` network
+that the later ones join:
 
 1. `loki` on `blip`. Its labels create the private resource
-   `loki.ktbinternal.com`, and it creates the `loki_query` network that
-   Grafana joins. To check it, run `getent hosts loki.ktbinternal.com` on
-   any host, then `curl http://loki.ktbinternal.com:3100/ready`.
-2. `grafana` on `blip`.
-3. `alloy` on each host, as `alloy_<host>`. It needs no variables: the host
+   `loki.ktbinternal.com`. To check it, run `getent hosts loki.ktbinternal.com`
+   on any host, then `curl http://loki.ktbinternal.com:3100/ready`.
+2. `prometheus` on `blip`. Its labels create `prometheus.ktbinternal.com`.
+   Check it the same way with `curl http://prometheus.ktbinternal.com:9090/-/ready`.
+3. `grafana` on `blip`. Its data sources and the dashboards in the
+   "Infrastructure" folder (Node Exporter Full and Containers) are
+   provisioned from the repo and can't be edited in the UI.
+4. `alloy` on each host, as `alloy_<host>`. It needs no variables: the host
    label is the host's kuid.
+
+If Pangolin doesn't create a private resource, restart that stack, not just
+deploy it. A deploy that changes nothing leaves the container running, so
+the Pangolin site doesn't re-read its labels.
 
 On its first start, Alloy reads each container's existing log file.
 Lines older than a week show up in Loki's logs as "timestamp too old"
@@ -183,6 +194,9 @@ and are dropped. That's expected.
 To see what an Alloy instance is doing, open its debug UI. It listens on
 the host's loopback, so tunnel to it: `ssh -L 12345:127.0.0.1:12345 <kuid>`,
 then go to <http://localhost:12345>.
+
+To update Node Exporter Full, change its commit in `vendir.yml` and run
+`vendir sync --directory ops/services/vendor/grafana-dashboards`.
 
 ### Pterodactyl
 
