@@ -10,6 +10,10 @@
       ansible.builtin.import_tasks: hostname.yml
       when: system__should_set_hostname
 
+    - name: Resolve names through systemd-resolved
+      ansible.builtin.import_tasks: resolver.yml
+      when: system__should_use_resolved_stub
+
     - name: Grow the root logical volume
       ansible.builtin.import_tasks: lvm_extend.yml
       when: system__should_extend_lvm

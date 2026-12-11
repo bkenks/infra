@@ -1,0 +1,16 @@
+---
+# Some images (Vultr's) ship a static /etc/resolv.conf naming the provider's
+# DNS servers. Programs then skip systemd-resolved, and with it the Pangolin
+# client's resolver, so *.ktbinternal.com aliases don't resolve.
+- name: Run systemd-resolved
+  ansible.builtin.systemd_service:
+    name: systemd-resolved
+    enabled: true
+    state: started
+
+- name: Point /etc/resolv.conf at the systemd-resolved stub
+  ansible.builtin.file:
+    src: ../run/systemd/resolve/stub-resolv.conf
+    dest: /etc/resolv.conf
+    state: link
+    force: true

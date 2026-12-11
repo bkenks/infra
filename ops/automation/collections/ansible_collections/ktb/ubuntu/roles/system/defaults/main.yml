@@ -1,6 +1,7 @@
 ---
 system__should_upgrade: true
 system__should_set_hostname: true
+system__should_use_resolved_stub: true
 system__should_extend_lvm: true
 system__should_install_packages: true
 system__should_set_timezone: true
