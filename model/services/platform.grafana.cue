@@ -58,7 +58,8 @@ grafana: {
 		volumes: app_data: name: "grafana-app_data"
 
 		services: app: {
-			image: "docker.io/grafana/grafana:\(D.version)"
+			mem_limit: "1g"
+			image:     "docker.io/grafana/grafana:\(D.version)"
 			environment: {
 				GF_SERVER_ROOT_URL:             "https://\(D.host)"
 				GF_ANALYTICS_REPORTING_ENABLED: "false"

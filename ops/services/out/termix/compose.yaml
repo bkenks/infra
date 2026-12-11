@@ -20,6 +20,9 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?err}
       INTERNAL_AUTH_TOKEN: ${INTERNAL_AUTH_TOKEN:?err}
     image: ghcr.io/termix-ssh/termix:26.11.3
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 8080
     healthcheck:

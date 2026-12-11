@@ -62,7 +62,8 @@ paperless: {
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
 			}
 			converter: {
-				image: "docker.io/gotenberg/gotenberg:\(D.converterVersion)"
+				mem_limit: "1g"
+				image:     "docker.io/gotenberg/gotenberg:\(D.converterVersion)"
 				command: [
 					"gotenberg",
 					"--chromium-disable-javascript=true",
@@ -71,11 +72,13 @@ paperless: {
 				expose: [D.converterPort]
 			}
 			parser: {
-				image:  "docker.io/apache/tika:\(D.parserVersion)"
-				expose: [D.parserPort]
+				mem_limit: "1g"
+				image:     "docker.io/apache/tika:\(D.parserVersion)"
+				expose:    [D.parserPort]
 			}
 			app: {
-				image: "ghcr.io/paperless-ngx/paperless-ngx:\(D.version)"
+				mem_limit: "2g"
+				image:     "ghcr.io/paperless-ngx/paperless-ngx:\(D.version)"
 				depends_on: {
 					cache: condition:     "service_healthy"
 					db: condition:        "service_healthy"

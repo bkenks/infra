@@ -17,6 +17,9 @@ services:
       - pangolin.private-resources.frigate.full-domain=frigate.ktbinternal.com
       - pangolin.private-resources.frigate.ssl=true
       - pangolin.private-resources.frigate.scheme=http
+    mem_limit: 6g
+    memswap_limit: 6g
+    pids_limit: 4096
     ports:
       - "8971:8971"
       - "8554:8554"

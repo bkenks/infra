@@ -18,6 +18,9 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
     image: ghcr.io/every-app/open-seo:0.1.13
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
     expose:
       - 3001
     healthcheck:

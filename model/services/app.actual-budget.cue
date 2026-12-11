@@ -13,7 +13,8 @@ actual_budget: {
 		volumes: data: name: "actual-budget-app_data"
 
 		services: app: {
-			image: "docker.io/actualbudget/actual-server:\(D.version)"
+			mem_limit: "1g"
+			image:     "docker.io/actualbudget/actual-server:\(D.version)"
 			environment: ACTUAL_PORT: "\(D.port)"
 			expose:  [D.port]
 			ports:   ["\(D.port):\(D.port)"]

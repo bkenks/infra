@@ -40,6 +40,9 @@ services:
       timeout: 10s
       start_period: 30s
     image: docker.io/gristlabs/grist:1.7
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     ports:
       - "8484:8484"
     volumes:
@@ -48,6 +51,9 @@ services:
     restart: unless-stopped
     container_name: grist-cache
     image: docker.io/library/redis:8
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 6379
     healthcheck:
@@ -68,6 +74,8 @@ services:
       POSTGRES_DB: grist
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
     image: docker.io/library/postgres:16
+    mem_limit: 512m
+    memswap_limit: 512m
     expose:
       - 5432
     healthcheck:
@@ -79,6 +87,7 @@ services:
       timeout: 10s
     networks:
       - default
+    pids_limit: 1024
     volumes:
       - db_data:/var/lib/postgresql/data
 volumes:

@@ -33,7 +33,6 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?err}
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${GF_AUTH_GENERIC_OAUTH_CLIENT_ID:?err}
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:?err}
-    image: docker.io/grafana/grafana:13.4.0
     expose:
       - 3000
     healthcheck:
@@ -44,6 +43,7 @@ services:
         - curl -fsS http://localhost:3000/api/health || exit 1
       timeout: 10s
       start_period: 30s
+    image: docker.io/grafana/grafana:13.4.0
     labels:
       - pangolin.public-resources.grafana.name=Grafana
       - pangolin.public-resources.grafana.mode=http
@@ -57,9 +57,12 @@ services:
       - pangolin.public-resources.grafana.targets[0].healthcheck.port=18300
       - pangolin.public-resources.grafana.targets[0].healthcheck.path=/api/health
       - pangolin.public-resources.grafana.targets[0].healthcheck.scheme=http
+    mem_limit: 1g
+    memswap_limit: 1g
     networks:
       - default
       - loki
+    pids_limit: 1024
     ports:
       - "127.0.0.1:18300:3000"
     volumes:

@@ -5,6 +5,9 @@ services:
     restart: unless-stopped
     container_name: restic-repo-app
     image: docker.io/restic/rest-server:0.15.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     ports:
       - "18000:8000"
     volumes:

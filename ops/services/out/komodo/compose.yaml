@@ -37,6 +37,9 @@ services:
     init: true
     labels:
       komodo.skip: ""
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     ports:
       - "9120:9120"
     volumes:
@@ -56,6 +59,9 @@ services:
     image: docker.io/library/mongo:8.2.4
     labels:
       komodo.skip: ""
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     ports:
       - "27017:27017"
     volumes:

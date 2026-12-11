@@ -7,6 +7,9 @@ services:
     environment:
       ALLOW_EMPTY_PASSWORD: "yes"
     image: docker.io/library/redis:8
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 6379
     healthcheck:
@@ -27,6 +30,8 @@ services:
       POSTGRES_DB: paperless
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
     image: docker.io/library/postgres:18
+    mem_limit: 512m
+    memswap_limit: 512m
     expose:
       - 5432
     healthcheck:
@@ -38,6 +43,7 @@ services:
       timeout: 10s
     networks:
       - default
+    pids_limit: 1024
     volumes:
       - db_data:/var/lib/postgresql
   converter:
@@ -48,12 +54,18 @@ services:
       - --chromium-disable-javascript=true
       - --chromium-allow-list=file:///tmp/.*
     image: docker.io/gotenberg/gotenberg:8.25
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 3000
   parser:
     restart: unless-stopped
     container_name: paperless-parser
     image: docker.io/apache/tika:latest
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 9998
   app:
@@ -93,6 +105,9 @@ services:
       timeout: 10s
       start_period: 30s
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
     ports:
       - "8000:8000"
     volumes:

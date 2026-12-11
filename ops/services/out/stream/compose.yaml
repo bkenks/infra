@@ -9,6 +9,9 @@ services:
       PGID: "1000"
       TZ: America/New_York
     image: lscr.io/linuxserver/bazarr:1.5.4
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 6767
     healthcheck:
@@ -42,6 +45,9 @@ services:
       SONARR_API_KEY: ${SONARR_API_KEY:?err}
       TZ: America/New_York
     image: ghcr.io/raydak-labs/configarr:1.28.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     restart: on-failure:3
     volumes:
       - ../../configs/stream/configarr:/app/config:ro
@@ -56,6 +62,9 @@ services:
       SONARR_API_KEY: ${SONARR_API_KEY:?err}
       TZ: America/New_York
     image: ghcr.io/manimatter/decluttarr:v2.1.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     volumes:
       - ../../configs/stream/decluttarr:/app/config:ro
     depends_on:
@@ -82,7 +91,10 @@ services:
       timeout: 10s
       start_period: 30s
     image: lscr.io/linuxserver/plex:1.43.5
+    mem_limit: 4g
+    memswap_limit: 4g
     network_mode: host
+    pids_limit: 1024
     volumes:
       - /srv/docker/bind-mounts/stream/plex/config:/config
       - type: bind
@@ -98,6 +110,9 @@ services:
       PGID: "1000"
       TZ: America/New_York
     image: lscr.io/linuxserver/prowlarr:2.7.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 9696
     healthcheck:
@@ -120,6 +135,9 @@ services:
       PGID: "1000"
       TZ: America/New_York
     image: lscr.io/linuxserver/radarr:6.4.4
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 7878
     healthcheck:
@@ -147,6 +165,9 @@ services:
       PGID: "1000"
       TZ: America/New_York
     image: lscr.io/linuxserver/sabnzbd:5.1.3
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 8080
     healthcheck:
@@ -171,10 +192,13 @@ services:
     container_name: stream-requests
     environment:
       TZ: America/New_York
-    image: ghcr.io/seerr-team/seerr:v3.5.1
     expose:
       - 5055
+    image: ghcr.io/seerr-team/seerr:v3.5.1
     init: true
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     ports:
       - "5055:5055"
     volumes:
@@ -187,6 +211,9 @@ services:
       PGID: "1000"
       TZ: America/New_York
     image: lscr.io/linuxserver/sonarr:4.0.20
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 8989
     healthcheck:

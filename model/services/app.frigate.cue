@@ -53,6 +53,9 @@ frigate: {
 		name: "frigate"
 
 		services: app: {
+			mem_limit: "6g"
+			// ffmpeg per camera stream runs ~450 processes.
+			pids_limit: 4096
 			image: "ghcr.io/blakeblackshear/frigate:\(D.version)"
 			environment: {
 				TZ:                               D.tz

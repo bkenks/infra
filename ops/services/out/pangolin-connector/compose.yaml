@@ -11,3 +11,6 @@ services:
       - host.docker.internal:host-gateway
     image: fosrl/pangolin-cli:0.21.0
     restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024

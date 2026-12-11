@@ -30,7 +30,8 @@ openseo: {
 		name: "openseo"
 		volumes: app_data: name: "openseo-app_data"
 		services: app: {
-			image: "ghcr.io/every-app/open-seo:\(D.version)"
+			mem_limit: "2g"
+			image:     "ghcr.io/every-app/open-seo:\(D.version)"
 			environment: {
 				// Required so the cloudflare:workers bindings see Compose env vars.
 				CLOUDFLARE_INCLUDE_PROCESS_ENV: "true"

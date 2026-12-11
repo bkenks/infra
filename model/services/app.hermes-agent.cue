@@ -83,10 +83,8 @@ hermes_agent: {
 			volumes: ["\(S.volumes.app_data._ID):/opt/data"]
 			// Upstream's suggested limits; keeps Chromium-heavy runs from
 			// starving the Pterodactyl game servers on littlebuddy.
-			deploy: resources: limits: {
-				memory: "4g"
-				cpus:   "2.0"
-			}
+			mem_limit: "4g"
+			cpus:      "2.0"
 			// The image ships curl; /health is unauthenticated.
 			healthcheck: snip.services.healthcheck.httpGet & {
 				#port:        D.apiPort

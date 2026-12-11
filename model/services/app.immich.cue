@@ -41,7 +41,8 @@ immich: {
 		services: {
 			// —————————————————————————
 			app: {
-				image: "ghcr.io/immich-app/immich-server:\(D.version)"
+				mem_limit: "4g"
+				image:     "ghcr.io/immich-app/immich-server:\(D.version)"
 				depends_on: {
 					db: condition:    "service_started"
 					cache: condition: "service_started"
@@ -62,7 +63,8 @@ immich: {
 
 			// —————————————————————————
 			db: {
-				image: D.dbImage
+				mem_limit: "2g"
+				image:     D.dbImage
 				environment: {
 					POSTGRES_DB:                  S.name
 					POSTGRES_USER:                S.name
@@ -78,7 +80,8 @@ immich: {
 
 			// —————————————————————————
 			ml: {
-				image: "ghcr.io/immich-app/immich-machine-learning:\(D.version)"
+				mem_limit: "4g"
+				image:     "ghcr.io/immich-app/immich-machine-learning:\(D.version)"
 				environment: TZ: D.tz
 				volumes: ["\(D.bindDir)/model-cache:/cache"]
 			}

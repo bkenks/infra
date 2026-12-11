@@ -35,7 +35,8 @@ docuseal: {
 		}
 		services: {
 			app: {
-				image: "docker.io/docuseal/docuseal:\(D.version)"
+				mem_limit: "1g"
+				image:     "docker.io/docuseal/docuseal:\(D.version)"
 				depends_on: db: condition: "service_healthy"
 				environment: {
 					PORT:                       "\(D.port)"

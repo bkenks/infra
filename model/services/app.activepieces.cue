@@ -62,6 +62,7 @@ activepieces: {
 				healthcheck: snip.services.healthcheck.redisPing
 			}
 			db: {
+				mem_limit: "1g"
 				// pgvector is required by Activepieces; plain postgres is not supported.
 				image: "docker.io/pgvector/pgvector:\(D.dbVersion)"
 				environment: {
@@ -75,7 +76,8 @@ activepieces: {
 				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
 			}
 			app: {
-				image: "ghcr.io/activepieces/activepieces:\(D.version)"
+				mem_limit: "2g"
+				image:     "ghcr.io/activepieces/activepieces:\(D.version)"
 				depends_on: {
 					db: condition:    "service_healthy"
 					cache: condition: "service_healthy"
@@ -89,7 +91,8 @@ activepieces: {
 				healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/api/v1/health"}
 			}
 			worker: {
-				image: "ghcr.io/activepieces/activepieces:\(D.version)"
+				mem_limit: "1g"
+				image:     "ghcr.io/activepieces/activepieces:\(D.version)"
 				depends_on: {
 					db: condition:    "service_healthy"
 					cache: condition: "service_healthy"

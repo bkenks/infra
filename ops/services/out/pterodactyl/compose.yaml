@@ -60,6 +60,9 @@ services:
       - pangolin.public-resources.pterodactyl.targets[0].method=http
       - pangolin.public-resources.pterodactyl.targets[0].hostname=127.0.0.1
       - pangolin.public-resources.pterodactyl.targets[0].port=18080
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     ports:
       - "127.0.0.1:18080:80"
     volumes:
@@ -69,6 +72,9 @@ services:
     restart: unless-stopped
     container_name: pterodactyl-cache
     image: docker.io/library/redis:8
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 6379
     healthcheck:
@@ -88,6 +94,9 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD:?err}
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?err}
     image: docker.io/library/mariadb:11.8
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 3306
     healthcheck:

@@ -3,6 +3,12 @@ docker_install_compose: true
 docker_users:
   - "{{ user_admin }}"
 docker_daemon_options:
+  # json-file never rotates by default; cap each container at 3 x 10 MB.
+  # Applies to containers created after the daemon restarts.
+  log-driver: json-file
+  log-opts:
+    max-size: 10m
+    max-file: "3"
   default-address-pools:
     - base: "172.16.0.0/12"
       size: 24

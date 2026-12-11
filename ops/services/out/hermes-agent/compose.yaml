@@ -9,15 +9,12 @@ networks:
           gateway: 10.250.4.1
 services:
   app:
+    restart: unless-stopped
+    container_name: hermes-agent-app
     command:
       - gateway
       - run
-    container_name: hermes-agent-app
-    deploy:
-      resources:
-        limits:
-          cpus: "2.0"
-          memory: 4g
+    cpus: "2.0"
     environment:
       TZ: America/New_York
       API_SERVER_ENABLED: "true"
@@ -46,9 +43,11 @@ services:
       - pangolin.private-resources.hermes-agent.full-domain=hermes.ktbinternal.com
       - pangolin.private-resources.hermes-agent.ssl=true
       - pangolin.private-resources.hermes-agent.scheme=http
+    mem_limit: 4g
+    memswap_limit: 4g
+    pids_limit: 1024
     ports:
       - "127.0.0.1:18120:9120"
-    restart: unless-stopped
     volumes:
       - app_data:/opt/data
 volumes:

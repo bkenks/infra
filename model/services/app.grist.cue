@@ -44,7 +44,8 @@ grist: {
 
 		services: {
 			app: {
-				image: "docker.io/gristlabs/grist:\(D.version)"
+				mem_limit: "1g"
+				image:     "docker.io/gristlabs/grist:\(D.version)"
 				depends_on: {
 					cache: condition: "service_healthy"
 					db: condition:    "service_healthy"

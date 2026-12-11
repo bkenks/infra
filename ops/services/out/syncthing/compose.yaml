@@ -9,7 +9,10 @@ services:
       PGID: 1000
       STGUIADDRESS: "127.0.0.1:8384"
     image: syncthing/syncthing:latest
+    mem_limit: 512m
+    memswap_limit: 512m
     network_mode: host
+    pids_limit: 1024
     volumes:
       - /srv/sync:/sync
       - config:/var/syncthing

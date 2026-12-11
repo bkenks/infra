@@ -67,6 +67,7 @@ stream: {
 			}
 
 			subtitles: {
+				mem_limit:   "1g"
 				image:       "lscr.io/linuxserver/bazarr:\(D.bazarrVersion)"
 				environment: D.lsioEnv
 				expose:      [D.bazarrPort]
@@ -94,6 +95,7 @@ stream: {
 				depends_on:  _arrsHealthy
 			}
 			media: {
+				mem_limit:   "4g"
 				image:       "lscr.io/linuxserver/plex:\(D.plexVersion)"
 				environment: {PUID: "0", PGID: "0", TZ: D.tz, VERSION: "docker"}
 				volumes: [
@@ -113,6 +115,7 @@ stream: {
 				healthcheck: snip.services.healthcheck.httpGet & {#port: D.prowlarrPort, #path: "/ping"}
 			}
 			movies: {
+				mem_limit:   "1g"
 				image:       "lscr.io/linuxserver/radarr:\(D.radarrVersion)"
 				environment: D.lsioEnv
 				expose:      [D.radarrPort]
@@ -124,6 +127,7 @@ stream: {
 				healthcheck: snip.services.healthcheck.httpGet & {#port: D.radarrPort, #path: "/ping"}
 			}
 			downloader: {
+				mem_limit:   "1g"
 				image:       "lscr.io/linuxserver/sabnzbd:\(D.sabnzbdVersion)"
 				environment: D.lsioEnv
 				expose:      [D.sabnzbdPort]
@@ -135,7 +139,8 @@ stream: {
 				healthcheck: snip.services.healthcheck.httpGet & {#port: D.sabnzbdPort}
 			}
 			requests: {
-				image: "ghcr.io/seerr-team/seerr:\(D.seerrVersion)"
+				mem_limit: "1g"
+				image:     "ghcr.io/seerr-team/seerr:\(D.seerrVersion)"
 				environment: TZ: D.tz
 				expose:  [D.seerrPort]
 				ports:   ["\(D.seerrPort):\(D.seerrPort)"]
@@ -143,6 +148,7 @@ stream: {
 				init:    true
 			}
 			tv: {
+				mem_limit:   "1g"
 				image:       "lscr.io/linuxserver/sonarr:\(D.sonarrVersion)"
 				environment: D.lsioEnv
 				expose:      [D.sonarrPort]

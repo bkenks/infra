@@ -7,6 +7,9 @@ services:
     environment:
       ACTUAL_PORT: "5006"
     image: docker.io/actualbudget/actual-server:latest
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
     expose:
       - 5006
     healthcheck:

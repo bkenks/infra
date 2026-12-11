@@ -37,6 +37,7 @@ alloy: {
 		volumes: app_data: name: "alloy-app_data"
 
 		services: app: {
+			mem_limit:    "1g"
 			image:        "docker.io/grafana/alloy:\(D.version)"
 			network_mode: "host"
 			command: [

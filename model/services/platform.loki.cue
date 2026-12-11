@@ -44,9 +44,10 @@ loki: {
 		volumes: app_data: name: "loki-app_data"
 
 		services: app: {
-			image:   "docker.io/grafana/loki:\(D.version)"
-			command: ["-config.file=/etc/loki/config.yaml"]
-			expose:  [D.port]
+			mem_limit: "2g"
+			image:     "docker.io/grafana/loki:\(D.version)"
+			command:   ["-config.file=/etc/loki/config.yaml"]
+			expose:    [D.port]
 			// Loopback only: reached by the bare-metal Pangolin site on this host.
 			ports:    ["\(snip.ips.loopback):\(D.port):\(D.port)"]
 			networks: ["query"]

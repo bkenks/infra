@@ -11,6 +11,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?err}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
     image: docker.io/library/postgres:16-alpine
+    mem_limit: 512m
+    memswap_limit: 512m
     healthcheck:
       interval: 5s
       retries: 10
@@ -22,6 +24,7 @@ services:
       db:
         aliases:
           - pg-client-sites
+    pids_limit: 1024
     ports:
       - "127.0.0.1:18032:5432"
     volumes:

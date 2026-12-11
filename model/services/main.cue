@@ -13,6 +13,14 @@ _AssignIDs: [_]~(ID,_): {_ID: ID}
 		services?: [_]~(Name,_): {
 			container_name: *"\(S.compose.name)-\(Name)" | _
 			restart:        *"unless-stopped" | _
+
+			// Resource ceilings so one runaway container gets OOM-killed
+			// and restarted instead of starving the host. Override
+			// mem_limit per service; swap follows it, so a leak is killed
+			// rather than thrashing swap. See ADR 01-04-01.
+			mem_limit:     *"512m" | _
+			memswap_limit: *mem_limit | _
+			pids_limit:    *1024 | _
 		}
 
 		volumes?: _AssignIDs

@@ -14,7 +14,10 @@ services:
     image: docker.io/grafana/alloy:v1.22.1
     labels:
       komodo.skip: ""
+    mem_limit: 1g
+    memswap_limit: 1g
     network_mode: host
+    pids_limit: 1024
     volumes:
       - app_data:/var/lib/alloy/data
       - ../../configs/alloy/config.alloy:/etc/alloy/config.alloy:ro

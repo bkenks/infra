@@ -88,10 +88,8 @@ pangolin: {
 					timeout:  "10s"
 					retries:  15
 				}
-				deploy: resources: {
-					limits: memory:       "2g"
-					reservations: memory: "512m"
-				}
+				mem_limit:       "2g"
+				mem_reservation: "512m"
 			}
 			tunnel: {
 				let Svc = self

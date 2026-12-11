@@ -18,5 +18,8 @@ services:
       - pangolin.public-resources.it-tools.targets[0].healthcheck.port=18001
       - pangolin.public-resources.it-tools.targets[0].healthcheck.path=/
       - pangolin.public-resources.it-tools.targets[0].healthcheck.scheme=http
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     ports:
       - "18001:80"

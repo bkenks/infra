@@ -31,6 +31,9 @@ services:
       timeout: 5s
       start_period: 10s
     image: pocketid/pocket-id:v2
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     ports:
       - "127.0.0.1:1411:1411"
     secrets:

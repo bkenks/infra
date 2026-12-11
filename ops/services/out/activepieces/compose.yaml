@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     container_name: activepieces-cache
     image: docker.io/library/redis:7.0.7
+    mem_limit: 512m
+    memswap_limit: 512m
     expose:
       - 6379
     healthcheck:
@@ -17,6 +19,7 @@ services:
       timeout: 5s
     networks:
       - default
+    pids_limit: 1024
     volumes:
       - cache_data:/data
   db:
@@ -27,6 +30,8 @@ services:
       POSTGRES_DB: activepieces
       POSTGRES_PASSWORD: ${AP_POSTGRES_PASSWORD:?err}
     image: docker.io/pgvector/pgvector:0.8.0-pg14
+    mem_limit: 1g
+    memswap_limit: 1g
     expose:
       - 5432
     healthcheck:
@@ -38,6 +43,7 @@ services:
       timeout: 10s
     networks:
       - default
+    pids_limit: 1024
     volumes:
       - db_data:/var/lib/postgresql
   app:
@@ -73,6 +79,9 @@ services:
       timeout: 10s
       start_period: 30s
     image: ghcr.io/activepieces/activepieces:0.93.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
     ports:
       - "8081:80"
     volumes:
@@ -100,8 +109,11 @@ services:
       AP_JWT_SECRET: ${AP_JWT_SECRET:?err}
       AP_POSTGRES_PASSWORD: ${AP_POSTGRES_PASSWORD:?err}
     image: ghcr.io/activepieces/activepieces:0.93.0
+    mem_limit: 1g
+    memswap_limit: 1g
     networks:
       - default
+    pids_limit: 1024
     volumes:
       - app_cache:/usr/src/app/cache
 volumes:

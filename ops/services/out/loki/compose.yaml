@@ -9,9 +9,9 @@ services:
     container_name: loki-app
     command:
       - -config.file=/etc/loki/config.yaml
-    image: docker.io/grafana/loki:3.7.11
     expose:
       - 3100
+    image: docker.io/grafana/loki:3.7.11
     labels:
       komodo.skip: ""
       pangolin.private-resources.loki.name: Loki
@@ -20,8 +20,11 @@ services:
       pangolin.private-resources.loki.alias: loki.ktbinternal.com
       pangolin.private-resources.loki.tcp-ports: "3100-3100"
       pangolin.private-resources.loki.roles[0]: Server
+    mem_limit: 2g
+    memswap_limit: 2g
     networks:
       - query
+    pids_limit: 1024
     ports:
       - "127.0.0.1:3100:3100"
     volumes:

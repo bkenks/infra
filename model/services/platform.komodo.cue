@@ -87,8 +87,9 @@ komodo: {
 				labels: snip.services.labels.komodoSkip
 			}
 			db: {
-				image:   "docker.io/library/mongo:\(D.mongoVersion)"
-				command: ["--quiet", "--wiredTigerCacheSizeGB", "0.25"]
+				mem_limit: "1g"
+				image:     "docker.io/library/mongo:\(D.mongoVersion)"
+				command:   ["--quiet", "--wiredTigerCacheSizeGB", "0.25"]
 				environment: {
 					(_scr.MONGO_INITDB_ROOT_USERNAME._ID): "${\(_scr.MONGO_INITDB_ROOT_USERNAME._ID):?err}"
 					(_scr.MONGO_INITDB_ROOT_PASSWORD._ID): "${\(_scr.MONGO_INITDB_ROOT_PASSWORD._ID):?err}"

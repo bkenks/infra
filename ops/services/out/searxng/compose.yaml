@@ -26,6 +26,9 @@ services:
       timeout: 10s
       start_period: 30s
     image: docker.io/searxng/searxng:2026.11.6-ac11e14c5
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     ports:
       - "8888:8080"
     volumes:
@@ -46,6 +49,9 @@ services:
       - --loglevel
       - warning
     image: docker.io/valkey/valkey:9-alpine
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
     expose:
       - 6379
     healthcheck:
