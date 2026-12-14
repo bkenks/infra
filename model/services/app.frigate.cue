@@ -25,7 +25,8 @@ frigate: {
 	seedScript: "[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml"
 
 	// NVR on paiki (N150). Detection runs on the iGPU via OpenVINO and
-	// decode via VAAPI; the render node is shared with stream-media (Plex).
+	// decode via VAAPI; the render node is shared with stream-media (Plex)
+	// and stream-theater (Jellyfin).
 	// Recordings/clips go to the Synology share /volume1/frigate,
 	// automounted at /mnt/frigate (nfs_mount Ansible role). /config (incl.
 	// the SQLite DB) stays on local disk: SQLite on NFS is unsafe.
