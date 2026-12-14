@@ -102,43 +102,6 @@ services:
         target: /data
         bind:
           propagation: rslave
-  theater:
-    restart: unless-stopped
-    container_name: stream-theater
-    devices:
-      - /dev/dri/renderD128:/dev/dri/renderD128
-    environment:
-      TZ: America/New_York
-    group_add:
-      - "992"
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:8096/health || exit 1
-      timeout: 10s
-      start_period: 30s
-    image: docker.io/jellyfin/jellyfin:12.4
-    mem_limit: 4g
-    memswap_limit: 4g
-    network_mode: host
-    pids_limit: 1024
-    pre_start:
-      - command:
-          - sh
-          - -c
-          - mkdir -p /config /cache && chown 1000:1000 /config /cache
-        image: docker.io/library/busybox:1.37.0
-    user: "1000:1000"
-    volumes:
-      - /srv/docker/bind-mounts/stream/jellyfin/config:/config
-      - /srv/docker/bind-mounts/stream/jellyfin/cache:/cache
-      - type: bind
-        source: /mnt/streaming
-        target: /data
-        bind:
-          propagation: rslave
   indexer:
     restart: unless-stopped
     container_name: stream-indexer

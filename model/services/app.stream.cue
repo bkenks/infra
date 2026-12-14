@@ -9,7 +9,6 @@ stream: {
 	let D = self
 
 	bazarrPort:        6767
-	jellyfinPort:      8096
 	plexPort:          32400
 	prowlarrPort:      9696
 	radarrPort:        7878
@@ -19,9 +18,6 @@ stream: {
 	bazarrVersion:     "1.5.4"
 	configarrVersion:  "1.28.0"
 	decluttarrVersion: "v2.1.0"
-	// Official image; 12.4 is the release tag (no 12.4.0 tag is published).
-	jellyfinVersion: "12.4"
-	busyboxVersion:  "1.37.0"
 	plexVersion:       "1.43.5"
 	seerrVersion:      "v3.5.1"
 	radarrVersion:     "6.4.4"
@@ -40,10 +36,6 @@ stream: {
 		bind: propagation: "rslave"
 	}
 	lsioEnv: {PUID: "1000", PGID: "1000", TZ: tz}
-	// Jellyfin runs as this user, plus the host's render group (GID of
-	// `render` on paiki) for /dev/dri/renderD128 (Intel QSV/VA-API).
-	jellyfinUser:      "1000:1000"
-	jellyfinRenderGid: "992"
 	arrApiKeys: {
 		(D._scr.RADARR_API_KEY._ID): "${\(D._scr.RADARR_API_KEY._ID):?err}"
 		(D._scr.SONARR_API_KEY._ID): "${\(D._scr.SONARR_API_KEY._ID):?err}"
@@ -113,33 +105,6 @@ stream: {
 				network_mode: "host"
 				healthcheck:  snip.services.healthcheck.httpGet & {#port: D.plexPort, #path: "/identity"}
 				devices:      ["/dev/dri:/dev/dri"]
-			}
-			// Jellyfin, alongside Plex (media). Follows the official Docker docs:
-			// https://jellyfin.org/docs/general/installation/container and
-			// https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel
-			// Host networking (like Plex) for 7359/udp client discovery and DLNA;
-			// UI on 8096. /config (incl. the database) and /cache (transcodes)
-			// stay on local disk, per the docs' storage guidance.
-			theater: {
-				mem_limit: "4g"
-				image:     "docker.io/jellyfin/jellyfin:\(D.jellyfinVersion)"
-				user:      D.jellyfinUser
-				group_add: [D.jellyfinRenderGid]
-				// Docker creates missing bind dirs as root; hand them to the
-				// non-root Jellyfin user before it starts.
-				pre_start: [{
-					image: "docker.io/library/busybox:\(D.busyboxVersion)"
-					command: ["sh", "-c", "mkdir -p /config /cache && chown \(D.jellyfinUser) /config /cache"]
-				}]
-				environment: TZ: D.tz
-				volumes: [
-					"\(D.bindRoot)/jellyfin/config:/config",
-					"\(D.bindRoot)/jellyfin/cache:/cache",
-					D.sharedData,
-				]
-				network_mode: "host"
-				healthcheck:  snip.services.healthcheck.httpGet & {#port: D.jellyfinPort, #path: "/health"}
-				devices:      ["/dev/dri/renderD128:/dev/dri/renderD128"]
 			}
 			indexer: {
 				image:       "lscr.io/linuxserver/prowlarr:\(D.prowlarrVersion)"
