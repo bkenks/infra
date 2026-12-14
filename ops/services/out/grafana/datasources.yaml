@@ -10,6 +10,9 @@ datasources:
     editable: false
     jsonData:
       maxLines: 1000
+      httpHeaderName1: X-Scope-OrgID
+    secureJsonData:
+      httpHeaderValue1: fake
   - name: Prometheus
     uid: prometheus
     type: prometheus

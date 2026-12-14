@@ -143,7 +143,14 @@ grafana: {
 				url:       "http://\(L.compose.services.app.container_name):\(L.port)"
 				isDefault: true
 				editable:  false
-				jsonData: maxLines: 1000
+				// Loki's /drilldown-limits endpoint demands a tenant even with
+				// auth_enabled: false; without it Logs Drilldown can't read the
+				// Loki version. "fake" is the tenant Loki uses when auth is off.
+				jsonData: {
+					maxLines:        1000
+					httpHeaderName1: "X-Scope-OrgID"
+				}
+				secureJsonData: httpHeaderValue1: "fake"
 			}, {
 				name:     "Prometheus"
 				uid:      "prometheus"
