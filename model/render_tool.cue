@@ -12,7 +12,6 @@ import (
 	netwk "github.com/bkenks/infra/model/network"
 	std "github.com/bkenks/infra/model/standard"
 	svc "github.com/bkenks/infra/model/services"
-	pkgsvc "github.com/bkenks/infra/pkg/service"
 	exp "github.com/bkenks/infra/model/exports"
 )
 
@@ -68,7 +67,7 @@ command: render: {
 	// Each stack renders to <compose.name>/. Stub stacks without services are
 	// not valid Compose files yet.
 	stacks: {
-		for src in [svc, pkgsvc] for stackKey, stack in src {
+		for stackKey, stack in svc {
 			let outStk = path.Join([outSvc, stack.compose.name])
 
 			(stackKey): {

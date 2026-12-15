@@ -41,7 +41,7 @@ Then read 1–2 existing stacks closest in shape as style references:
 | Rendered config file (`files:`)         | `model/services/app.searxng.cue`            |
 | Public Pangolin resource, loopback port | `model/services/app.game-dashboard.cue`     |
 | Private Pangolin resource               | `model/services/app.frigate.cue`            |
-| Pinned subnet for trusted proxies       | `pkg/service/termix.cue`                    |
+| Pinned subnet for trusted proxies       | `model/services/platform.pocket-id.cue`     |
 | Static files mounted from repo          | `model/services/app.game-dashboard.cue`     |
 
 Also skim `model/services/main.cue` (defaults it applies),
@@ -137,8 +137,8 @@ Create `model/services/<area>.<name>.cue` (`area` = `app`, `platform`, or
   `app.it-tools.cue` when there's a health path). Private resources: copy
   from `app.frigate.cue`.
 - Apps that need trusted-proxy IPs: give the stack its own network with a
-  pinned subnet `10.250.N.0/24` (next unused N: `grep -n 10.250 model/services/*.cue pkg/service/*.cue`)
-  and trust its gateway, as in `pkg/service/termix.cue`.
+  pinned subnet `10.250.N.0/24` (next unused N: `grep -n 10.250 model/services/*.cue`)
+  and trust its gateway, as in `platform.pocket-id.cue`.
 - Generated config files go in `files:` (`filename`, `format`, `contents`)
   and mount as `./<filename>.<format>`. Static files that aren't
   generated live in `ops/services/configs/<name>/`, mounted via

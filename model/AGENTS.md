@@ -4,8 +4,7 @@ Everything here describes infrastructure; `mise run cue:render` projects it
 into `store/` (YAML) and `ops/services/out/` (Compose stacks).
 
 - `../pkg/` — shared packages: `host` (`#Schema`, enums), `compose` (Compose
-  constraints, snippets), `encoding` (name formats), `service` (stacks
-  migrated out of `services/`).
+  constraints, snippets), `encoding` (name formats).
 - `inventory/hosts.cue` — hosts: name, kuid, fqdn, kind, os, arch, roles.
 - `externals/externals.cue` — host paths, domains, docker networks, routes.
 - `services/` — one file per stack; each top-level field is a stack
