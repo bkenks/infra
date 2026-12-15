@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -76,7 +77,7 @@ stream: {
 					"\(D.bindRoot)/bazarr/config:/config",
 					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.bazarrPort}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.bazarrPort}
 			}
 			seeder: {
 				image:       "ghcr.io/raydak-labs/configarr:\(D.configarrVersion)"
@@ -103,7 +104,7 @@ stream: {
 					D.sharedData,
 				]
 				network_mode: "host"
-				healthcheck:  snip.services.healthcheck.httpGet & {#port: D.plexPort, #path: "/identity"}
+				healthcheck:  comp.snippets.services.healthcheck.http_get & {#port: D.plexPort, #path: "/identity"}
 				devices:      ["/dev/dri:/dev/dri"]
 			}
 			indexer: {
@@ -112,7 +113,7 @@ stream: {
 				expose:      [D.prowlarrPort]
 				ports:       ["\(D.prowlarrPort):\(D.prowlarrPort)"]
 				volumes:     ["\(D.bindRoot)/prowlarr/config:/config"]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.prowlarrPort, #path: "/ping"}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.prowlarrPort, #path: "/ping"}
 			}
 			movies: {
 				mem_limit:   "1g"
@@ -124,7 +125,7 @@ stream: {
 					"\(D.bindRoot)/radarr/config:/config",
 					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.radarrPort, #path: "/ping"}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.radarrPort, #path: "/ping"}
 			}
 			downloader: {
 				mem_limit:   "1g"
@@ -136,7 +137,7 @@ stream: {
 					"\(D.bindRoot)/sabnzbd/config:/config",
 					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.sabnzbdPort}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.sabnzbdPort}
 			}
 			requests: {
 				mem_limit: "1g"
@@ -157,7 +158,7 @@ stream: {
 					"\(D.bindRoot)/sonarr/config:/config",
 					D.sharedData,
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.sonarrPort, #path: "/ping"}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.sonarrPort, #path: "/ping"}
 			}
 		}
 	}

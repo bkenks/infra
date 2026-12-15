@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -100,28 +101,28 @@ pterodactyl: {
 					(_scr.MAIL_PASSWORD._ID): "${\(_scr.MAIL_PASSWORD._ID):?err}"
 				}
 				expose: [D.port]
-				ports:  ["\(snip.ips.loopback):\(D.hostPort):\(D.port)"]
+				ports:  ["\(netwk.ips.loopback):\(D.hostPort):\(D.port)"]
 				volumes: [
 					// Holds the .env the entrypoint writes on first start.
 					"\(S.volumes.app_var._ID):/app/var",
 					"\(S.volumes.app_logs._ID):/app/storage/logs",
 				]
 				// Migrations run on every start, before nginx comes up.
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.port, start_period: "120s"}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.port, start_period: "120s"}
 				labels: [
 					"pangolin.public-resources.pterodactyl.name=Pterodactyl",
 					"pangolin.public-resources.pterodactyl.mode=http",
 					"pangolin.public-resources.pterodactyl.full-domain=\(D.host)",
 					"pangolin.public-resources.pterodactyl.policy=no-auth-us",
 					"pangolin.public-resources.pterodactyl.targets[0].method=http",
-					"pangolin.public-resources.pterodactyl.targets[0].hostname=\(snip.ips.loopback)",
+					"pangolin.public-resources.pterodactyl.targets[0].hostname=\(netwk.ips.loopback)",
 					"pangolin.public-resources.pterodactyl.targets[0].port=\(D.hostPort)",
 				]
 			}
 			cache: {
 				image:       "docker.io/library/redis:\(D.cacheVersion)"
 				expose:      [D.cachePort]
-				healthcheck: snip.services.healthcheck.redisPing
+				healthcheck: comp.snippets.services.healthcheck.redis_ping
 			}
 			db: {
 				image: "docker.io/library/mariadb:\(D.dbVersion)"

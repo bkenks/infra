@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
@@ -59,16 +60,16 @@ game_dashboard: {
 				(_scr.PTERO_API_TOKEN._ID): "${\(_scr.PTERO_API_TOKEN._ID):?err}"
 			}
 			expose:      [D.port]
-			ports:       ["\(snip.ips.loopback):\(D.hostPort):\(D.port)"]
+			ports:       ["\(netwk.ips.loopback):\(D.hostPort):\(D.port)"]
 			volumes:     ["\(D.configs):/app:ro"]
-			healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/healthz"}
+			healthcheck: comp.snippets.services.healthcheck.node_fetch & {#port: D.port, #path: "/healthz"}
 			labels: [
 				"pangolin.public-resources.game-dashboard.name=Game Dashboard",
 				"pangolin.public-resources.game-dashboard.mode=http",
 				"pangolin.public-resources.game-dashboard.full-domain=\(D.host)",
 				"pangolin.public-resources.game-dashboard.policy=no-auth-us",
 				"pangolin.public-resources.game-dashboard.targets[0].method=http",
-				"pangolin.public-resources.game-dashboard.targets[0].hostname=\(snip.ips.loopback)",
+				"pangolin.public-resources.game-dashboard.targets[0].hostname=\(netwk.ips.loopback)",
 				"pangolin.public-resources.game-dashboard.targets[0].port=\(D.hostPort)",
 			]
 		}

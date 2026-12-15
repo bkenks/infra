@@ -13,3 +13,4 @@ access__firewall_group_ports:
   # OIDC token exchange to id.ktbcloud.com) hairpins from gerbil's bridge to
   # pango's public IP, skips Docker's DNAT, and lands on UFW INPUT.
   role_edge: [443]
+  role_media: [32400, 8096, 7359]

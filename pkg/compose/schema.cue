@@ -1,11 +1,11 @@
-package schema
+package compose
 
 import (
 	dc "cue.dev/x/dockercompose"
-	enc "github.com/bkenks/infra/model/schema/encoding"
+	enc "github.com/bkenks/infra/pkg/encoding"
 )
 
-#DockerCompose: dc.#Schema & {
+schema: dc.#Schema & {
 	name!: enc.#Kebab
 
 	networks?: {

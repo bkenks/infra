@@ -88,7 +88,7 @@ frigate: {
 			labels: [
 				"pangolin.private-resources.frigate.name=Frigate",
 				"pangolin.private-resources.frigate.mode=http",
-				"pangolin.private-resources.frigate.destination=\(snip.ips.loopback)",
+				"pangolin.private-resources.frigate.destination=\(netwk.ips.loopback)",
 				"pangolin.private-resources.frigate.destination-port=\(D.uiPort)",
 				"pangolin.private-resources.frigate.full-domain=\(D.host)",
 				"pangolin.private-resources.frigate.ssl=true",

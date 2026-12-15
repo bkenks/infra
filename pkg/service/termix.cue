@@ -1,6 +1,7 @@
-package services
+package service
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -66,7 +67,7 @@ termix: {
 			volumes: ["\(S.volumes.data._ID):/app/data"]
 			// The image's own healthcheck uses wget, which upstream is
 			// dropping; probe the backend health endpoint with node instead.
-			healthcheck: snip.services.healthcheck.nodeFetch & {
+			healthcheck: comp.snippets.services.healthcheck.node_fetch & {
 				#port:        30001
 				#path:        "/health"
 				retries:      3

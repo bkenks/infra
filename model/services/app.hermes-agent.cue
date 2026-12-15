@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -79,14 +80,14 @@ hermes_agent: {
 				}
 			}
 			expose:  [D.webPort, D.apiPort]
-			ports:   ["\(snip.ips.loopback):\(D.hostPort):\(D.webPort)"]
+			ports:   ["\(netwk.ips.loopback):\(D.hostPort):\(D.webPort)"]
 			volumes: ["\(S.volumes.app_data._ID):/opt/data"]
 			// Upstream's suggested limits; keeps Chromium-heavy runs from
 			// starving the Pterodactyl game servers on littlebuddy.
 			mem_limit: "4g"
 			cpus:      "2.0"
 			// The image ships curl; /health is unauthenticated.
-			healthcheck: snip.services.healthcheck.httpGet & {
+			healthcheck: comp.snippets.services.healthcheck.http_get & {
 				#port:        D.apiPort
 				#path:        "/health"
 				start_period: "120s"
@@ -94,7 +95,7 @@ hermes_agent: {
 			labels: [
 				"pangolin.private-resources.hermes-agent.name=Hermes Agent",
 				"pangolin.private-resources.hermes-agent.mode=http",
-				"pangolin.private-resources.hermes-agent.destination=\(snip.ips.loopback)",
+				"pangolin.private-resources.hermes-agent.destination=\(netwk.ips.loopback)",
 				"pangolin.private-resources.hermes-agent.destination-port=\(D.hostPort)",
 				"pangolin.private-resources.hermes-agent.full-domain=\(D.host)",
 				"pangolin.private-resources.hermes-agent.ssl=true",

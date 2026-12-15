@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
@@ -84,7 +85,7 @@ komodo: {
 					"\(D.bindDir)/komodo/data/backups:/backups",
 					"\(D.bindDir)/komodo/data/syncs:/syncs",
 				]
-				labels: snip.services.labels.komodoSkip
+				labels: comp.snippets.services.labels.komodo_skip
 			}
 			db: {
 				mem_limit: "1g"
@@ -99,7 +100,7 @@ komodo: {
 					"\(D.bindDir)/mongo/data:/data/db",
 					"\(D.bindDir)/mongo/config:/data/configdb",
 				]
-				labels: snip.services.labels.komodoSkip
+				labels: comp.snippets.services.labels.komodo_skip
 			}
 		}
 	}

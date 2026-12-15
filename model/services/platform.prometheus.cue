@@ -1,8 +1,8 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
-	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 prometheus: {
@@ -63,7 +63,7 @@ prometheus: {
 			]
 			expose: [D.port]
 			// Loopback only: reached by the bare-metal Pangolin site on this host.
-			ports:    ["\(snip.ips.loopback):\(D.port):\(D.port)"]
+			ports:    ["\(netwk.ips.loopback):\(D.port):\(D.port)"]
 			networks: ["query", "loki"]
 			volumes: [
 				"\(S.volumes.app_data._ID):\(D.dataPath)",
@@ -77,10 +77,10 @@ prometheus: {
 				retries:      5
 				start_period: "30s"
 			}
-			labels: snip.services.labels.komodoSkip & {
+			labels: comp.snippets.services.labels.komodo_skip & {
 				"pangolin.private-resources.prometheus.name":        "Prometheus"
 				"pangolin.private-resources.prometheus.mode":        "host"
-				"pangolin.private-resources.prometheus.destination": snip.ips.loopback
+				"pangolin.private-resources.prometheus.destination": netwk.ips.loopback
 				"pangolin.private-resources.prometheus.alias":       D.alias
 				// A one-port range: Pangolin turns all-digit label values into
 				// numbers, which fail its port-range string check and drop the

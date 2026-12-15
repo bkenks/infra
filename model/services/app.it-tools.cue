@@ -2,7 +2,6 @@ package services
 
 import (
     netwk "github.com/bkenks/infra/model/network"
-    snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 it_tools: {
@@ -24,10 +23,10 @@ it_tools: {
                 "pangolin.public-resources.it-tools.full-domain=tools.\(netwk.domains.ktbCloud)",
                 "pangolin.public-resources.it-tools.policy=auth-pocket-id-us",
                 "pangolin.public-resources.it-tools.targets[0].method=http",
-                "pangolin.public-resources.it-tools.targets[0].hostname=\(snip.ips.loopback)",
+                "pangolin.public-resources.it-tools.targets[0].hostname=\(netwk.ips.loopback)",
                 "pangolin.public-resources.it-tools.targets[0].port=\(app_port_host)",
                 "pangolin.public-resources.it-tools.targets[0].healthcheck.enabled=true",
-                "pangolin.public-resources.it-tools.targets[0].healthcheck.hostname=\(snip.ips.loopback)",
+                "pangolin.public-resources.it-tools.targets[0].healthcheck.hostname=\(netwk.ips.loopback)",
                 "pangolin.public-resources.it-tools.targets[0].healthcheck.port=\(app_port_host)",
                 "pangolin.public-resources.it-tools.targets[0].healthcheck.path=/",
                 "pangolin.public-resources.it-tools.targets[0].healthcheck.scheme=http",

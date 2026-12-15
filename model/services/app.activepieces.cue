@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -59,7 +60,7 @@ activepieces: {
 				expose:      [D.cachePort]
 				volumes:     ["\(S.volumes.cache_data._ID):/data"]
 				networks:    ["default"]
-				healthcheck: snip.services.healthcheck.redisPing
+				healthcheck: comp.snippets.services.healthcheck.redis_ping
 			}
 			db: {
 				mem_limit: "1g"
@@ -73,7 +74,7 @@ activepieces: {
 				expose:      [D.dbPort]
 				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
 				networks:    ["default"]
-				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
+				healthcheck: comp.snippets.services.healthcheck.pg_ready & {#user: S.name}
 			}
 			app: {
 				mem_limit: "2g"
@@ -88,7 +89,7 @@ activepieces: {
 				expose:      [D.port]
 				ports:       ["\(D.hostPort):\(D.port)"]
 				volumes:     ["\(S.volumes.app_cache._ID):/usr/src/app/cache"]
-				healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/api/v1/health"}
+				healthcheck: comp.snippets.services.healthcheck.node_fetch & {#port: D.port, #path: "/api/v1/health"}
 			}
 			worker: {
 				mem_limit: "1g"

@@ -1,14 +1,14 @@
 package services
 
 import (
-	sch "github.com/bkenks/infra/model/schema"
+	comp "github.com/bkenks/infra/pkg/compose"
 )
 
 _AssignIDs: [_]~(ID,_): {_ID: ID}
 
 [_]: {
 	let S = self
-	compose?: sch.#DockerCompose & {
+	compose?: comp.schema & {
 		services?: _AssignIDs
 		services?: [_]~(Name,_): {
 			container_name: *"\(S.compose.name)-\(Name)" | _

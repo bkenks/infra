@@ -1,26 +1,26 @@
-package schema
+package host
 
 import (
 	"net"
 )
 
-#Host: {
+#Schema: {
 	kuid:      string
+	os:        #OS.#enum
+	kind:      #Kind.#enum
+	arch:      #Arch.#enum
+	fqdn:      net.FQDN
+
+	roles?:    [...#Role.#enum]
 	site?:     #Site.#enum
 	provider?: #Provider.#enum
-	fqdn:      net.FQDN
+    
 	addresses?: {
 		lan?:    net.IPv4
 		vpn?:    net.IP
 		public?: net.IP
 	}
-	os:     #OS.#enum
-	kind:   #Kind.#enum
-	arch:   #Arch.#enum
-	roles?: [...#Role.#enum]
 }
-
-#Hosts: [_]: #Host
 
 #Arch: {
 	let A = self

@@ -1,10 +1,10 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	"list"
 
 	netwk "github.com/bkenks/infra/model/network"
-	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 // Based on github.com/pterodactyl/wings docker-compose.example.yml.
@@ -66,11 +66,11 @@ pterodactyl_wings: {
 				WINGS_USERNAME: "pterodactyl"
 			}
 			ports: [
-				"\(snip.ips.loopback):\(D.apiHostPort):\(D.apiPort)",
+				"\(netwk.ips.loopback):\(D.apiHostPort):\(D.apiPort)",
 				"\(D.sftpPort):\(D.sftpPort)",
 			]
 			volumes: [
-				snip.services.volumes.dockerSock,
+				comp.snippets.volumes.docker_sock,
 				"/var/lib/docker/containers/:/var/lib/docker/containers/",
 				"/etc/pterodactyl/:/etc/pterodactyl/",
 				"/var/lib/pterodactyl/:/var/lib/pterodactyl/",
@@ -85,13 +85,13 @@ pterodactyl_wings: {
 				"pangolin.public-resources.pterodactyl-wings.full-domain=\(D.host)",
 				"pangolin.public-resources.pterodactyl-wings.policy=no-auth-us",
 				"pangolin.public-resources.pterodactyl-wings.targets[0].method=http",
-				"pangolin.public-resources.pterodactyl-wings.targets[0].hostname=\(snip.ips.loopback)",
+				"pangolin.public-resources.pterodactyl-wings.targets[0].hostname=\(netwk.ips.loopback)",
 				"pangolin.public-resources.pterodactyl-wings.targets[0].port=\(D.apiHostPort)",
 				for p in D.gamePorts for proto in ["tcp", "udp"] for kv in [
 					"name=Game \(p)/\(proto)",
 					"mode=\(proto)",
 					"proxy-port=\(p)",
-					"targets[0].hostname=\(snip.ips.loopback)",
+					"targets[0].hostname=\(netwk.ips.loopback)",
 					"targets[0].port=\(p)",
 				] {
 					"pangolin.public-resources.game-\(proto)-\(p).\(kv)"

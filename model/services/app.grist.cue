@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -73,14 +74,14 @@ grist: {
 				expose:      [D.port]
 				ports:       ["\(D.port):\(D.port)"]
 				volumes:     ["\(S.volumes.app_data._ID):/persist"]
-				healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/status"}
+				healthcheck: comp.snippets.services.healthcheck.node_fetch & {#port: D.port, #path: "/status"}
 			}
 			cache: {
 				image: "docker.io/library/redis:\(D.cacheVersion)"
 
 				expose:      [D.cachePort]
 				volumes:     ["\(S.volumes.cache_data._ID):/data"]
-				healthcheck: snip.services.healthcheck.redisPing
+				healthcheck: comp.snippets.services.healthcheck.redis_ping
 			}
 			db: {
 				image: "docker.io/library/postgres:\(D.dbVersion)"
@@ -93,7 +94,7 @@ grist: {
 				expose:      [D.dbPort]
 				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql/data"]
 				networks:    ["default"]
-				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
+				healthcheck: comp.snippets.services.healthcheck.pg_ready & {#user: S.name}
 			}
 		}
 	}

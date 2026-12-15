@@ -1,8 +1,9 @@
 package services
 
 import (
+	netwk "github.com/bkenks/infra/model/network"
+	comp "github.com/bkenks/infra/pkg/compose"
 	std "github.com/bkenks/infra/model/standard"
-	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 alloy: {
@@ -10,7 +11,7 @@ alloy: {
 
 	version: "v1.22.1"
 	// Debug UI; on the host's loopback because of host networking.
-	uiAddr:   "\(snip.ips.loopback):12345"
+	uiAddr:   "\(netwk.ips.loopback):12345"
 	dataPath: "/var/lib/alloy/data"
 
 	// Per-host collector; one instance per host in the inventory. Komodo
@@ -71,7 +72,7 @@ alloy: {
 				"/run/log/journal:/run/log/journal:ro",
 				"/etc/machine-id:/etc/machine-id:ro",
 			]
-			labels: snip.services.labels.komodoSkip
+			labels: comp.snippets.services.labels.komodo_skip
 		}
 	}
 }

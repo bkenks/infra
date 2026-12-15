@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 	inv "github.com/bkenks/infra/model/inventory"
@@ -28,7 +29,7 @@ pangolinConnector: {
 			}
 
 			container_name: C.name
-			extra_hosts:    [snip.services.extraHosts.hostGateway]
+			extra_hosts:    [comp.snippets.services.extra_hosts.host_gateway]
 			restart:        "unless-stopped"
 		}
 	}

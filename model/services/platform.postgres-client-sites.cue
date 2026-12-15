@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	snip "github.com/bkenks/infra/model/services/snippets"
 	netwk "github.com/bkenks/infra/model/network"
 )
@@ -44,8 +45,8 @@ postgres_client_sites: {
 			}
 
 			// ── CONTAINER ──────────────────────
-			healthcheck: snip.services.healthcheck.pgIsReady & {#user: "\"$$\(_scr.POSTGRES_USER._ID)\""}
-			ports:       ["\(snip.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
+			healthcheck: comp.snippets.services.healthcheck.pg_ready & {#user: "\"$$\(_scr.POSTGRES_USER._ID)\""}
+			ports:       ["\(netwk.ips.loopback):\(D.ports.external):\(D.ports.internal)"]
 
 			// ── RESOURCES ──────────────────────
 			volumes: ["\(S.volumes.db._ID):/var/lib/postgresql/data"]

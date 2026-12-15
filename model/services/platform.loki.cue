@@ -1,8 +1,8 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
-	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
 loki: {
@@ -49,16 +49,16 @@ loki: {
 			command:   ["-config.file=/etc/loki/config.yaml"]
 			expose:    [D.port]
 			// Loopback only: reached by the bare-metal Pangolin site on this host.
-			ports:    ["\(snip.ips.loopback):\(D.port):\(D.port)"]
+			ports:    ["\(netwk.ips.loopback):\(D.port):\(D.port)"]
 			networks: ["query"]
 			volumes: [
 				"\(S.volumes.app_data._ID):\(D.dataPath)",
 				"./\(D.files.config.filename).\(D.files.config.format):/etc/loki/config.yaml:ro",
 			]
-			labels: snip.services.labels.komodoSkip & {
+			labels: comp.snippets.services.labels.komodo_skip & {
 				"pangolin.private-resources.loki.name":        "Loki"
 				"pangolin.private-resources.loki.mode":        "host"
-				"pangolin.private-resources.loki.destination": snip.ips.loopback
+				"pangolin.private-resources.loki.destination": netwk.ips.loopback
 				"pangolin.private-resources.loki.alias":       D.alias
 				// A one-port range: Pangolin turns all-digit label values into
 				// numbers, which fail its port-range string check and drop the
@@ -81,7 +81,7 @@ loki: {
 			}
 
 			common: {
-				instance_addr: snip.ips.loopback
+				instance_addr: netwk.ips.loopback
 				path_prefix:   D.dataPath
 				storage: filesystem: {
 					chunks_directory: "\(D.dataPath)/chunks"

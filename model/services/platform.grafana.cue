@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	std "github.com/bkenks/infra/model/standard"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
@@ -103,7 +104,7 @@ grafana: {
 				(_scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET._ID): "${\(_scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET._ID):?err}"
 			}
 			expose:   [D.port]
-			ports:    ["\(snip.ips.loopback):\(D.hostPort):\(D.port)"]
+			ports:    ["\(netwk.ips.loopback):\(D.hostPort):\(D.port)"]
 			networks: ["default", "loki", "prometheus"]
 			volumes: [
 				"\(S.volumes.app_data._ID):/var/lib/grafana",
@@ -112,17 +113,17 @@ grafana: {
 				"\(std.dirs.repo.vendor)/grafana-dashboards/prometheus/node-exporter-full.json:\(D.dashboardsPath)/node-exporter-full.json:ro",
 				"./\(D.files.dashboardContainers.filename).\(D.files.dashboardContainers.format):\(D.dashboardsPath)/containers.json:ro",
 			]
-			healthcheck: snip.services.healthcheck.httpGet & {#port: D.port, #path: "/api/health"}
+			healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.port, #path: "/api/health"}
 			labels: [
 				"pangolin.public-resources.grafana.name=Grafana",
 				"pangolin.public-resources.grafana.mode=http",
 				"pangolin.public-resources.grafana.full-domain=\(D.host)",
-				"pangolin.public-resources.grafana.policy=\(snip.pangolin.policies.auth_pocket_id_us)",
+				"pangolin.public-resources.grafana.policy=\(netwk.pangolin.policies.auth_pocket_id_us)",
 				"pangolin.public-resources.grafana.targets[0].method=http",
-				"pangolin.public-resources.grafana.targets[0].hostname=\(snip.ips.loopback)",
+				"pangolin.public-resources.grafana.targets[0].hostname=\(netwk.ips.loopback)",
 				"pangolin.public-resources.grafana.targets[0].port=\(D.hostPort)",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.enabled=true",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.hostname=\(snip.ips.loopback)",
+				"pangolin.public-resources.grafana.targets[0].healthcheck.hostname=\(netwk.ips.loopback)",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.port=\(D.hostPort)",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.path=/api/health",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.scheme=http",

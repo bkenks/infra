@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
@@ -47,7 +48,7 @@ paperless: {
 				environment: ALLOW_EMPTY_PASSWORD: "yes"
 				expose:      [D.cachePort]
 				volumes:     ["\(S.volumes.cache_data._ID):/data"]
-				healthcheck: snip.services.healthcheck.redisPing
+				healthcheck: comp.snippets.services.healthcheck.redis_ping
 			}
 			db: {
 				image: "docker.io/library/postgres:\(D.dbVersion)"
@@ -59,7 +60,7 @@ paperless: {
 				expose:      [D.dbPort]
 				volumes:     ["\(S.volumes.db_data._ID):/var/lib/postgresql"]
 				networks:    ["default"]
-				healthcheck: snip.services.healthcheck.pgIsReady & {#user: S.name}
+				healthcheck: comp.snippets.services.healthcheck.pg_ready & {#user: S.name}
 			}
 			converter: {
 				mem_limit: "1g"
@@ -108,7 +109,7 @@ paperless: {
 					"\(D.bindDir)/export:/usr/src/paperless/export",
 					"\(D.bindDir)/consume:/usr/src/paperless/consume",
 				]
-				healthcheck: snip.services.healthcheck.httpGet & {#port: D.port}
+				healthcheck: comp.snippets.services.healthcheck.http_get & {#port: D.port}
 			}
 		}
 	}

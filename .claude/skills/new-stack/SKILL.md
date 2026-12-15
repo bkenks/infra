@@ -41,13 +41,14 @@ Then read 1–2 existing stacks closest in shape as style references:
 | Rendered config file (`files:`)         | `model/services/app.searxng.cue`            |
 | Public Pangolin resource, loopback port | `model/services/app.game-dashboard.cue`     |
 | Private Pangolin resource               | `model/services/app.frigate.cue`            |
-| Pinned subnet for trusted proxies       | `model/services/app.termix.cue`             |
+| Pinned subnet for trusted proxies       | `pkg/service/termix.cue`                    |
 | Static files mounted from repo          | `model/services/app.game-dashboard.cue`     |
 
 Also skim `model/services/main.cue` (defaults it applies),
-`model/services/snippets/snippets.cue` (reusable healthchecks, IPs, policies),
+`model/services/snippets/snippets.cue` (fnox provider),
+`pkg/compose/snippets.cue` (reusable healthchecks, labels, mounts),
 `model/standard/standard.cue` (host dirs), `model/network/network.cue`
-(domains), and `model/inventory/inventory.cue` (hosts and roles).
+(domains, IPs, Pangolin policies), and `model/inventory/hosts.cue` (hosts and roles).
 
 ## 2. Interview the user
 
@@ -98,7 +99,7 @@ Create `model/services/<area>.<name>.cue` (`area` = `app`, `platform`, or
   Mount via `"\(S.volumes.app_data._ID):/path"`.
 - Ports: always `expose: [D.port]`. For Pangolin-fronted services publish on
   loopback only:
-  `ports: ["\(snip.ips.loopback):\(D.hostPort):\(D.port)"]` with the comment
+  `ports: ["\(netwk.ips.loopback):\(D.hostPort):\(D.port)"]` with the comment
   `// Loopback only: reached by the bare-metal Pangolin site on this host.`
   For LAN access: `"\(D.port):\(D.port)"`. Check the chosen host port isn't
   already used by another stack on that host (`grep -nE '[pP]ort' model/services/*.cue`);
@@ -122,8 +123,9 @@ Create `model/services/<area>.<name>.cue` (`area` = `app`, `platform`, or
   for required, `:-` for optional.
 - `depends_on` uses `condition: "service_healthy"` when the dependency has a
   healthcheck.
-- Healthchecks: prefer snippets — `snip.services.healthcheck.httpGet`
-  (curl), `.nodeFetch` (node, no curl), `.redisPing`, `.pgIsReady & {#user: S.name}`.
+- Healthchecks: prefer snippets — `comp.snippets.services.healthcheck.http_get`
+  (curl), `.node_fetch` (node, no curl), `.redis_ping`, `.pg_ready & {#user: S.name}`
+  (`comp` is `github.com/bkenks/infra/pkg/compose`).
   Otherwise write one using a tool the image actually ships, and say so in a
   comment.
 - Postgres companion: `POSTGRES_USER`/`POSTGRES_DB` = `S.name`,
@@ -135,8 +137,8 @@ Create `model/services/<area>.<name>.cue` (`area` = `app`, `platform`, or
   `app.it-tools.cue` when there's a health path). Private resources: copy
   from `app.frigate.cue`.
 - Apps that need trusted-proxy IPs: give the stack its own network with a
-  pinned subnet `10.250.N.0/24` (next unused N: `grep -n 10.250 model/services/*.cue`)
-  and trust its gateway, as in `app.termix.cue`.
+  pinned subnet `10.250.N.0/24` (next unused N: `grep -n 10.250 model/services/*.cue pkg/service/*.cue`)
+  and trust its gateway, as in `pkg/service/termix.cue`.
 - Generated config files go in `files:` (`filename`, `format`, `contents`)
   and mount as `./<filename>.<format>`. Static files that aren't
   generated live in `ops/services/configs/<name>/`, mounted via

@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
 
@@ -47,7 +48,7 @@ traefik: {
 			]
 			networks: [S.networks.proxy._ID]
 			volumes: [
-				"\(snip.services.volumes.dockerSock):ro",
+				"\(comp.snippets.volumes.docker_sock):ro",
 				"./\(D.files.configStatic.filename).\(D.files.configStatic.format):\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format):ro",
 				"./\(D.files.configDynamic.filename).\(D.files.configDynamic.format):\(D.etc)/\(D.files.configDynamic.filename).\(D.files.configDynamic.format):ro",
 				"\(S.volumes.letsencrypt._ID):\(D.acmeDir)",

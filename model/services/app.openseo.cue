@@ -1,6 +1,7 @@
 package services
 
 import (
+	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
 	snip "github.com/bkenks/infra/model/services/snippets"
 )
@@ -53,7 +54,7 @@ openseo: {
 			expose:      [D.port]
 			ports:       ["\(D.port):\(D.port)"]
 			volumes:     ["\(S.volumes.app_data._ID):/app/.wrangler"]
-			healthcheck: snip.services.healthcheck.nodeFetch & {#port: D.port, #path: "/api/health", retries: 3, start_period: "300s"}
+			healthcheck: comp.snippets.services.healthcheck.node_fetch & {#port: D.port, #path: "/api/health", retries: 3, start_period: "300s"}
 		}
 	}
 }
