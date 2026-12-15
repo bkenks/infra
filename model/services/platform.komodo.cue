@@ -14,7 +14,7 @@ komodo: {
 	webhookHost:  "komo-hooks.\(netwk.domains.ktbCloud)"
 	port:         9120
 	mongoPort:    27017
-	version:      "2.3.4"
+	version:      "2.4.0"
 	mongoVersion: "8.2.4"
 
 	_bm:     std.dirs.host.dockerBindMounts
