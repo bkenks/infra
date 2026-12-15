@@ -3,4 +3,5 @@ pre-push:
   jobs:
     - name: "CUE | render"
       glob: "*.cue"
-      run: mise run cue:render && git add -A store ops/services/out
+      use_stdin: true
+      run: scripts/lefthook-render-push.sh {1}
