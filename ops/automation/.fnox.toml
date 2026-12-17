@@ -3,6 +3,3 @@
 account = "FUKUXFLIDREQDELXYP2PALUAVY"
 type    = "1password"
 vault   = "infra"
-
-[secrets]
-# SYNCTHING_GUI_PASSWORD                        = { provider = "onepassword", value = "syncthing-gui/password" }
