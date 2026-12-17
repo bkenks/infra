@@ -27,6 +27,7 @@ ANSIBLE_ROLES_PATH       = "{{ config_root }}/.galaxy/roles:{{ config_root }}/ro
 
 [shell_alias]
 ap = "ansible-playbook"
+ai = "ansible-inventory"
 
 [tasks."fnox:pull"]
 run = "fnox sync --source onepassword --local-file --force"
