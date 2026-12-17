@@ -3,8 +3,9 @@ package services
 import (
 	comp "github.com/bkenks/infra/pkg/compose"
 	netwk "github.com/bkenks/infra/model/network"
-std "github.com/bkenks/infra/model/standard"
+	std "github.com/bkenks/infra/model/standard"
 	snip "github.com/bkenks/infra/model/services/snippets"
+	ver "github.com/bkenks/infra/model/version"
 )
 
 komodo: {
@@ -14,7 +15,6 @@ komodo: {
 	webhookHost:  "komo-hooks.\(netwk.domains.ktbCloud)"
 	port:         9120
 	mongoPort:    27017
-	version:      "2.4.0"
 	mongoVersion: "8.2.4"
 
 	_bm:     std.dirs.host.dockerBindMounts
@@ -45,7 +45,7 @@ komodo: {
 		volumes: keys: name: "komodo-app_keys"
 		services: {
 			app: {
-				image: "ghcr.io/moghtech/komodo-core:\(D.version)"
+				image: "ghcr.io/moghtech/komodo-core:\(ver.komodo.core)"
 				init:  true
 				depends_on: db: condition: "service_started"
 				environment: {

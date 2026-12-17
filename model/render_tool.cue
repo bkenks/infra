@@ -28,13 +28,13 @@ command: render: {
 	}
 
 	out: {
+		store: {name: "store", absPath: path.Join([repoRoot.absPath, name])}
+
 		files: {
 			networks: {name: "networks.yml", absPath: path.Join([store.absPath, name])}
 			hosts:    {name: "hosts.yml", absPath: path.Join([store.absPath, name])}
 			paths:    {name: "paths.yml", absPath: path.Join([store.absPath, name])}
 		}
-
-		store: {name: "store", absPath: path.Join([repoRoot.absPath, name])}
 
 		services: {absPath: path.Join([repoRoot.absPath, "ops", "services", "out"])}
 	}
@@ -98,10 +98,10 @@ command: render: {
 				if stack.files != _|_ if len(stack.files) > 0 {
 					for id, fv in stack.files {
 						("write_" + id): file.Create & {
-							$after:   mkdir
+							$after: mkdir
 
 							filename_buffer: "\(fv.filename).\(fv.format)"
-							filename: path.Join([outStk, filename_buffer])
+							filename:        path.Join([outStk, filename_buffer])
 							// JSON has no comments, so it carries no header; say
 							// it's generated inside the document instead.
 							contents: [
