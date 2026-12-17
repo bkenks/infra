@@ -13,13 +13,15 @@ uv                     = "0.13"
 vendir                 = "0.47"
 
 [vars]
-ansible_dir           = "{{config_root}}/ops/automation"
-ansible_playbooks_dir = "{{vars.ansible_dir}}/playbooks"
-config_dir            = "{{config_root}}/.config"
-compose_files_dir     = "{{config_root}}/ops/services/out/restic-repo"
+dir_stack_restic = "{{config_root}}/ops/services/out/restic-repo"
+dir_cue_model    = "{{config_root}}/model"
+dir_automation   = "{{config_root}}/ops/automation"
+
+[env]
+DIR_AUTOMATION = "{{vars.dir_automation}}"
 
 [shell_alias]
-ans = "codium {{config_root}}/ops/automation"
+ans = "codium $DIR_AUTOMATION"
 
 # —————————————————————————————————————————————————
 [tasks."repo:enable-tasks"]
@@ -30,6 +32,7 @@ run         = "fd -H -t d -g --full-path '**/.config/mise/tasks' -X chmod -R +x"
 description = "Format files"
 run         = "treefmt"
 
+# —————————————————————————————————————————————————
 [tasks."vendir:pull"]
 description = "Sync vendored dependencies"
 run         = "vendir sync"
@@ -41,10 +44,10 @@ run         = "cue vet -c ./..."
 
 [tasks."cue:render"]
 description = "Render files from CUE"
-dir         = "{{ config_root }}/model"
+dir         = "{{vars.dir_cue_model}}"
 run         = "cue cmd render"
 
 # —————————————————————————————————————————————————
 [tasks."compose:send:restic-repo"]
-dir = "{{vars.compose_files_dir}}"
+dir = "{{vars.dir_stack_restic}}"
 run = "rsync -avhP compose.yaml 000-04m:/volume1/docker/restic-repo/"

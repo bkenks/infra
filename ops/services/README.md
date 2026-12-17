@@ -365,3 +365,25 @@ it, in the stack's CUE:
 Routes that don't come from containers go in `configDynamic` in
 `model/services/platform.traefik.cue`. Traefik reloads them without a
 restart.
+
+### Kutt
+
+Runs on `bill`. Short links are at <https://go.ktbcloud.com>, a public
+Pangolin resource with no Pangolin login (US only), because anyone must be
+able to follow a link. Kutt's own login protects the UI.
+
+Before the first deploy:
+
+1. In Pocket ID, create an OIDC client named `Kutt` with the callback URL
+   `https://go.ktbcloud.com/login/oidc`. Any Pocket ID user allowed on the
+   client gets a Kutt account the first time they sign in, so limit the
+   client to the groups that should create links.
+2. Add a `kutt` item to the `infra` 1Password vault with these fields:
+   - `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` from that client.
+   - `JWT_SECRET`: `openssl rand -hex 32`. Changing it later only signs
+     everyone out.
+
+After the first deploy, open <https://go.ktbcloud.com/login>. With no users
+yet, Kutt asks you to create the admin account. Use the email address of
+your Pocket ID account, so that "Log in with Pocket ID" signs in to that
+admin account. Save the password in the `kutt` item as `ADMIN_PASSWORD`.

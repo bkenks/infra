@@ -1,0 +1,21 @@
+# GENERATED from CUE — DO NOT EDIT.
+root = true
+
+[providers]
+[providers.onepassword]
+account = 'FUKUXFLIDREQDELXYP2PALUAVY'
+type = '1password'
+vault = 'infra'
+
+[secrets]
+[secrets.JWT_SECRET]
+provider = 'onepassword'
+value = 'kutt/JWT_SECRET'
+
+[secrets.OIDC_CLIENT_ID]
+provider = 'onepassword'
+value = 'kutt/OIDC_CLIENT_ID'
+
+[secrets.OIDC_CLIENT_SECRET]
+provider = 'onepassword'
+value = 'kutt/OIDC_CLIENT_SECRET'
