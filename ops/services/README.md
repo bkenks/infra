@@ -387,3 +387,48 @@ After the first deploy, open <https://go.ktbcloud.com/login>. With no users
 yet, Kutt asks you to create the admin account. Use the email address of
 your Pocket ID account, so that "Log in with Pocket ID" signs in to that
 admin account. Save the password in the `kutt` item as `ADMIN_PASSWORD`.
+
+### Nextcloud
+
+Nextcloud All-in-One (AIO). The `nextcloud` stack runs only the AIO
+mastercontainer. It uses the host's Docker socket to create and update the
+other `nextcloud-aio-*` containers itself, outside Komodo. Nextcloud is at
+<https://nc.ktbcloud.com>, a public Pangolin resource, US only, with no
+Pangolin login, so sync clients and share links work. The AIO interface is
+at <https://nc-aio.ktbinternal.com:18101>, a private Pangolin resource, so
+the Pangolin client must be connected. It has a self-signed certificate.
+
+Before the first deploy:
+
+1. On the host, create the data directory:
+   `sudo mkdir -p /srv/docker/bind-mounts/apps/nextcloud/data`. Never move
+   it after the install.
+2. Redeploy the `pangolin` stack on `pango` so it listens on 3478 TCP and
+   UDP for Talk. This drops every Pangolin tunnel for a few seconds.
+3. Add a `nextcloud` item to the `infra` 1Password vault. It starts empty
+   and holds the values AIO generates below.
+
+After the first deploy:
+
+1. Open <https://nc-aio.ktbinternal.com:18101>. Save the passphrase it shows
+   in the `nextcloud` item as `AIO_PASSPHRASE`, then log in with it.
+2. Enter `nc.ktbcloud.com` as the domain. Domain validation is skipped, as
+   AIO recommends behind Pangolin.
+3. Choose the optional containers, including Talk, then start them. Save the
+   generated `admin` password as `ADMIN_PASSWORD`.
+4. Under Backup, choose a Borg location and create the first backup. Save
+   the Borg encryption key as `BORG_KEY`; without it, a restore is
+   impossible.
+5. For Pocket ID logins, create an OIDC client named `Nextcloud` in Pocket ID
+   with the callback URL `https://nc.ktbcloud.com/apps/user_oidc/code`.
+   Install the `OpenID Connect user backend` (`user_oidc`) app in Nextcloud,
+   and add a provider with issuer `https://id.ktbcloud.com` and that
+   client's ID and secret. Save them as `OIDC_CLIENT_ID` and
+   `OIDC_CLIENT_SECRET`.
+6. In Administration settings → Overview, check that there's no reverse
+   proxy or trusted proxy warning, and that Activity shows real client IPs
+   instead of a Docker gateway address.
+
+Update Nextcloud from the AIO interface, not from Komodo. Stop the
+containers there, then click "Start and update containers". The
+mastercontainer updates itself the same way.
