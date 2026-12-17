@@ -21,7 +21,7 @@ paperless: {
 	converterVersion: "8.25"
 	parserVersion:    "latest"
 	version:          "latest"
-	bindDir:          "\(std.dirs.host.dockerBindMounts)/apps/paperless"
+	bindDir:          "\(std.dirs.host.docker_bind_mounts)/apps/paperless"
 
 	_scr: D.fnox.secrets
 

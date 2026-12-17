@@ -27,7 +27,7 @@ stream: {
 	sonarrVersion:     "4.0.20"
 
 	tz:       "America/New_York"
-	bindRoot: "\(std.dirs.host.dockerBindMounts)/stream"
+	bindRoot: "\(std.dirs.host.docker_bind_mounts)/stream"
 	// Automounted from the NAS by the nfs_mount Ansible role. rslave lets
 	// containers started before the NAS was reachable see it once it mounts.
 	sharedData: {

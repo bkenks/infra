@@ -15,7 +15,7 @@ pangolin: {
 	traefikVersion: "v3.6"
 	busyboxVersion: "1.37.0"
 	port:           3001
-	_dbm:           std.dirs.host.dockerBindMounts
+	_dbm:           std.dirs.host.docker_bind_mounts
 	configDir:      _dbm + "/pangolin/config"
 
 	configs: std.dirs.repo.configs + "/" + D.compose.name

@@ -3,10 +3,10 @@ package standard
 dirs: {
 	host: {
 		share:            "/srv"
-		dockerShare:      share + "/docker"
-		dockerFiles:      dockerShare + "/files"
-		dockerStacks:     dockerShare + "/stacks"
-		dockerBindMounts: dockerShare + "/bind-mounts"
+		docker_share:      share + "/docker"
+		docker_files:      docker_share + "/files"
+		docker_stacks:     docker_share + "/stacks"
+		docker_bind_mounts: docker_share + "/bind-mounts"
 	}
 
 	nas: {

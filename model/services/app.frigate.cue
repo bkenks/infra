@@ -16,7 +16,7 @@ frigate: {
 	rtspPort:   8554 // go2rtc restream
 	webrtcPort: 8555
 	tz:         "America/New_York"
-	bindDir:    "\(std.dirs.host.dockerBindMounts)/apps/frigate"
+	bindDir:    "\(std.dirs.host.docker_bind_mounts)/apps/frigate"
 	configs:    std.dirs.repo.configs + "/" + D.compose.name
 
 	busyboxVersion: "1.37.0"

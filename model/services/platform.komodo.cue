@@ -17,7 +17,7 @@ komodo: {
 	mongoPort:    27017
 	mongoVersion: "8.2.4"
 
-	_bm:     std.dirs.host.dockerBindMounts
+	_bm:     std.dirs.host.docker_bind_mounts
 	bindDir: _bm + "/dcm"
 
 	// Deploy orchestrator core. Deployed by Ansible

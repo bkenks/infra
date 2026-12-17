@@ -13,10 +13,10 @@
         group: "{{ user_admin }}"
         mode: "2770"
       loop:
-        - "{{ dockerShare }}"
-        - "{{ dockerFiles }}"
-        - "{{ dockerStacks }}"
-        - "{{ dockerBindMounts }}"
+        - "{{ docker_share }}"
+        - "{{ docker_files }}"
+        - "{{ docker_stacks }}"
+        - "{{ docker_bind_mounts }}"
 
     - name: Docker is installed
       become: true

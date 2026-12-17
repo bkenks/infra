@@ -29,7 +29,7 @@ nextcloud: {
 	talkPort:    3478
 	uploadLimit: "16G"
 	// Upstream: never change after the first install.
-	dataDir: "\(std.dirs.host.dockerBindMounts)/apps/nextcloud/data"
+	dataDir: "\(std.dirs.host.docker_bind_mounts)/apps/nextcloud/data"
 
 	// Nextcloud All-in-One. This stack is only the AIO mastercontainer: it
 	// talks to the host's Docker socket and creates the real containers

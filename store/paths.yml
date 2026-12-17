@@ -1,6 +1,6 @@
 # GENERATED from CUE — DO NOT EDIT.
 share: /srv
-dockerShare: /srv/docker
-dockerFiles: /srv/docker/files
-dockerStacks: /srv/docker/stacks
-dockerBindMounts: /srv/docker/bind-mounts
+docker_share: /srv/docker
+docker_files: /srv/docker/files
+docker_stacks: /srv/docker/stacks
+docker_bind_mounts: /srv/docker/bind-mounts
