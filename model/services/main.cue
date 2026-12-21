@@ -8,7 +8,7 @@ _AssignIDs: [_]~(ID,_): {_ID: ID}
 
 [_]: {
 	let S = self
-	compose?: comp.schema & {
+	compose?: comp.#Schema & {
 		services?: _AssignIDs
 		services?: [_]~(Name,_): {
 			container_name: *"\(S.compose.name)-\(Name)" | _

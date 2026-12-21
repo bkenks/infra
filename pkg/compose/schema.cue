@@ -5,7 +5,7 @@ import (
 	enc "github.com/bkenks/infra/pkg/encoding"
 )
 
-schema: dc.#Schema & {
+#Schema: dc.#Schema & {
 	name!: enc.#Kebab
 
 	networks?: {
