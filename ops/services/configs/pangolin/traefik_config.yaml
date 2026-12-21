@@ -83,11 +83,6 @@ entryPoints:
     address: :25571/udp
   udp-25572:
     address: :25572/udp
-  # Nextcloud Talk TURN (nextcloud.talkPort, model/services/app.nextcloud.cue).
-  tcp-3478:
-    address: :3478/tcp
-  udp-3478:
-    address: :3478/udp
 serversTransport:
   insecureSkipVerify: true
 ping:

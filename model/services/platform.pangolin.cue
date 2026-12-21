@@ -113,9 +113,6 @@ pangolin: {
 					// Raw game server resources; see pterodactyl_wings.gamePorts.
 					"\(pterodactyl_wings.gamePortRange):\(pterodactyl_wings.gamePortRange)",
 					"\(pterodactyl_wings.gamePortRange):\(pterodactyl_wings.gamePortRange)/udp",
-					// Nextcloud Talk TURN; see nextcloud.talkPort.
-					"\(nextcloud.talkPort):\(nextcloud.talkPort)",
-					"\(nextcloud.talkPort):\(nextcloud.talkPort)/udp",
 				]
 				volumes: ["\(D.configDir):/var/config"]
 			}
