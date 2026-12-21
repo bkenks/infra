@@ -1,0 +1,6 @@
+---
+probe__fresh_ssh_port: 22
+probe__fresh_ssh_user: root
+probe__probe_timeout: 5
+probe__host: "{{ hostvars[inventory_hostname]['ansible_host'] | default(inventory_hostname) }}"
+probe__port: "{{ probe__hardened_ssh_port if probe__hardened_port_probe is succeeded else probe__fresh_ssh_port }}"
