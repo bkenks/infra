@@ -13,12 +13,18 @@ uv                     = "0.13"
 vendir                 = "0.47"
 
 [vars]
-dir_stack_restic = "{{config_root}}/ops/services/out/restic-repo"
-dir_cue_model    = "{{config_root}}/model"
-dir_automation   = "{{config_root}}/ops/automation"
+dir_stack_restic  = "{{config_root}}/ops/services/out/restic-repo"
+dir_cue_model     = "{{config_root}}/model"
+dir_automation    = "{{config_root}}/ops/automation"
+dir_bootstrap     = "{{config_root}}/ops/bootstrap"
+dir_tmp           = "{{config_root}}/.tmp"
+dir_tmp_ssh       = "{{vars.dir_tmp}}/ssh"
+ssh_key_pub_infra = "{{vars.dir_tmp_ssh}}/infra.pub"
 
 [env]
+FNOX_PROFILE   = "ops"
 DIR_AUTOMATION = "{{vars.dir_automation}}"
+_.path         = ["scripts/bin"]
 
 [shell_alias]
 ans = "codium $DIR_AUTOMATION"
@@ -26,7 +32,9 @@ ans = "codium $DIR_AUTOMATION"
 # —————————————————————————————————————————————————
 [tasks."repo:enable-tasks"]
 description = "Make task scripts executable"
-run         = "fd -H -t d -g --full-path '**/.config/mise/tasks' -X chmod -R +x"
+run         = """
+fd -H -t d -g --full-path '**/.config/mise/tasks' -X chmod -R +x
+"""
 
 [tasks."repo:format"]
 description = "Format files"
@@ -51,3 +59,28 @@ run         = "cue cmd render"
 [tasks."compose:send:restic-repo"]
 dir = "{{vars.dir_stack_restic}}"
 run = "rsync -avhP compose.yaml 000-04m:/volume1/docker/restic-repo/"
+
+# —————————————————————————————————————————————————
+[tasks."bootstrap:remote"]
+alias = ["boot:remote"]
+dir   = "{{vars.dir_bootstrap}}"
+run   = "mise bootstrap remote --all"
+
+# —————————————————————————————————————————————————
+[tasks."ensure:dir:tmp:present"]
+vars.gitignore_content = "*"
+run                    = '''
+[[ -d {{vars.dir_tmp}} ]] || mkdir -p {{vars.dir_tmp}}
+echo "{{vars.gitignore_content}}" > {{vars.dir_tmp}}/.gitignore
+'''
+
+[tasks."ensure:dir:tmp:absent"]
+run = "rm -rf -- {{vars.dir_tmp}}"
+
+[tasks."ensure:dir:tmp:reset"]
+run = [{ task = "ensure:dir:tmp:absent" }, { task = "ensure:dir:tmp:present" }]
+
+# —————————————————————————————————————————————————
+
+[tasks."secrets:sync"]
+run = "fnox sync -p sync --no-defaults --local-file --force"
