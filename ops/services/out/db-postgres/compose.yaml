@@ -1,0 +1,35 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: db-postgres
+networks:
+  db:
+    name: postgres
+services:
+  postgres:
+    container_name: db-postgres
+    environment:
+      POSTGRES_DB: janitor
+      POSTGRES_USER: janitor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
+    image: postgres:18
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    healthcheck:
+      interval: 5s
+      retries: 10
+      test:
+        - CMD-SHELL
+        - pg_isready -U janitor -d janitor
+      timeout: 5s
+    networks:
+      db:
+        aliases:
+          - pg-rzpj
+    pids_limit: 1024
+    ports:
+      - "127.0.0.1:18052:5432"
+    volumes:
+      - db:/var/lib/postgresql
+volumes:
+  db:
+    name: postgres

@@ -1,24 +1,23 @@
 package compose
 
-_snp: snippets
-
 templates: {
 	services: {
 		postgres: {
 			cfg: {
 				version: *"18" | string
-				user:    *"postgres" | string
-				pass:    string
-				db:      *"postgres" | string
+				user:    *"janitor" | string
+				pass:    *"POSTGRES_PASSWORD" | string
+				db:      *"janitor" | string
 			}
 
-			out: #Schema.services & {
+			out: #Schema.#service & {
 				image:   "postgres:" + cfg.version
-				restart: *_snp.services.restart.unless_stop | string
+				container_name: "db-postgres"
+				restart: *snippets.services.restart.unless_stop | string
 				environment: {
 					POSTGRES_DB:       cfg.db
 					POSTGRES_USER:     cfg.user
-					POSTGRES_PASSWORD: cfg.pass
+					POSTGRES_PASSWORD: (#VAR_ERR & {name: cfg.pass}).ref
 					...
 				}
 				healthcheck: {
@@ -27,6 +26,7 @@ templates: {
 					timeout:  "5s"
 					retries:  10
 				}
+				...
 			}
 		}
 	}
