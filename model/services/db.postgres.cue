@@ -6,8 +6,13 @@ import (
 	netwk "github.com/bkenks/infra/model/network"
 )
 
-postgres: {
+postgrers_rzpj: {
 	let D = self
+
+	cfg: {
+		endpoint: container: "pg-rzpj"
+		shared_network: "pg-rzpj"
+	}
 
 	// Superuser name and password both come from 1Password.
 	fnox: {
@@ -24,8 +29,8 @@ postgres: {
 		let S = self
 		name: "db-postgres"
 
-		networks: db: name: "postgres"
-		volumes: db: name:  "postgres"
+		networks: db: name: "pg-rzpj"
+		volumes: db: name:  "pg-rzpj"
 
 		services: postgres: comp.templates.services.postgres.out & {
 			volumes: [

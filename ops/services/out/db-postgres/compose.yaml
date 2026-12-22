@@ -2,7 +2,7 @@
 name: db-postgres
 networks:
   db:
-    name: postgres
+    name: pg-rzpj
 services:
   postgres:
     container_name: db-postgres
@@ -32,4 +32,4 @@ services:
       - db:/var/lib/postgresql
 volumes:
   db:
-    name: postgres
+    name: pg-rzpj
