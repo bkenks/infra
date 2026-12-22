@@ -2,6 +2,13 @@ package compose
 
 snippets: {
 	services: {
+		restart: {
+			no:          "no"
+			always:      "always"
+			onfail:      "on-failure"
+			unless_stop: "unless-stopped"
+		}
+
 		extra_hosts: {
 			host_gateway: "host.docker.internal:host-gateway"
 		}

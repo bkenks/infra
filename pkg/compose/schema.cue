@@ -26,3 +26,13 @@ import (
 		}
 	}
 }
+
+#VAR_ERR: {
+	name: string
+	ref:  "${\(name):?err}"
+}
+
+#VAR_OPT: {
+	name: string
+	ref:  "${\(name):-}"
+}
