@@ -11,3 +11,7 @@ vault = 'infra'
 [secrets.DB_PASSWD]
 provider = 'onepassword'
 value = 'cicada/DB_PASSWD'
+
+[secrets.LOCAL_EC_KEY]
+provider = 'onepassword'
+value = 'cicada/LOCAL_EC_KEY'
