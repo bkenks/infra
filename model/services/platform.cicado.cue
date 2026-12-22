@@ -92,6 +92,7 @@ cicada_core: {
 			depends_on: {
 				(services.database._ID): condition: "service_healthy"
 			}
+			secrets: [cfg.database.secrets.local_key.name, cfg.database.secrets.passwd.name]
 			expose: [
 				cfg.core.ports.internal
 			]

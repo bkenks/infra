@@ -37,6 +37,9 @@ services:
       - target: 9220
         published: 9220
         host_ip: 127.0.0.1
+    secrets:
+      - LOCAL_EC_KEY
+      - DB_PASSWD
     volumes:
       - type: volume
         source: keys
