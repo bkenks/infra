@@ -4,7 +4,7 @@ networks:
   default:
     name: cicada
 secrets:
-  LOCAL_EC_KEY:
+  Local.ec:
     environment: LOCAL_EC_KEY
   DB_PASSWD:
     environment: DB_PASSWD
@@ -17,7 +17,7 @@ services:
       CICADA_EXTRA_HOSTS: http://cicada-core:9220,http://127.0.0.1:9220
       CICADA_LOCAL_AUTH: true
       CICADA_DATABASE_URI: postgres://cicada@cicada-database:5432/cicada
-      CICADA_KEY_DIRECTORY: /run/secrets/LOCAL_EC_KEY
+      CICADA_KEY_DIRECTORY: /run/secrets
       CICADA_DATABASE_PASSWORD_FILE: /run/secrets/DB_PASSWD
     image: ghcr.io/moghtech/cicada-core:1
     restart: unless-stopped
@@ -38,7 +38,7 @@ services:
         published: 9220
         host_ip: 127.0.0.1
     secrets:
-      - LOCAL_EC_KEY
+      - Local.ec
       - DB_PASSWD
     volumes:
       - type: volume

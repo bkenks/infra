@@ -44,8 +44,8 @@ cicada_core: {
 		secrets: {
 			_path: "/run/secrets"
 
-			(cfg.database.secrets.local_key.name): {environment: cfg.database.secrets.local_key.name}
-			(cfg.database.secrets.passwd.name):    {environment: cfg.database.secrets.passwd.name}
+			"Local.ec":                         {environment: cfg.database.secrets.local_key.name}
+			(cfg.database.secrets.passwd.name): {environment: cfg.database.secrets.passwd.name}
 		}
 
 		networks: {default: name: cfg.const.cicada}
@@ -80,8 +80,7 @@ cicada_core: {
 					"@\(services.database.container_name):5432" +
 					"/\(cfg.database.name)"
 
-				CICADA_KEY_DIRECTORY: D.secrets._path + "/" +
-					cfg.database.secrets.local_key.name
+				CICADA_KEY_DIRECTORY: D.secrets._path
 
 				CICADA_DATABASE_PASSWORD_FILE: D.secrets._path + "/" +
 					cfg.database.secrets.passwd.name
@@ -92,7 +91,7 @@ cicada_core: {
 			depends_on: {
 				(services.database._ID): condition: "service_healthy"
 			}
-			secrets: [cfg.database.secrets.local_key.name, cfg.database.secrets.passwd.name]
+			secrets: ["Local.ec", cfg.database.secrets.passwd.name]
 			expose: [
 				cfg.core.ports.internal
 			]
