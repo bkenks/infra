@@ -1,0 +1,62 @@
+package schema
+
+// #Stack is embedded at the top of every stacks/<scope>/<stack>/stack.cue.
+// It checks compose against #Compose, fills the per-service and
+// per-resource defaults, and gives every keyed entry an #ID holding its
+// own key, so a reference like S.volumes.data.#ID fails when the entry
+// is not declared.
+//
+// #ID is a definition rather than a hidden field because hidden fields
+// are scoped to the package that writes them: an _ID set here would not
+// be the _ID a stack package reads.
+#Stack: {
+	let S = self
+
+	compose?: #Compose & {
+		services?: [_]~(Name,_): {
+			#ID:            Name
+			container_name: *"\(S.compose.name)-\(Name)" | _
+			restart:        *"unless-stopped" | _
+
+			// Resource ceilings so one runaway container gets OOM-killed
+			// and restarted instead of starving the host. Override
+			// mem_limit per service; swap follows it, so a leak is killed
+			// rather than thrashing swap. See ADR 01-04-01.
+			mem_limit:     *"512m" | _
+			memswap_limit: *mem_limit | _
+			pids_limit:    *1024 | _
+		}
+
+		volumes?: [_]~(Name,_): {
+			#ID:  Name
+			name: *"\(S.compose.name)_\(Name)" | _
+		}
+
+		networks?: [_]~(Name,_): {
+			#ID:  Name
+			name: *"\(S.compose.name)_\(Name)" | _
+		}
+	}
+
+	fnox?: {
+		providers?: #AssignIDs
+		secrets?:   #AssignIDs
+
+		profiles?: [_]: {
+			providers?: #AssignIDs
+			secrets?:   #AssignIDs
+			...
+		}
+		...
+	}
+
+	files?: {...}
+
+	// Stack-level settings (port, version, host, ...) are free-form.
+	...
+}
+
+#AssignIDs: [_]~(ID,_): {
+	#ID: ID
+	...
+}
