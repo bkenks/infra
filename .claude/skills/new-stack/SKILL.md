@@ -102,12 +102,13 @@ Create `src/cue/stacks/<scope>/<name>/stack.cue` (`scope` = `app`,
 
   Import only what the stack uses; `schema` is always needed. The module
   root is `src/cue/`, so import paths are relative to it.
+
 - After `let D = self`, the stack's knobs as fields: `host`, `port`,
   `hostPort`, `version`, `dbVersion`, `cacheVersion`, `opItem`, …
   Reference them everywhere instead of repeating literals.
 - A comment block after the knobs: what the service is, which host, URL and
   how it's exposed, where data lives, and any never-rotate secrets.
-- Comments explain *why* (non-obvious choices, workarounds), not what.
+- Comments explain _why_ (non-obvious choices, workarounds), not what.
 - `compose.name` is kebab-case and becomes the output directory. Inside
   `compose:` use `let S = self`. Main service is `app`; companions are
   `db`, `cache`, `worker`, etc. `schema.#Stack` derives
@@ -146,6 +147,7 @@ Create `src/cue/stacks/<scope>/<name>/stack.cue` (`scope` = `app`,
 
   In `environment`: `(_scr.APP_SECRET.#ID): "${\(_scr.APP_SECRET.#ID):?err}"`
   for required, `:-` for optional.
+
 - `depends_on` uses `condition: "service_healthy"` when the dependency has a
   healthcheck.
 - Healthchecks: prefer the ones in `lib` —

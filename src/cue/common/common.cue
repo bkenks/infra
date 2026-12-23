@@ -34,7 +34,6 @@ dirs: {
 		dockerFiles:      dockerShare + "/files"
 		dockerStacks:     dockerShare + "/stacks"
 		dockerBindMounts: dockerShare + "/bind-mounts"
-		syncthingSync:    share + "/sync"
 	}
 
 	nas: volume: primary: "/volume1"

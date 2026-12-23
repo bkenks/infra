@@ -1,3 +1,0 @@
-# git
-
-Installs git.

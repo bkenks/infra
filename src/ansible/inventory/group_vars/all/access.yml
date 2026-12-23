@@ -1,7 +1,7 @@
 ---
-bootstrap__hardened_ssh_port: "{{ hardened_ssh_port }}"
-bootstrap__fresh_ssh_user: root
-bootstrap__admin_user: "{{ user_admin }}"
+probe__hardened_ssh_port: "{{ hardened_ssh_port }}"
+probe__fresh_ssh_user: root
+probe__admin_user: "{{ user_admin }}"
 
 access__should_enable_fail2ban: false
 access__admin_user: "{{ user_admin }}"

@@ -1,0 +1,32 @@
+---
+- name: Probe the hardened SSH port ({{ probe__hardened_ssh_port }})
+  ansible.builtin.wait_for:
+    host: "{{ probe__host }}"
+    port: "{{ probe__hardened_ssh_port }}"
+    timeout: "{{ probe__probe_timeout }}"
+  delegate_to: localhost
+  register: probe__hardened_port_probe
+  check_mode: false
+  ignore_errors: true
+
+- name: Probe login as {{ probe__admin_user }}
+  ansible.builtin.raw: "true"
+  vars:
+    ansible_user: "{{ probe__admin_user }}"
+    ansible_port: "{{ probe__port }}"
+    ansible_timeout: "{{ probe__probe_timeout }}"
+  register: probe__admin_user_probe
+  changed_when: false
+  check_mode: false
+  ignore_unreachable: true
+
+- name: Point this connection at the answering port and user # noqa: var-naming[no-role-prefix]
+  ansible.builtin.set_fact:
+    ansible_port: "{{ probe__port }}"
+    ansible_user: "{{ probe__admin_user if probe__admin_user_probe is not unreachable else probe__fresh_ssh_user }}"
+
+- name: Drop the cached connection
+  ansible.builtin.meta: reset_connection
+
+- name: Gather facts
+  ansible.builtin.setup:

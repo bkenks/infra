@@ -1,4 +1,11 @@
 ---
+pre-commit:
+  jobs:
+    - name: "Format"
+      run: treefmt {staged_files}
+      # Re-stage the committed files if treefmt changed them.
+      stage_fixed: true
+
 pre-push:
   jobs:
     - name: "CUE | gen"

@@ -1,0 +1,8 @@
+[bootstrap.remote]
+source       = "."
+install_mise = true
+exclude      = ["node_modules", "target"]
+
+[tools]
+fnox                      = "1.54.0"
+"vfox:jdx/vfox-1password" = "2.43"

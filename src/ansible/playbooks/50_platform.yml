@@ -8,7 +8,7 @@
       ansible.builtin.import_role:
         name: docker_stack_files
       vars:
-        docker_stack_files__stacks_dir: "{{ dockerStacks }}"
+        docker_stack_files__stacks_dir: "{{ docker_stacks }}"
         docker_stack_files__repo: "https://github.com/bkenks/infra.git"
         docker_stack_files__name: platform
         docker_stack_files__repo_subdir: src/compose
@@ -18,11 +18,10 @@
       ansible.builtin.command:
         # The wrapper isn't under src/compose, so it runs from the role's
         # clone of the repo.
-        cmd: "{{ dockerStacks }}/_repo_cache/platform/scripts/deploy/fnox-exec.sh docker compose up -d"
-        chdir: "{{ dockerStacks }}/platform/out/komodo"
+        cmd: "{{ docker_stacks }}/_repo_cache/platform/scripts/deploy/fnox-exec.sh docker compose up -d"
+        chdir: "{{ docker_stacks }}/platform/out/komodo"
       register: komodo_core__up
       changed_when: komodo_core__up.stderr is search('Creat|Recreat|Start')
-
 
 - name: Komodo Periphery runs on every host
   hosts: all

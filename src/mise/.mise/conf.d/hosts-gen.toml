@@ -1,0 +1,45 @@
+# GENERATED from CUE — DO NOT EDIT.
+[bootstrap]
+[bootstrap.remote]
+[bootstrap.remote.hosts]
+[bootstrap.remote.hosts.bill]
+host = '000-02a.lan.ktbinternal.com'
+tags = ['role_apps', 'kind_physical', 'provider_home']
+
+[bootstrap.remote.hosts.bill.vars]
+kuid = '000-02a'
+
+[bootstrap.remote.hosts.blip]
+host = '000-0d3.lan.ktbinternal.com'
+tags = ['role_control_plane', 'role_apps', 'kind_physical', 'provider_home']
+
+[bootstrap.remote.hosts.blip.vars]
+kuid = '000-0d3'
+
+[bootstrap.remote.hosts.littlebuddy]
+host = '000-015.lan.ktbinternal.com'
+tags = ['role_apps', 'kind_physical', 'provider_home']
+
+[bootstrap.remote.hosts.littlebuddy.vars]
+kuid = '000-015'
+
+[bootstrap.remote.hosts.odin]
+host = '000-0hq.lan.ktbinternal.com'
+tags = ['role_edge', 'kind_vm', 'provider_vultr']
+
+[bootstrap.remote.hosts.odin.vars]
+kuid = '000-0hq'
+
+[bootstrap.remote.hosts.paiki]
+host = '000-03f.lan.ktbinternal.com'
+tags = ['role_media', 'kind_physical', 'provider_home']
+
+[bootstrap.remote.hosts.paiki.vars]
+kuid = '000-03f'
+
+[bootstrap.remote.hosts.pango]
+host = '000-0cx.lan.ktbinternal.com'
+tags = ['role_edge', 'kind_vm', 'provider_vultr']
+
+[bootstrap.remote.hosts.pango.vars]
+kuid = '000-0cx'

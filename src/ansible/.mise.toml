@@ -1,8 +1,7 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
-
 [tools]
-gum = "latest"
+gum                 = "latest"
 "pypi:ansible-core" = { version = "2.22", with = [
   "ansible-lint>=26.11",
   "jmespath>=1.1",
@@ -11,14 +10,13 @@ gum = "latest"
 ], expose = [
   "ansible-lint",
 ] }
-uv = "0.13"
-
+uv                  = "0.13"
 
 [env]
-PROMPT_MISE_ENV = "{{ mise_env | default(value=[]) | join(sep=',') }}"
-PROMPT_PROJECT  = "{{ config_root | basename }}"
+PROMPT_MISE_ENV          = "{{ mise_env | default(value=[]) | join(sep=',') }}"
+PROMPT_PROJECT           = "{{ config_root | basename }}"
 # Python
-PYTHONWARNINGS = "ignore:DSA is deprecated" # ansible-core imports DSA from cryptography>=51, which prints a harmless warning
+PYTHONWARNINGS           = "ignore:DSA is deprecated"  # ansible-core imports DSA from cryptography>=51, which prints a harmless warning
 # Ansible
 ANSIBLE_COLLECTIONS_PATH = "{{ config_root }}/.galaxy/collections:{{ config_root }}/collections"
 ANSIBLE_INVENTORY        = "{{ config_root }}/inventory"
@@ -33,4 +31,7 @@ ai = "ansible-inventory"
 run = "fnox sync --source onepassword --local-file --force"
 
 [tasks."lint"]
-run = "uv run ansible-lint --offline"
+run = "ansible-lint --offline"
+
+[tasks."ansible:init"]
+run = "ansible-galaxy install -r requirements.yml"
