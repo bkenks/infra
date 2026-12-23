@@ -4,6 +4,12 @@ services:
   app:
     container_name: frigate-app
     restart: unless-stopped
+    pre_start:
+      - command:
+          - sh
+          - -c
+          - '[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml'
+        image: docker.io/library/busybox:1.37.0
     devices:
       - /dev/dri
     environment:
@@ -22,18 +28,17 @@ services:
     pids_limit: 4096
     shm_size: 512mb
     stop_grace_period: 30s
+    tmpfs:
+      - /tmp/cache:size=1000000000
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /srv/docker/bind-mounts/apps/frigate/config:/config
+      - ./config.yml:/seed/config.yml:ro
       - type: bind
         source: /mnt/frigate
         target: /media/frigate
         bind:
           propagation: rslave
-      - type: tmpfs
-        target: /tmp/cache
-        tmpfs:
-          size: 1000000000
     ports:
       - "8971:8971"
       - "8554:8554"

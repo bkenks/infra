@@ -21,7 +21,8 @@ frigate: schema.#Stack & {
 	busyboxVersion: "1.37.0"
 	// Copy the repo seed only when /config has no config.yml yet, so edits
 	// made in Frigate's UI are never overwritten.
-	seedScript: "[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml"
+	seedFile:   "/seed/config.yml"
+	seedScript: "[ -f /config/config.yml ] || cp \(seedFile) /config/config.yml"
 
 	// NVR on paiki (N150). Detection runs on the iGPU via OpenVINO and
 	// decode via VAAPI; the render node is shared with stream-media (Plex).
@@ -29,7 +30,7 @@ frigate: schema.#Stack & {
 	// automounted at /mnt/frigate (nfs_mount Ansible role). /config (incl.
 	// the SQLite DB) stays on local disk: SQLite on NFS is unsafe.
 	// config.yml is UI-managed after a one-time seed from
-	// files.seed below (pre_start hook below).
+	// files.seed below (pre_start hook on the service).
 	// https://frigate.ktbinternal.com is a private pangolin resource
 	// (Pangolin client required; admins only). Pangolin terminates TLS, so
 	// Frigate's own TLS is off and the upstream is plain http.
@@ -56,6 +57,13 @@ frigate: schema.#Stack & {
 			// ffmpeg per camera stream runs ~450 processes.
 			pids_limit: 4096
 			image:      "ghcr.io/blakeblackshear/frigate:\(D.version)"
+			// Inherits the service's volumes (/config and the seed). The seed
+			// is mounted on the service, not the hook: Compose 5.4 (paiki)
+			// rejects `volumes` on a pre_start hook.
+			pre_start: [{
+				image:   "docker.io/library/busybox:\(D.busyboxVersion)"
+				command: ["sh", "-c", D.seedScript]
+			}]
 			environment: {
 				TZ: D.tz
 			}
@@ -65,6 +73,7 @@ frigate: schema.#Stack & {
 			volumes: [
 				"/etc/localtime:/etc/localtime:ro",
 				"\(D.bindDir)/config:/config",
+				"./\(D.files.seed.filename).\(D.files.seed.format):\(D.seedFile):ro",
 				{
 					type:   "bind"
 					source: "/mnt/frigate"
@@ -72,12 +81,12 @@ frigate: schema.#Stack & {
 					// See stream.sharedData: survive the NAS mounting late.
 					bind: propagation: "rslave"
 				},
-				{
-					type:   "tmpfs"
-					target: "/tmp/cache"
-					tmpfs: size: 1000000000
-				},
 			]
+			// Segments land here first, then move to the NAS. Service-level
+			// tmpfs, not a `type: tmpfs` volume: the pre_start runner uses
+			// volumes_from on this container, and the daemon fails a tmpfs
+			// mount point there with "get: no such volume".
+			tmpfs: ["/tmp/cache:size=1000000000"]
 			ports: [
 				"\(D.uiPort):\(D.uiPort)",
 				"\(D.rtspPort):\(D.rtspPort)",
@@ -102,7 +111,7 @@ frigate: schema.#Stack & {
 		contents: {
 			// Seed only. The frigate stack's pre_start hook copies this into /config
 			// when no config.yml exists there yet; after that Frigate owns the file
-			// (edited from its UI) and this copy is ignored. See ops/services/README.md.
+			// (edited from its UI) and this copy is ignored.
 			mqtt: {
 				enabled: false
 			}

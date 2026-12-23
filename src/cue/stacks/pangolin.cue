@@ -19,6 +19,14 @@ pangolin: schema.#Stack & {
 	_dbm:           cmn.dirs.host.dockerBindMounts
 	configDir:      _dbm + "/pangolin/config"
 
+	let Cloud = cmn.domains.ktbCloud.root
+	let Internal = cmn.domains.ktbInternal.root
+
+	host: "pangolin.\(Cloud)"
+	// The dashboard URL; must stay the endpoint the connectors dial.
+	url:     cmn.routes.pangolin & "https://\(host)"
+	apiHost: "pangolin-api.\(Cloud)"
+
 	geoliteMirror: "https://github.com/GitSquared/node-geolite2-redist/raw/refs/heads/master/redist/"
 	initDir:       "/app/config"
 	initScript: strings.Join([
@@ -139,22 +147,22 @@ pangolin: schema.#Stack & {
 		contents: {
 			gerbil: {
 				start_port:    51820
-				base_endpoint: "pangolin.ktbcloud.com"
+				base_endpoint: D.host
 			}
 			app: {
-				dashboard_url: "https://pangolin.ktbcloud.com"
+				dashboard_url: D.url
 				log_level:     "info"
 				telemetry: anonymous_usage: true
 			}
 			traefik: cert_resolver: "cloudflare"
 			domains: {
-				domain1: base_domain: "ktbinternal.com"
-				domain2: base_domain: "ktbcloud.com"
+				domain1: base_domain: Internal
+				domain2: base_domain: Cloud
 				domain3: base_domain: "ktb.dev"
 			}
 			server: {
 				cors: {
-					origins: ["https://pangolin.ktbcloud.com"]
+					origins: [D.url]
 					methods: [
 						"GET",
 						"POST",
@@ -176,7 +184,7 @@ pangolin: schema.#Stack & {
 				smtp_port:   465
 				smtp_secure: true
 				smtp_user:   "resend"
-				no_reply:    "pangolin@ktbcloud.com"
+				no_reply:    "pangolin@\(Cloud)"
 			}
 			flags: {
 				require_email_verification:    false
@@ -211,7 +219,7 @@ pangolin: schema.#Stack & {
 			}
 			providers: {
 				http: {
-					endpoint:     "http://pangolin:3001/api/v1/traefik-config"
+					endpoint:     "http://\(D.compose.services.app.container_name):\(D.port)/api/v1/traefik-config"
 					pollInterval: "5s"
 				}
 				file: filename: "/etc/traefik/dynamic_config.yml"
@@ -255,26 +263,11 @@ pangolin: schema.#Stack & {
 				}
 				"tcp-22": address:    ":22/tcp"
 				"tcp-18022": address: ":18022/tcp"
-				// Raw game server resources: one tcp and one udp entry point per port in
-				// pterodactylWings.gamePorts (stacks/pterodactyl-wings.cue).
-				"tcp-25565": {
-					address: ":25565/tcp"
+				// Raw game server resources: one tcp and one udp entry point per
+				// port Wings may allocate.
+				for proto in ["tcp", "udp"] for p in pterodactylWings.gamePorts {
+					"\(proto)-\(p)": address: ":\(p)/\(proto)"
 				}
-				"tcp-25566": address: ":25566/tcp"
-				"tcp-25567": address: ":25567/tcp"
-				"tcp-25568": address: ":25568/tcp"
-				"tcp-25569": address: ":25569/tcp"
-				"tcp-25570": address: ":25570/tcp"
-				"tcp-25571": address: ":25571/tcp"
-				"tcp-25572": address: ":25572/tcp"
-				"udp-25565": address: ":25565/udp"
-				"udp-25566": address: ":25566/udp"
-				"udp-25567": address: ":25567/udp"
-				"udp-25568": address: ":25568/udp"
-				"udp-25569": address: ":25569/udp"
-				"udp-25570": address: ":25570/udp"
-				"udp-25571": address: ":25571/udp"
-				"udp-25572": address: ":25572/udp"
 			}
 			serversTransport: insecureSkipVerify: true
 			ping: entryPoint:                     "web"
@@ -286,13 +279,15 @@ pangolin: schema.#Stack & {
 		format:   "yaml"
 		contents: {
 			http: {
+				let App = D.compose.services.app.container_name
+
 				middlewares: {
 					badger: plugin: badger: disableForwardAuth: true
 					"redirect-to-https": redirectScheme: scheme: "https"
 				}
 				routers: {
 					"main-app-router-redirect": {
-						rule:        "Host(`pangolin.ktbcloud.com`)"
+						rule:        "Host(`\(D.host)`)"
 						service:     "next-service"
 						entryPoints: ["web"]
 						middlewares: [
@@ -301,36 +296,33 @@ pangolin: schema.#Stack & {
 						]
 					}
 					"next-router": {
-						rule:        "Host(`pangolin.ktbcloud.com`) && !PathPrefix(`/api/v1`)"
+						rule:        "Host(`\(D.host)`) && !PathPrefix(`/api/v1`)"
 						service:     "next-service"
 						entryPoints: ["websecure"]
 						middlewares: ["badger"]
 						tls: {
 							certResolver: "cloudflare"
-							domains: [{
-								main: "ktbinternal.com"
-								sans: ["*.ktbinternal.com"]
-							}, {
-								main: "ktbcloud.com"
-								sans: ["*.ktbcloud.com"]
+							domains: [for d in [Internal, Cloud] {
+								main: d
+								sans: ["*.\(d)"]
 							}]
 						}
 					}
 					"api-router": {
-						rule:        "Host(`pangolin.ktbcloud.com`) && PathPrefix(`/api/v1`)"
+						rule:        "Host(`\(D.host)`) && PathPrefix(`/api/v1`)"
 						service:     "api-service"
 						entryPoints: ["websecure"]
 						middlewares: ["badger"]
 						tls: certResolver: "cloudflare"
 					}
 					"int-api-router": {
-						rule:        "Host(`pangolin-api.ktbcloud.com`)"
+						rule:        "Host(`\(D.apiHost)`)"
 						service:     "int-api-service"
 						entryPoints: ["websecure"]
 						tls: certResolver: "cloudflare"
 					}
 					"ws-router": {
-						rule:        "Host(`pangolin.ktbcloud.com`)"
+						rule:        "Host(`\(D.host)`)"
 						service:     "api-service"
 						entryPoints: ["websecure"]
 						middlewares: ["badger"]
@@ -338,9 +330,9 @@ pangolin: schema.#Stack & {
 					}
 				}
 				services: {
-					"next-service": loadBalancer: servers:    [{url: "http://pangolin:3002"}]
-					"api-service": loadBalancer: servers:     [{url: "http://pangolin:3000"}]
-					"int-api-service": loadBalancer: servers: [{url: "http://pangolin:3003"}]
+					"next-service": loadBalancer: servers:    [{url: "http://\(App):3002"}]
+					"api-service": loadBalancer: servers:     [{url: "http://\(App):3000"}]
+					"int-api-service": loadBalancer: servers: [{url: "http://\(App):3003"}]
 				}
 			}
 			tcp: serversTransports: {

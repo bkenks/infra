@@ -28,10 +28,9 @@ pterodactylWings: schema.#Stack & {
 	// Ports game servers may be given as allocations in the panel. Each one
 	// is a raw TCP and a raw UDP pangolin resource, reached by players at
 	// games.ktbcloud.com:<port>. Pangolin has to listen on them too: the
-	// pangolin stack publishes gamePortRange on gerbil, and
-	// files.traefikConfig in stacks/pangolin.cue needs a matching
-	// tcp-<port> and udp-<port> entry point for every port. Change all three
-	// together.
+	// pangolin stack publishes gamePortRange on gerbil and generates a
+	// tcp-<port> and udp-<port> traefik entry point for every port, both
+	// from the fields below.
 	gamePortFirst: 25565
 	gamePortCount: 8
 	gamePortLast:  gamePortFirst + gamePortCount - 1
