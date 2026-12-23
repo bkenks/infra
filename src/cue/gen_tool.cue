@@ -7,6 +7,8 @@ import (
 	"path"
 	"tool/exec"
 	"tool/file"
+	"tool/cli"
+	"strings"
 
 	"github.com/bkenks/infra/export"
 )
@@ -20,32 +22,42 @@ import (
 // Writes the machines to src/ansible/inventory/hosts.gen.yml and, for
 // `mise bootstrap remote`, src/mise/.mise/conf.d/hosts-gen.toml.
 
-// Relative to the directory cue runs in.
-let Out = "../compose/out"
-let Inventory = "../ansible/inventory/hosts.gen.yml"
-
-// Not hosts.gen.toml: mise would load that only when MISE_ENV=gen.
-let MiseHosts = "../mise/.mise/conf.d/hosts-gen.toml"
 let Header = "# GENERATED from CUE — DO NOT EDIT.\n"
 
 command: gen: {
+	repoRoot: exec.Run & {
+		cmd:     ["git", "rev-parse", "--show-toplevel"]
+		stdout:  string
+		absPath: strings.TrimSpace(stdout)
+	}
+
+	out: {
+		let O = self
+		paths: {
+			compose:      path.Join([repoRoot.absPath, "src/compose/out"])
+			ansibleHosts: path.Join([repoRoot.absPath, "src/ansible/inventory/hosts.gen.yml"])
+			miseHosts:    path.Join([repoRoot.absPath, "src/mise/.mise/conf.d/hosts-gen.toml"])
+		}
+		pathList: [for _, p in O.paths {p}]
+	}
+
 	// out/ holds only generated stacks; wipe it so stacks and files
 	// removed from CUE are pruned.
-	clean: file.RemoveAll & {path: Out}
+	clean: file.RemoveAll & {path: out.paths.compose}
 
 	inventory: file.Create & {
-		filename: Inventory
+		filename: out.paths.ansibleHosts
 		contents: Header + yaml.Marshal(export.ansible)
 	}
 
 	mise_hosts: file.Create & {
-		filename: MiseHosts
+		filename: out.paths.miseHosts
 		contents: Header + toml.Marshal(export.mise)
 	}
 
 	stack: {
 		for key, s in stacks {
-			let Dir = path.Join([Out, s.compose.name])
+			let Dir = path.Join([out.paths.compose, s.compose.name])
 
 			(key): {
 				mkdir: file.MkdirAll & {
@@ -132,6 +144,12 @@ command: gen: {
 					}
 				}
 			}
+		}
+	}
+
+	logComplete: {
+		for p in out.pathList {
+			(p): cli.Print & {text: p}
 		}
 	}
 }

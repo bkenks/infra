@@ -19,38 +19,21 @@ while read -r local_ref _ rref _; do
 	fi
 done
 
-marker=$(mktemp)
-trap 'rm -f "$marker"' EXIT
-missing_before=$(git ls-files --deleted)
-
-mise run cue:gen
-
-# Paths can hold glob characters; match them as they are.
-export GIT_LITERAL_PATHSPECS=1
-
-# gen rewrites every output, so an uncommitted file is its output when it was
-# written after the marker. This also catches output from an earlier run that
-# was never committed.
+# gen prints the paths it writes to, one per line.
+gen_out=$(mise run cue:gen)
 paths=()
-while IFS= read -r -d '' path; do
-	if [[ -e "$path" || -L "$path" ]]; then
-		[[ -n "$(find "$path" -prune -newer "$marker")" ]] || continue
-		git add -- "$path"
-	else
-		# gen wipes src/compose/out, so a file missing there is always its
-		# doing. Elsewhere, skip files that were already missing.
-		if [[ "$path" != src/compose/out/* ]] && grep -qxF -- "$path" <<<"$missing_before"; then
-			continue
-		fi
-		git rm -q --cached --ignore-unmatch -- "$path"
-	fi
-	paths+=("$path")
-done < <(
-	git diff --name-only --no-renames -z HEAD
-	git ls-files --others --exclude-standard -z
-)
+while IFS= read -r path; do
+	[[ -n "$path" ]] && paths+=("$path")
+done <<<"$gen_out"
 
+# Without paths, `git add -A` would stage the whole repo.
 if [[ ${#paths[@]} -eq 0 ]]; then
+	echo "gen: cue:gen printed no output paths." >&2
+	exit 1
+fi
+
+git add -A -- "${paths[@]}"
+if git diff --cached --quiet -- "${paths[@]}"; then
 	exit 0
 fi
 
