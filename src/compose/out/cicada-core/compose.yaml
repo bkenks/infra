@@ -17,6 +17,14 @@ services:
       CICADA_DATABASE_URI: postgres://cicada@cicada-database:5432/cicada
       CICADA_DATABASE_PASSWORD_FILE: /run/secrets/DB_PASSWD
     image: ghcr.io/moghtech/cicada-core:1
+    labels:
+      pangolin.private-resources.cicada.name: cicada
+      pangolin.private-resources.cicada.mode: http
+      pangolin.private-resources.cicada.destination: 127.0.0.1
+      pangolin.private-resources.cicada.destination-port: "9220"
+      pangolin.private-resources.cicada.full-domain: cicada.ktbinternal.com
+      pangolin.private-resources.cicada.ssl: true
+      pangolin.private-resources.cicada.scheme: http
     mem_limit: 512m
     memswap_limit: 512m
     networks:

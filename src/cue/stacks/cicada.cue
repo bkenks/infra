@@ -97,6 +97,10 @@ cicada: schema.#Stack & {
 				{type: "volume", source: D.volumes.keys.#ID, target: "/config/keys"}
 			]
 			networks: default: aliases: ["cicada-core"]
+			labels: lib.#Compose.services.labels.pangolin.private_resource & {
+				#name:            const.cicada
+				#destinationPort: cfg.core.ports.web.container
+			}
 		}
 
 		services: database: {

@@ -1,5 +1,7 @@
 package lib
 
+import cmn "github.com/bkenks/infra/common"
+
 #AssignIDs: [_]~(ID,_): {
 	#ID: ID
 	...
@@ -9,6 +11,7 @@ package lib
 	secrets: {
 		path: "/run/secrets"
 	}
+
 	services: {
 		restart: {
 			no:          "no"
@@ -62,6 +65,25 @@ package lib
 			komodo_skip: {
 				"komodo.skip": ""
 				...
+			}
+			pangolin: {
+				private_resource: {
+					#name:            string
+					#mode:            *"http" | string
+					#destination:     *"\(#Loopback)" | string
+					#destinationPort: string
+					#fullDomain:      *"\(#name).\(cmn.domains.ktbInternal.root)" | string
+					#ssl:             *true | bool
+					#scheme:          *"http" | string
+
+					"pangolin.private-resources.\(#name).name":             #name
+					"pangolin.private-resources.\(#name).mode":             #mode
+					"pangolin.private-resources.\(#name).destination":      #destination
+					"pangolin.private-resources.\(#name).destination-port": #destinationPort
+					"pangolin.private-resources.\(#name).full-domain":      #fullDomain
+					"pangolin.private-resources.\(#name).ssl":              #ssl
+					"pangolin.private-resources.\(#name).scheme":           #scheme
+				}
 			}
 		}
 	}
