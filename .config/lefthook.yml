@@ -1,7 +1,9 @@
 ---
 pre-push:
   jobs:
-    - name: "CUE | render"
-      glob: "*.cue"
+    - name: "CUE | gen"
+      # Everything under the module can change the output: the .cue files
+      # and the config files they embed or copy.
+      glob: "src/cue/**"
       use_stdin: true
-      run: scripts/lefthook-render-push.sh {1}
+      run: scripts/hooks/pre-push-gen.sh {1}

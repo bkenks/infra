@@ -1,5 +1,7 @@
+**/.zed/
 **/.vscode/
 **/.tmp/
 **/tmp/
 **/*worktree*
 **/*.local*
+**/.env

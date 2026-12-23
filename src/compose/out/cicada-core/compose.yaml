@@ -1,0 +1,72 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: cicada-core
+networks:
+  default:
+    name: cicada
+services:
+  core:
+    container_name: cicada-core
+    restart: unless-stopped
+    environment:
+      CICADA_HOST: https://cicada.ktbinternal.com
+      CICADA_TITLE: Cicada
+      CICADA_LOCAL_AUTH: true
+      CICADA_DISABLE_USER_REGISTRATION: true
+      CICADA_EXTRA_HOSTS: http://cicada-core:9220,http://127.0.0.1:9220
+      CICADA_KEY_DIRECTORY: /run/secrets
+      CICADA_DATABASE_URI: postgres://cicada@cicada-database:5432/cicada
+      CICADA_DATABASE_PASSWORD_FILE: /run/secrets/DB_PASSWD
+    image: ghcr.io/moghtech/cicada-core:1
+    mem_limit: 512m
+    memswap_limit: 512m
+    networks:
+      default:
+        aliases:
+          - cicada-core
+    pids_limit: 1024
+    secrets:
+      - Local.ec
+      - DB_PASSWD
+    volumes:
+      - type: volume
+        source: keys
+        target: /config/keys
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9220:9220"
+    expose:
+      - "9220"
+  database:
+    container_name: cicada-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cicada
+      POSTGRES_USER: cicada
+      POSTGRES_PASSWORD: ${DB_PASSWD:?err}
+    image: postgres:18
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - type: volume
+        source: database
+        target: /var/lib/postgresql
+    healthcheck:
+      interval: 5s
+      retries: 10
+      test:
+        - CMD-SHELL
+        - pg_isready -U cicada -d cicada
+      timeout: 5s
+volumes:
+  keys:
+    name: cicada_keys
+  database:
+    name: cicada_database
+secrets:
+  Local.ec:
+    environment: LOCAL_EC_KEY
+  DB_PASSWD:
+    environment: DB_PASSWD

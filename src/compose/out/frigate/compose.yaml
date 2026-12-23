@@ -1,0 +1,46 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: frigate
+services:
+  app:
+    container_name: frigate-app
+    restart: unless-stopped
+    pre_start:
+      - command:
+          - sh
+          - -c
+          - '[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml'
+        image: docker.io/library/busybox:1.37.0
+    devices:
+      - /dev/dri
+    environment:
+      TZ: America/New_York
+    image: ghcr.io/blakeblackshear/frigate:0.18.3
+    labels:
+      - pangolin.private-resources.frigate.name=Frigate
+      - pangolin.private-resources.frigate.mode=http
+      - pangolin.private-resources.frigate.destination=127.0.0.1
+      - pangolin.private-resources.frigate.destination-port=8971
+      - pangolin.private-resources.frigate.full-domain=frigate.ktbinternal.com
+      - pangolin.private-resources.frigate.ssl=true
+      - pangolin.private-resources.frigate.scheme=http
+    mem_limit: 6g
+    memswap_limit: 6g
+    pids_limit: 4096
+    shm_size: 512mb
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp/cache:size=1000000000
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /srv/docker/bind-mounts/apps/frigate/config:/config
+      - ./config.yml:/seed/config.yml:ro
+      - type: bind
+        source: /mnt/frigate
+        target: /media/frigate
+        bind:
+          propagation: rslave
+    ports:
+      - "8971:8971"
+      - "8554:8554"
+      - 8555:8555/tcp
+      - 8555:8555/udp

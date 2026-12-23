@@ -1,0 +1,235 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: stream
+services:
+  subtitles:
+    container_name: stream-subtitles
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/New_York
+    image: lscr.io/linuxserver/bazarr:1.5.4
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/bazarr/config:/config
+      - type: bind
+        source: /mnt/streaming
+        target: /data
+        bind:
+          propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:6767/ || exit 1
+      timeout: 10s
+    ports:
+      - "6767:6767"
+    expose:
+      - "6767"
+  seeder:
+    container_name: stream-seeder
+    restart: on-failure:3
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      RADARR_API_KEY: ${RADARR_API_KEY:?err}
+      SONARR_API_KEY: ${SONARR_API_KEY:?err}
+      TZ: America/New_York
+    image: ghcr.io/raydak-labs/configarr:1.28.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - ./configarr:/app/config:ro
+      - /srv/docker/bind-mounts/stream/configarr/repos:/app/repos
+    depends_on:
+      movies:
+        condition: service_healthy
+      tv:
+        condition: service_healthy
+  janitor:
+    container_name: stream-janitor
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      RADARR_API_KEY: ${RADARR_API_KEY:?err}
+      SONARR_API_KEY: ${SONARR_API_KEY:?err}
+      TZ: America/New_York
+    image: ghcr.io/manimatter/decluttarr:v2.1.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - ./decluttarr:/app/config:ro
+    depends_on:
+      movies:
+        condition: service_healthy
+      tv:
+        condition: service_healthy
+  media:
+    container_name: stream-media
+    restart: unless-stopped
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      PUID: "0"
+      PGID: "0"
+      TZ: America/New_York
+      VERSION: docker
+    image: lscr.io/linuxserver/plex:1.43.5
+    mem_limit: 4g
+    memswap_limit: 4g
+    network_mode: host
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/plex/config:/config
+      - type: bind
+        source: /mnt/streaming
+        target: /data
+        bind:
+          propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:32400/identity || exit 1
+      timeout: 10s
+  indexer:
+    container_name: stream-indexer
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/New_York
+    image: lscr.io/linuxserver/prowlarr:2.7.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/prowlarr/config:/config
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:9696/ping || exit 1
+      timeout: 10s
+    ports:
+      - "9696:9696"
+    expose:
+      - "9696"
+  movies:
+    container_name: stream-movies
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/New_York
+    image: lscr.io/linuxserver/radarr:6.4.4
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/radarr/config:/config
+      - type: bind
+        source: /mnt/streaming
+        target: /data
+        bind:
+          propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:7878/ping || exit 1
+      timeout: 10s
+    ports:
+      - "7878:7878"
+    expose:
+      - "7878"
+  downloader:
+    container_name: stream-downloader
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/New_York
+    image: lscr.io/linuxserver/sabnzbd:5.1.3
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/sabnzbd/config:/config
+      - type: bind
+        source: /mnt/streaming
+        target: /data
+        bind:
+          propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8080/ || exit 1
+      timeout: 10s
+    ports:
+      - "8080:8080"
+    expose:
+      - "8080"
+  requests:
+    container_name: stream-requests
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York
+    image: ghcr.io/seerr-team/seerr:v3.5.1
+    init: true
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/seerr/config:/app/config
+    ports:
+      - "5055:5055"
+    expose:
+      - "5055"
+  tv:
+    container_name: stream-tv
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/New_York
+    image: lscr.io/linuxserver/sonarr:4.0.20
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/stream/sonarr/config:/config
+      - type: bind
+        source: /mnt/streaming
+        target: /data
+        bind:
+          propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8989/ping || exit 1
+      timeout: 10s
+    ports:
+      - "8989:8989"
+    expose:
+      - "8989"

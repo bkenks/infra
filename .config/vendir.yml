@@ -1,0 +1,28 @@
+apiVersion: vendir.k14s.io/v1alpha1
+kind: Config
+directories:
+  - path: .vendir/frappe
+    contents:
+      - path: .
+        git:
+          url: git@github.com:frappe/frappe_docker.git
+          ref: v4.0.1
+          depth: 1
+        includePaths:
+          - compose.y*ml
+          - example.env
+          - .dockerignore
+          - overrides/compose.{mariadb,migrator,redis}.y*ml
+          - resources/core/{main-entrypoint,start}.sh
+          - images/layered/**/*
+  - path: .vendir/grafana-dashboards
+    contents:
+      - path: .
+        git:
+          url: https://github.com/rfmoz/grafana-dashboards.git
+          # No tags upstream; pinned to a commit.
+          ref: 379822b9c49a10a3d42c3eec5ed8e6b24271c7bc
+          depth: 1
+        includePaths:
+          - LICENSE
+          - prometheus/node-exporter-full.json

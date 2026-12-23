@@ -1,0 +1,63 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: immich
+services:
+  app:
+    container_name: immich-app
+    restart: unless-stopped
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      TZ: America/New_York
+      REDIS_HOSTNAME: immich-cache
+      DB_HOSTNAME: immich-db
+      DB_USERNAME: immich
+      DB_DATABASE_NAME: immich
+      DB_PASSWORD: ${DB_PASSWORD:?err}
+    image: ghcr.io/immich-app/immich-server:v3.4.2
+    mem_limit: 4g
+    memswap_limit: 4g
+    pids_limit: 1024
+    volumes:
+      - /mnt/immich:/data
+    depends_on:
+      db:
+        condition: service_started
+      cache:
+        condition: service_started
+    ports:
+      - "2283:2283"
+    expose:
+      - "2283"
+  db:
+    container_name: immich-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_USER: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
+    shm_size: 128m
+    volumes:
+      - /srv/docker/bind-mounts/apps/immich/postgres:/var/lib/postgresql/data
+  cache:
+    container_name: immich-cache
+    restart: unless-stopped
+    image: docker.io/valkey/valkey:9@sha256:8436e10bc65c94886a91d4415b6a6dfa9cb5a306fb3b996e5bb67cd2b4854193
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+  ml:
+    container_name: immich-ml
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    mem_limit: 4g
+    memswap_limit: 4g
+    pids_limit: 1024
+    volumes:
+      - /srv/docker/bind-mounts/apps/immich/model-cache:/cache
