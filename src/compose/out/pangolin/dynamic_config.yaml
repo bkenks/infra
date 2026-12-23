@@ -29,10 +29,10 @@ http:
         domains:
           - main: ktbinternal.com
             sans:
-              - '*.ktbinternal.com'
+              - "*.ktbinternal.com"
           - main: ktbcloud.com
             sans:
-              - '*.ktbcloud.com'
+              - "*.ktbcloud.com"
     api-router:
       rule: Host(`pangolin.ktbcloud.com`) && PathPrefix(`/api/v1`)
       service: api-service

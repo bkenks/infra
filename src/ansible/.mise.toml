@@ -31,4 +31,7 @@ ai = "ansible-inventory"
 run = "fnox sync --source onepassword --local-file --force"
 
 [tasks."lint"]
-run = "uv run ansible-lint --offline"
+run = "ansible-lint --offline"
+
+[tasks."ansible:init"]
+run = "ansible-galaxy install -r requirements.yml"

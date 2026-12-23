@@ -8,7 +8,7 @@ services:
       - command:
           - sh
           - -c
-          - '[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml'
+          - "[ -f /config/config.yml ] || cp /seed/config.yml /config/config.yml"
         image: docker.io/library/busybox:1.37.0
     devices:
       - /dev/dri
