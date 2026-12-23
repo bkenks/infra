@@ -25,6 +25,7 @@ services:
       pangolin.private-resources.cicada.full-domain: cicada.ktbinternal.com
       pangolin.private-resources.cicada.ssl: true
       pangolin.private-resources.cicada.scheme: http
+      pangolin.private-resources.cicada.roles[0]: Server
     mem_limit: 512m
     memswap_limit: 512m
     networks:
