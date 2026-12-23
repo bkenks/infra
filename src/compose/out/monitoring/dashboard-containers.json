@@ -2,7 +2,10 @@
   "uid": "containers",
   "title": "Containers",
   "description": "Generated from src/cue/stacks/monitoring.cue. Do not edit; changes in the UI are not saved.",
-  "tags": ["docker", "cadvisor"],
+  "tags": [
+    "docker",
+    "cadvisor"
+  ],
   "editable": false,
   "schemaVersion": 41,
   "time": {
@@ -32,8 +35,12 @@
         "includeAll": true,
         "allValue": ".*",
         "current": {
-          "text": ["All"],
-          "value": ["$__all"]
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
         }
       },
       {
@@ -56,8 +63,12 @@
         "includeAll": true,
         "allValue": ".*",
         "current": {
-          "text": ["All"],
-          "value": ["$__all"]
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
         }
       },
       {
@@ -80,8 +91,12 @@
         "includeAll": true,
         "allValue": ".*",
         "current": {
-          "text": ["All"],
-          "value": ["$__all"]
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
         }
       }
     ]
@@ -108,7 +123,9 @@
       },
       "options": {
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "values": false
         },
         "colorMode": "none",
@@ -146,7 +163,9 @@
       },
       "options": {
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "values": false
         },
         "colorMode": "none",
@@ -184,7 +203,9 @@
       },
       "options": {
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "values": false
         },
         "colorMode": "none",
@@ -228,7 +249,10 @@
         "legend": {
           "displayMode": "table",
           "placement": "right",
-          "calcs": ["lastNotNull", "max"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "sortBy": "Last *",
           "sortDesc": true
         },
@@ -276,7 +300,10 @@
         "legend": {
           "displayMode": "table",
           "placement": "right",
-          "calcs": ["lastNotNull", "max"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "sortBy": "Last *",
           "sortDesc": true
         },
@@ -324,7 +351,10 @@
         "legend": {
           "displayMode": "table",
           "placement": "right",
-          "calcs": ["lastNotNull", "max"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "sortBy": "Last *",
           "sortDesc": true
         },
@@ -372,7 +402,10 @@
         "legend": {
           "displayMode": "table",
           "placement": "right",
-          "calcs": ["lastNotNull", "max"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "sortBy": "Last *",
           "sortDesc": true
         },
@@ -420,7 +453,10 @@
         "legend": {
           "displayMode": "table",
           "placement": "right",
-          "calcs": ["lastNotNull", "max"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "sortBy": "Last *",
           "sortDesc": true
         },
@@ -468,7 +504,10 @@
         "legend": {
           "displayMode": "table",
           "placement": "right",
-          "calcs": ["lastNotNull", "max"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "sortBy": "Last *",
           "sortDesc": true
         },
