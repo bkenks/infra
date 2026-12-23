@@ -100,6 +100,7 @@ cicada: schema.#Stack & {
 			labels: lib.#Compose.services.labels.pangolin.private_resource & {
 				#name:            const.cicada
 				#destinationPort: cfg.core.ports.web.container
+				#roles:           cmn.pangolin.roles.server
 			}
 		}
 

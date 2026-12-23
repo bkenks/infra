@@ -75,6 +75,7 @@ import cmn "github.com/bkenks/infra/common"
 					#fullDomain:      *"\(#name).\(cmn.domains.ktbInternal.root)" | string
 					#ssl:             *true | bool
 					#scheme:          *"http" | string
+					#roles:           "" | string
 
 					"pangolin.private-resources.\(#name).name":             #name
 					"pangolin.private-resources.\(#name).mode":             #mode
@@ -83,6 +84,7 @@ import cmn "github.com/bkenks/infra/common"
 					"pangolin.private-resources.\(#name).full-domain":      #fullDomain
 					"pangolin.private-resources.\(#name).ssl":              #ssl
 					"pangolin.private-resources.\(#name).scheme":           #scheme
+					"pangolin.private-resources.\(#name).roles[0]":         #roles
 				}
 			}
 		}

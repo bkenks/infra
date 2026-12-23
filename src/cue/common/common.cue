@@ -21,6 +21,9 @@ routes: {
 }
 
 pangolin: {
+	roles: {
+		server: "Server"
+	}
 	policies: {
 		auth_pocket_id_us: "auth-pocket-id-us"
 		no_auth_us:        "no-auth-us"
