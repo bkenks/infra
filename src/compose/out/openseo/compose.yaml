@@ -2,8 +2,8 @@
 name: openseo
 services:
   app:
-    restart: unless-stopped
     container_name: openseo-app
+    restart: unless-stopped
     environment:
       CLOUDFLARE_INCLUDE_PROCESS_ENV: "true"
       PORT: "3001"
@@ -21,22 +21,22 @@ services:
     mem_limit: 4g
     memswap_limit: 4g
     pids_limit: 1024
-    expose:
-      - 3001
+    volumes:
+      - app_data:/app/.wrangler
     healthcheck:
       interval: 30s
       retries: 3
+      start_period: 300s
       test:
         - CMD
         - node
         - -e
         - 'fetch(''http://localhost:3001/api/health'').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
       timeout: 10s
-      start_period: 300s
     ports:
       - "3001:3001"
-    volumes:
-      - app_data:/app/.wrangler
+    expose:
+      - 3001
 volumes:
   app_data:
     name: openseo-app_data

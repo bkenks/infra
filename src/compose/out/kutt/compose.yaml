@@ -2,8 +2,8 @@
 name: kutt
 services:
   app:
-    restart: unless-stopped
     container_name: kutt-app
+    restart: unless-stopped
     environment:
       PORT: "3000"
       DEFAULT_DOMAIN: go.ktbcloud.com
@@ -20,18 +20,6 @@ services:
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?err}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?err}
     image: docker.io/kutt/kutt:v3.2.6
-    expose:
-      - 3000
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD
-        - node
-        - -e
-        - 'fetch(''http://localhost:3000/api/v2/health'').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
-      timeout: 10s
-      start_period: 30s
     labels:
       - pangolin.public-resources.kutt.name=Kutt
       - pangolin.public-resources.kutt.mode=http
@@ -48,10 +36,22 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    ports:
-      - "127.0.0.1:18090:3000"
     volumes:
       - app_data:/var/lib/kutt
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://localhost:3000/api/v2/health'').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      timeout: 10s
+    ports:
+      - "127.0.0.1:18090:3000"
+    expose:
+      - 3000
 volumes:
   app_data:
     name: kutt-app_data

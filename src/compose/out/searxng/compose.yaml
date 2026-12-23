@@ -2,19 +2,25 @@
 name: searxng
 services:
   app:
-    restart: unless-stopped
     container_name: searxng-app
-    depends_on:
-      cache:
-        condition: service_healthy
+    restart: unless-stopped
     environment:
       SEARXNG_BASE_URL: https://search.ktbinternal.com/
       SEARXNG_SECRET: ${SEARXNG_SECRET:?err}
       SEARXNG_VALKEY_URL: valkey://searxng-cache:6379/0
       SEARXNG_LIMITER: "false"
       SEARXNG_SEARCH_FORMATS: html,json
-    expose:
-      - 8080
+    image: docker.io/searxng/searxng:2026.11.6-ac11e14c5
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - app_config:/etc/searxng
+      - ./settings.yml:/etc/searxng/settings.yml
+      - app_data:/var/cache/searxng
+    depends_on:
+      cache:
+        condition: service_healthy
     healthcheck:
       interval: 30s
       retries: 5
@@ -25,19 +31,13 @@ services:
         - import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')
       timeout: 10s
       start_period: 30s
-    image: docker.io/searxng/searxng:2026.11.6-ac11e14c5
-    mem_limit: 512m
-    memswap_limit: 512m
-    pids_limit: 1024
     ports:
       - "8888:8080"
-    volumes:
-      - app_config:/etc/searxng
-      - ./settings.yml:/etc/searxng/settings.yml
-      - app_data:/var/cache/searxng
+    expose:
+      - 8080
   cache:
-    restart: unless-stopped
     container_name: searxng-cache
+    restart: unless-stopped
     command:
       - valkey-server
       - --save
@@ -52,8 +52,8 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    expose:
-      - 6379
+    volumes:
+      - cache_data:/data
     healthcheck:
       interval: 10s
       retries: 5
@@ -62,8 +62,8 @@ services:
         - valkey-cli
         - ping
       timeout: 5s
-    volumes:
-      - cache_data:/data
+    expose:
+      - 6379
 volumes:
   app_config:
     name: searxng-app_config

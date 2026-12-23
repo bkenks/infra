@@ -2,8 +2,8 @@
 name: it-tools
 services:
   app:
-    restart: unless-stopped
     container_name: it-tools-app
+    restart: unless-stopped
     image: corentinth/it-tools:latest
     labels:
       - pangolin.public-resources.it-tools.name=IT Tools

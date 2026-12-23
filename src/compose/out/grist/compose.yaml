@@ -2,13 +2,8 @@
 name: grist
 services:
   app:
-    restart: unless-stopped
     container_name: grist-app
-    depends_on:
-      cache:
-        condition: service_healthy
-      db:
-        condition: service_healthy
+    restart: unless-stopped
     environment:
       REDIS_URL: redis://grist-cache:6379
       APP_HOME_URL: https://grist.ktbcloud.com
@@ -27,35 +22,40 @@ services:
       GRIST_DEFAULT_EMAIL: ${GRIST_DEFAULT_EMAIL:?err}
       GRIST_OIDC_IDP_CLIENT_ID: ${GRIST_OIDC_IDP_CLIENT_ID:?err}
       GRIST_OIDC_IDP_CLIENT_SECRET: ${GRIST_OIDC_IDP_CLIENT_SECRET:?err}
-    expose:
-      - 8484
+    image: docker.io/gristlabs/grist:1.7
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - app_data:/persist
+    depends_on:
+      cache:
+        condition: service_healthy
+      db:
+        condition: service_healthy
     healthcheck:
       interval: 30s
       retries: 5
+      start_period: 30s
       test:
         - CMD
         - node
         - -e
         - 'fetch(''http://localhost:8484/status'').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
       timeout: 10s
-      start_period: 30s
-    image: docker.io/gristlabs/grist:1.7
-    mem_limit: 1g
-    memswap_limit: 1g
-    pids_limit: 1024
     ports:
       - "8484:8484"
-    volumes:
-      - app_data:/persist
+    expose:
+      - 8484
   cache:
-    restart: unless-stopped
     container_name: grist-cache
+    restart: unless-stopped
     image: docker.io/library/redis:8
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    expose:
-      - 6379
+    volumes:
+      - cache_data:/data
     healthcheck:
       interval: 10s
       retries: 5
@@ -64,11 +64,11 @@ services:
         - redis-cli
         - ping
       timeout: 5s
-    volumes:
-      - cache_data:/data
+    expose:
+      - 6379
   db:
-    restart: unless-stopped
     container_name: grist-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: grist
       POSTGRES_DB: grist
@@ -76,8 +76,11 @@ services:
     image: docker.io/library/postgres:16
     mem_limit: 512m
     memswap_limit: 512m
-    expose:
-      - 5432
+    networks:
+      - default
+    pids_limit: 1024
+    volumes:
+      - db_data:/var/lib/postgresql/data
     healthcheck:
       interval: 5s
       retries: 10
@@ -85,11 +88,8 @@ services:
         - CMD-SHELL
         - pg_isready --username=grist
       timeout: 10s
-    networks:
-      - default
-    pids_limit: 1024
-    volumes:
-      - db_data:/var/lib/postgresql/data
+    expose:
+      - 5432
 volumes:
   app_data:
     name: grist-app_data

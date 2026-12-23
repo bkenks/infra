@@ -38,9 +38,4 @@ dirs: {
 	}
 
 	nas: volume: primary: "/volume1"
-
-	repo: { // TODO
-		configs: "../../configs"
-		vendor:  "../../vendor"
-	}
 }

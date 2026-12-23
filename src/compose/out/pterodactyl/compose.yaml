@@ -9,13 +9,8 @@ networks:
           gateway: 10.250.3.1
 services:
   app:
-    restart: unless-stopped
     container_name: pterodactyl-app
-    depends_on:
-      cache:
-        condition: service_healthy
-      db:
-        condition: service_healthy
+    restart: unless-stopped
     environment:
       APP_URL: https://games.ktbcloud.com
       APP_ENV: production
@@ -41,16 +36,6 @@ services:
       APP_KEY: ${APP_KEY:?err}
       DB_PASSWORD: ${DB_PASSWORD:?err}
       MAIL_PASSWORD: ${MAIL_PASSWORD:?err}
-    expose:
-      - 80
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:80/ || exit 1
-      timeout: 10s
-      start_period: 120s
     image: ghcr.io/pterodactyl/panel:v1.15.3
     labels:
       - pangolin.public-resources.pterodactyl.name=Pterodactyl
@@ -63,20 +48,33 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    ports:
-      - "127.0.0.1:18080:80"
     volumes:
       - app_var:/app/var
       - app_logs:/app/storage/logs
+    depends_on:
+      cache:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 120s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:80/ || exit 1
+      timeout: 10s
+    ports:
+      - "127.0.0.1:18080:80"
+    expose:
+      - 80
   cache:
-    restart: unless-stopped
     container_name: pterodactyl-cache
+    restart: unless-stopped
     image: docker.io/library/redis:8
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    expose:
-      - 6379
     healthcheck:
       interval: 10s
       retries: 5
@@ -85,9 +83,11 @@ services:
         - redis-cli
         - ping
       timeout: 5s
+    expose:
+      - 6379
   db:
-    restart: unless-stopped
     container_name: pterodactyl-db
+    restart: unless-stopped
     environment:
       MARIADB_DATABASE: panel
       MARIADB_USER: pterodactyl
@@ -97,8 +97,8 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    expose:
-      - 3306
+    volumes:
+      - db_data:/var/lib/mysql
     healthcheck:
       interval: 5s
       retries: 10
@@ -108,8 +108,8 @@ services:
         - --connect
         - --innodb_initialized
       timeout: 10s
-    volumes:
-      - db_data:/var/lib/mysql
+    expose:
+      - 3306
 volumes:
   app_var:
     name: pterodactyl-app_var

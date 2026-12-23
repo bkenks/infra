@@ -2,29 +2,29 @@
 name: docuseal
 services:
   app:
-    restart: unless-stopped
     container_name: docuseal-app
-    depends_on:
-      db:
-        condition: service_healthy
+    restart: unless-stopped
     environment:
       PORT: "3000"
       FORCE_SSL: docuseal.ktbcloud.com
       DATABASE_URL: postgresql://rootish:${POSTGRES_PASSWORD:?err}@docuseal-db:5432/docuseal
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?err}
-    expose:
-      - 3000
     image: docker.io/docuseal/docuseal:2.5.3
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    ports:
-      - "3000:3000"
     volumes:
       - app_data:/data/docuseal
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    expose:
+      - 3000
   db:
-    restart: unless-stopped
     container_name: docuseal-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: rootish
       POSTGRES_DB: docuseal
@@ -32,8 +32,11 @@ services:
     image: docker.io/library/postgres:18
     mem_limit: 512m
     memswap_limit: 512m
-    expose:
-      - 5432
+    networks:
+      - default
+    pids_limit: 1024
+    volumes:
+      - db_data:/var/lib/postgresql
     healthcheck:
       interval: 5s
       retries: 10
@@ -41,11 +44,8 @@ services:
         - CMD-SHELL
         - pg_isready --username=rootish
       timeout: 10s
-    networks:
-      - default
-    pids_limit: 1024
-    volumes:
-      - db_data:/var/lib/postgresql
+    expose:
+      - 5432
 volumes:
   app_data:
     name: docuseal-app_data

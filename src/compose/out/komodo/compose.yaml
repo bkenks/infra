@@ -2,11 +2,8 @@
 name: komodo
 services:
   app:
-    restart: unless-stopped
     container_name: komodo-app
-    depends_on:
-      db:
-        condition: service_started
+    restart: unless-stopped
     environment:
       TZ: Etc/UTC
       KOMODO_HOST: https://komo.ktbinternal.com
@@ -40,15 +37,18 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    ports:
-      - "9120:9120"
     volumes:
       - keys:/config/keys
       - /srv/docker/bind-mounts/dcm/komodo/data/backups:/backups
       - /srv/docker/bind-mounts/dcm/komodo/data/syncs:/syncs
+    depends_on:
+      db:
+        condition: service_started
+    ports:
+      - "9120:9120"
   db:
-    restart: unless-stopped
     container_name: komodo-db
+    restart: unless-stopped
     command:
       - --quiet
       - --wiredTigerCacheSizeGB
@@ -62,11 +62,11 @@ services:
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    ports:
-      - "27017:27017"
     volumes:
       - /srv/docker/bind-mounts/dcm/mongo/data:/data/db
       - /srv/docker/bind-mounts/dcm/mongo/config:/data/configdb
+    ports:
+      - "27017:27017"
 volumes:
   keys:
     name: komodo-app_keys

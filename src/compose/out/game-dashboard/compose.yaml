@@ -2,8 +2,8 @@
 name: game-dashboard
 services:
   app:
-    restart: unless-stopped
     container_name: game-dashboard-app
+    restart: unless-stopped
     command:
       - node
       - /app/server.mjs
@@ -13,18 +13,6 @@ services:
       PUBLIC_URL: https://play.ktbcloud.com
       SITE_TITLE: Game Servers
       PTERO_API_TOKEN: ${PTERO_API_TOKEN:?err}
-    expose:
-      - 8080
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD
-        - node
-        - -e
-        - 'fetch(''http://localhost:8080/healthz'').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
-      timeout: 10s
-      start_period: 30s
     image: docker.io/library/node:24-alpine
     labels:
       - pangolin.public-resources.game-dashboard.name=Game Dashboard
@@ -37,9 +25,21 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    ports:
-      - "127.0.0.1:18082:8080"
     read_only: true
     user: node
     volumes:
-      - ../../configs/game-dashboard:/app:ro
+      - ./app:/app:ro
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://localhost:8080/healthz'').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      timeout: 10s
+    ports:
+      - "127.0.0.1:18082:8080"
+    expose:
+      - 8080

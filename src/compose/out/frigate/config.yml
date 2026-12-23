@@ -1,0 +1,36 @@
+# GENERATED from CUE — DO NOT EDIT.
+mqtt:
+  enabled: false
+tls:
+  enabled: false
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+ffmpeg:
+  hwaccel_args: preset-vaapi
+record:
+  enabled: true
+  continuous:
+    days: 7
+  motion:
+    days: 14
+  alerts:
+    retain:
+      days: 30
+  detections:
+    retain:
+      days: 30
+snapshots:
+  enabled: true
+  retain:
+    default: 30
+cameras: {}
+version: "0.18-0"

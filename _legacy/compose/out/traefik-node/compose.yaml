@@ -1,0 +1,45 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: traefik-node
+networks:
+  default:
+    name: traefik-node
+services:
+  proxy:
+    restart: unless-stopped
+    container_name: traefik-node-proxy
+    command:
+      - --configFile=/etc/traefik/traefik.yaml
+    image: docker.io/library/traefik:v3.8
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    healthcheck:
+      interval: 10s
+      retries: 5
+      test:
+        - CMD
+        - traefik
+        - healthcheck
+        - --configFile=/etc/traefik/traefik.yaml
+      timeout: 5s
+    ports:
+      - "127.0.0.1:8880:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - plugins:/plugins-storage
+  sablier:
+    restart: unless-stopped
+    container_name: traefik-node-sablier
+    command:
+      - start
+      - --provider.name=docker
+    image: docker.io/sablierapp/sablier:1.22.1
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+volumes:
+  plugins:
+    name: traefik-node_plugins

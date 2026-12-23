@@ -2,8 +2,8 @@
 name: stream
 services:
   subtitles:
-    restart: unless-stopped
     container_name: stream-subtitles
+    restart: unless-stopped
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -12,18 +12,6 @@ services:
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    expose:
-      - 6767
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:6767/ || exit 1
-      timeout: 10s
-      start_period: 30s
-    ports:
-      - "6767:6767"
     volumes:
       - /srv/docker/bind-mounts/stream/bazarr/config:/config
       - type: bind
@@ -31,13 +19,21 @@ services:
         target: /data
         bind:
           propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:6767/ || exit 1
+      timeout: 10s
+    ports:
+      - "6767:6767"
+    expose:
+      - 6767
   seeder:
     container_name: stream-seeder
-    depends_on:
-      movies:
-        condition: service_healthy
-      tv:
-        condition: service_healthy
+    restart: on-failure:3
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -48,13 +44,17 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    restart: on-failure:3
     volumes:
-      - ../../configs/stream/configarr:/app/config:ro
+      - ./configarr:/app/config:ro
       - /srv/docker/bind-mounts/stream/configarr/repos:/app/repos
+    depends_on:
+      movies:
+        condition: service_healthy
+      tv:
+        condition: service_healthy
   janitor:
-    restart: unless-stopped
     container_name: stream-janitor
+    restart: unless-stopped
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -66,15 +66,15 @@ services:
     memswap_limit: 512m
     pids_limit: 1024
     volumes:
-      - ../../configs/stream/decluttarr:/app/config:ro
+      - ./decluttarr:/app/config:ro
     depends_on:
       movies:
         condition: service_healthy
       tv:
         condition: service_healthy
   media:
-    restart: unless-stopped
     container_name: stream-media
+    restart: unless-stopped
     devices:
       - /dev/dri:/dev/dri
     environment:
@@ -82,14 +82,6 @@ services:
       PGID: "0"
       TZ: America/New_York
       VERSION: docker
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:32400/identity || exit 1
-      timeout: 10s
-      start_period: 30s
     image: lscr.io/linuxserver/plex:1.43.5
     mem_limit: 4g
     memswap_limit: 4g
@@ -102,9 +94,17 @@ services:
         target: /data
         bind:
           propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:32400/identity || exit 1
+      timeout: 10s
   indexer:
-    restart: unless-stopped
     container_name: stream-indexer
+    restart: unless-stopped
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -113,23 +113,23 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    expose:
-      - 9696
+    volumes:
+      - /srv/docker/bind-mounts/stream/prowlarr/config:/config
     healthcheck:
       interval: 30s
       retries: 5
+      start_period: 30s
       test:
         - CMD-SHELL
         - curl -fsS http://localhost:9696/ping || exit 1
       timeout: 10s
-      start_period: 30s
     ports:
       - "9696:9696"
-    volumes:
-      - /srv/docker/bind-mounts/stream/prowlarr/config:/config
+    expose:
+      - 9696
   movies:
-    restart: unless-stopped
     container_name: stream-movies
+    restart: unless-stopped
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -138,18 +138,6 @@ services:
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    expose:
-      - 7878
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:7878/ping || exit 1
-      timeout: 10s
-      start_period: 30s
-    ports:
-      - "7878:7878"
     volumes:
       - /srv/docker/bind-mounts/stream/radarr/config:/config
       - type: bind
@@ -157,9 +145,21 @@ services:
         target: /data
         bind:
           propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:7878/ping || exit 1
+      timeout: 10s
+    ports:
+      - "7878:7878"
+    expose:
+      - 7878
   downloader:
-    restart: unless-stopped
     container_name: stream-downloader
+    restart: unless-stopped
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -168,18 +168,6 @@ services:
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    expose:
-      - 8080
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:8080/ || exit 1
-      timeout: 10s
-      start_period: 30s
-    ports:
-      - "8080:8080"
     volumes:
       - /srv/docker/bind-mounts/stream/sabnzbd/config:/config
       - type: bind
@@ -187,25 +175,37 @@ services:
         target: /data
         bind:
           propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8080/ || exit 1
+      timeout: 10s
+    ports:
+      - "8080:8080"
+    expose:
+      - 8080
   requests:
-    restart: unless-stopped
     container_name: stream-requests
+    restart: unless-stopped
     environment:
       TZ: America/New_York
-    expose:
-      - 5055
     image: ghcr.io/seerr-team/seerr:v3.5.1
     init: true
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    ports:
-      - "5055:5055"
     volumes:
       - /srv/docker/bind-mounts/stream/seerr/config:/app/config
+    ports:
+      - "5055:5055"
+    expose:
+      - 5055
   tv:
-    restart: unless-stopped
     container_name: stream-tv
+    restart: unless-stopped
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -214,18 +214,6 @@ services:
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024
-    expose:
-      - 8989
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:8989/ping || exit 1
-      timeout: 10s
-      start_period: 30s
-    ports:
-      - "8989:8989"
     volumes:
       - /srv/docker/bind-mounts/stream/sonarr/config:/config
       - type: bind
@@ -233,3 +221,15 @@ services:
         target: /data
         bind:
           propagation: rslave
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8989/ping || exit 1
+      timeout: 10s
+    ports:
+      - "8989:8989"
+    expose:
+      - 8989

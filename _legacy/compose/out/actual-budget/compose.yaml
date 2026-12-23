@@ -1,0 +1,48 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: actual-budget
+networks:
+  traefik:
+    name: traefik-node
+    external: true
+services:
+  app:
+    restart: unless-stopped
+    container_name: actual-budget-app
+    environment:
+      ACTUAL_PORT: "5006"
+    expose:
+      - 5006
+    healthcheck:
+      interval: 60s
+      retries: 3
+      test:
+        - CMD-SHELL
+        - node scripts/health-check.js
+      timeout: 10s
+      start_period: 20s
+    image: docker.io/actualbudget/actual-server:latest
+    labels:
+      - traefik.enable=true
+      - traefik.docker.allownonrunning=true
+      - traefik.http.routers.actual-budget.rule=Host(`actual.ktbcloud.com`)
+      - traefik.http.routers.actual-budget.middlewares=actual-budget-sablier
+      - traefik.http.services.actual-budget.loadbalancer.server.port=5006
+      - traefik.http.middlewares.actual-budget-sablier.plugin.sablier.sablierUrl=http://traefik-node-sablier:10000
+      - traefik.http.middlewares.actual-budget-sablier.plugin.sablier.group=actual-budget
+      - traefik.http.middlewares.actual-budget-sablier.plugin.sablier.sessionDuration=2m
+      - traefik.http.middlewares.actual-budget-sablier.plugin.sablier.dynamic.displayName=Actual Budget
+      - sablier.enable=true
+      - sablier.group=actual-budget
+    mem_limit: 1g
+    memswap_limit: 1g
+    networks:
+      - default
+      - traefik
+    pids_limit: 1024
+    ports:
+      - "5006:5006"
+    volumes:
+      - data:/data
+volumes:
+  data:
+    name: actual-budget-app_data

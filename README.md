@@ -12,4 +12,4 @@ Infrastructure-as-Code monorepo, knowledge base, and general workspace.
 - `docs/` — Obsidian vault: ADRs, runbooks, logs, terminology — plus `diagrams-v2/`, hand-drawn LikeC4 diagrams (`mise run likec4`).
 - `workspace/` — notes, projects, journal, external links.
 
-The flow: edit CUE, run `mise run cue:render`, commit, Komodo deploys.
+The flow: edit CUE, run `mise run cue:gen`, commit, Komodo deploys.

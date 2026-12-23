@@ -7,13 +7,10 @@ networks:
       config:
         - subnet: 10.250.2.0/24
           gateway: 10.250.2.1
-secrets:
-  encryption_key:
-    environment: ENC_KEY
 services:
   pocket-id:
-    restart: unless-stopped
     container_name: pocket-id
+    restart: unless-stopped
     environment:
       APP_URL: https://id.ktbcloud.com
       TRUST_PROXY: 10.250.2.1
@@ -21,6 +18,14 @@ services:
       PUID: 1000
       PGID: 1000
       ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+    image: pocketid/pocket-id:v2
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    secrets:
+      - encryption_key
+    volumes:
+      - data:/app/data
     healthcheck:
       interval: 1m30s
       retries: 2
@@ -30,18 +35,13 @@ services:
         - healthcheck
       timeout: 5s
       start_period: 10s
-    image: pocketid/pocket-id:v2
-    mem_limit: 512m
-    memswap_limit: 512m
-    pids_limit: 1024
     ports:
       - "127.0.0.1:1411:1411"
-    secrets:
-      - encryption_key
-    volumes:
-      - data:/app/data
     expose:
       - 1411
 volumes:
   data:
     name: pocket-id_data
+secrets:
+  encryption_key:
+    environment: ENC_KEY

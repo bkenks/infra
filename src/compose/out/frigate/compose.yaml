@@ -2,8 +2,8 @@
 name: frigate
 services:
   app:
-    restart: unless-stopped
     container_name: frigate-app
+    restart: unless-stopped
     devices:
       - /dev/dri
     environment:
@@ -20,11 +20,6 @@ services:
     mem_limit: 6g
     memswap_limit: 6g
     pids_limit: 4096
-    ports:
-      - "8971:8971"
-      - "8554:8554"
-      - 8555:8555/tcp
-      - 8555:8555/udp
     shm_size: 512mb
     stop_grace_period: 30s
     volumes:
@@ -39,3 +34,8 @@ services:
         target: /tmp/cache
         tmpfs:
           size: 1000000000
+    ports:
+      - "8971:8971"
+      - "8554:8554"
+      - 8555:8555/tcp
+      - 8555:8555/udp

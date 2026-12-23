@@ -2,8 +2,8 @@
 name: alloy
 services:
   app:
-    restart: unless-stopped
     container_name: alloy-app
+    restart: unless-stopped
     cgroup: host
     command:
       - run
@@ -23,7 +23,7 @@ services:
     privileged: true
     volumes:
       - app_data:/var/lib/alloy/data
-      - ../../configs/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./config.alloy:/etc/alloy/config.alloy:ro
       - /var/run:/var/run:ro
       - /:/rootfs:ro
       - /sys:/sys:ro

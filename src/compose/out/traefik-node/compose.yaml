@@ -5,14 +5,18 @@ networks:
     name: traefik-node
 services:
   proxy:
-    restart: unless-stopped
     container_name: traefik-node-proxy
+    restart: unless-stopped
     command:
       - --configFile=/etc/traefik/traefik.yaml
     image: docker.io/library/traefik:v3.8
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - plugins:/plugins-storage
     healthcheck:
       interval: 10s
       retries: 5
@@ -24,13 +28,9 @@ services:
       timeout: 5s
     ports:
       - "127.0.0.1:8880:80"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
-      - plugins:/plugins-storage
   sablier:
-    restart: unless-stopped
     container_name: traefik-node-sablier
+    restart: unless-stopped
     command:
       - start
       - --provider.name=docker

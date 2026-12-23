@@ -1,6 +1,7 @@
 package schema
 
-// #Stack is embedded at the top of every stacks/<scope>/<stack>/stack.cue.
+// #Stack is unified with every top-level field of package stacks, one per
+// stacks/<stack>.cue.
 // It checks compose against #Compose, fills the per-service and
 // per-resource defaults, and gives every keyed entry an #ID holding its
 // own key, so a reference like S.volumes.data.#ID fails when the entry
@@ -50,7 +51,25 @@ package schema
 		...
 	}
 
+	// Data files: contents is marshalled as `format` and written to
+	// <filename>.<format>.
 	files?: {...}
+
+	// Text files written as they are to <filename>, which may include a
+	// subdirectory. contents usually comes from an @embed of a file under
+	// stacks/configs/<stack>/.
+	templates?: [_]: {
+		filename: string
+		contents: string
+	}
+
+	// Files and directories `cue cmd gen` copies into the stack's
+	// directory. source is relative to the module root (src/cue), target
+	// to the stack's directory.
+	assets?: [_]: {
+		source: string
+		target: string
+	}
 
 	// Stack-level settings (port, version, host, ...) are free-form.
 	...

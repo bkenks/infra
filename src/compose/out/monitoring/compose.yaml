@@ -1,0 +1,135 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: monitoring
+services:
+  loki:
+    container_name: monitoring-loki
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/loki/config.yaml
+    image: docker.io/grafana/loki:3.7.11
+    labels:
+      komodo.skip: ""
+      pangolin.private-resources.loki.name: Loki
+      pangolin.private-resources.loki.mode: host
+      pangolin.private-resources.loki.destination: 127.0.0.1
+      pangolin.private-resources.loki.alias: loki.ktbinternal.com
+      pangolin.private-resources.loki.tcp-ports: "3100-3100"
+      pangolin.private-resources.loki.roles[0]: Server
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
+    volumes:
+      - loki_data:/loki
+      - ./loki-config.yaml:/etc/loki/config.yaml:ro
+    ports:
+      - "127.0.0.1:3100:3100"
+    expose:
+      - 3100
+  prometheus:
+    container_name: monitoring-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver
+    image: docker.io/prom/prometheus:v3.16.0
+    labels:
+      komodo.skip: ""
+      pangolin.private-resources.prometheus.name: Prometheus
+      pangolin.private-resources.prometheus.mode: host
+      pangolin.private-resources.prometheus.destination: 127.0.0.1
+      pangolin.private-resources.prometheus.alias: prometheus.ktbinternal.com
+      pangolin.private-resources.prometheus.tcp-ports: "9090-9090"
+      pangolin.private-resources.prometheus.roles[0]: Server
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
+    volumes:
+      - prometheus_data:/prometheus
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    healthcheck:
+      interval: 30s
+      retries: 5
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://localhost:9090/-/healthy
+      timeout: 10s
+      start_period: 30s
+    ports:
+      - "127.0.0.1:9090:9090"
+    expose:
+      - 9090
+  grafana:
+    container_name: monitoring-grafana
+    restart: unless-stopped
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.ktbcloud.com
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
+      GF_AUTH_GENERIC_OAUTH_NAME: Pocket ID
+      GF_AUTH_GENERIC_OAUTH_SCOPES: openid email profile groups
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://id.ktbcloud.com/authorize
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: https://id.ktbcloud.com/api/oidc/token
+      GF_AUTH_GENERIC_OAUTH_API_URL: https://id.ktbcloud.com/api/oidc/userinfo
+      GF_AUTH_GENERIC_OAUTH_SIGNOUT_REDIRECT_URL: https://id.ktbcloud.com/api/oidc/end-session
+      GF_AUTH_GENERIC_OAUTH_USE_PKCE: "true"
+      GF_AUTH_GENERIC_OAUTH_AUTO_LOGIN: "true"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: "true"
+      GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: preferred_username
+      GF_AUTH_GENERIC_OAUTH_EMAIL_ATTRIBUTE_PATH: email
+      GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH: name
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: contains(groups[*], 'grafana_admins') && 'GrafanaAdmin' || 'Viewer'
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "true"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: "true"
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?err}
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${GF_AUTH_GENERIC_OAUTH_CLIENT_ID:?err}
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:?err}
+    image: docker.io/grafana/grafana:13.4.0
+    labels:
+      - pangolin.public-resources.grafana.name=Grafana
+      - pangolin.public-resources.grafana.mode=http
+      - pangolin.public-resources.grafana.full-domain=grafana.ktbcloud.com
+      - pangolin.public-resources.grafana.policy=auth-pocket-id-us
+      - pangolin.public-resources.grafana.targets[0].method=http
+      - pangolin.public-resources.grafana.targets[0].hostname=127.0.0.1
+      - pangolin.public-resources.grafana.targets[0].port=18300
+      - pangolin.public-resources.grafana.targets[0].healthcheck.enabled=true
+      - pangolin.public-resources.grafana.targets[0].healthcheck.hostname=127.0.0.1
+      - pangolin.public-resources.grafana.targets[0].healthcheck.port=18300
+      - pangolin.public-resources.grafana.targets[0].healthcheck.path=/api/health
+      - pangolin.public-resources.grafana.targets[0].healthcheck.scheme=http
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./datasources.yaml:/etc/grafana/provisioning/datasources/repo.yaml:ro
+      - ./dashboards.yaml:/etc/grafana/provisioning/dashboards/repo.yaml:ro
+      - ./node-exporter-full.json:/etc/grafana/dashboards/node-exporter-full.json:ro
+      - ./dashboard-containers.json:/etc/grafana/dashboards/containers.json:ro
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:3000/api/health || exit 1
+      timeout: 10s
+    ports:
+      - "127.0.0.1:18300:3000"
+    expose:
+      - 3000
+volumes:
+  loki_data:
+    name: loki-app_data
+  prometheus_data:
+    name: prometheus-app_data
+  grafana_data:
+    name: grafana-app_data

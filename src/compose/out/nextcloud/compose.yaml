@@ -2,8 +2,8 @@
 name: nextcloud
 services:
   app:
-    restart: unless-stopped
     container_name: nextcloud-aio-mastercontainer
+    restart: unless-stopped
     environment:
       APACHE_PORT: "18100"
       APACHE_IP_BINDING: 127.0.0.1
@@ -13,8 +13,6 @@ services:
       TALK_PORT: "3478"
     image: ghcr.io/nextcloud-releases/all-in-one:latest
     init: true
-    expose:
-      - 8080
     labels:
       - pangolin.public-resources.nextcloud.name=Nextcloud
       - pangolin.public-resources.nextcloud.mode=http
@@ -46,11 +44,13 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
-    ports:
-      - "127.0.0.1:18101:8080"
     volumes:
       - app_data:/mnt/docker-aio-config
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:18101:8080"
+    expose:
+      - 8080
 volumes:
   app_data:
     name: nextcloud_aio_mastercontainer

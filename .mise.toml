@@ -1,0 +1,74 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[task_config]
+includes = ["scripts"]
+
+[tools]
+"aqua:numtide/treefmt" = "2.6"
+cue                    = "0.18"
+lefthook               = "2.3"
+opentofu               = "1.13"
+prettier               = "3.10"
+tombi                  = "1.12"
+vendir                 = "0.47"
+fnox                   = "1.54"
+shellcheck             = "0.12"
+copier                 = "9.19.1"
+
+[vars]
+dir_stack_restic  = "{{config_root}}/ops/services/out/restic-repo"
+dir_cue_model     = "{{config_root}}/src/cue"
+dir_automation    = "{{config_root}}/ops/automation"
+dir_bootstrap     = "{{config_root}}/ops/bootstrap"
+dir_tmp           = "{{config_root}}/.tmp"
+dir_tmp_ssh       = "{{vars.dir_tmp}}/ssh"
+ssh_key_pub_infra = "{{vars.dir_tmp_ssh}}/infra.pub"
+
+[env]
+FNOX_PROFILE   = "ops"
+DIR_AUTOMATION = "{{vars.dir_automation}}"
+
+[shell_alias]
+docker-login = "gh auth token | docker login ghcr.io -u USER --password-stdin"
+
+[tasks."format"]
+description = "Format files"
+run         = "treefmt"
+
+# —————————————————————————————————————————————————
+[tasks."vendir:pull"]
+description = "Sync vendored dependencies"
+run         = "vendir sync"
+
+# —————————————————————————————————————————————————
+[tasks."cue:vet"]
+description = "Validate CUE files"
+dir         = "src/cue"
+run         = "cue vet -c ./..."
+
+[tasks."cue:gen"]
+description = "Generate src/compose/out from CUE"
+dir         = "{{vars.dir_cue_model}}"
+run         = "cue cmd gen"
+
+[tasks."cue:test:export"]
+alias = "cte"
+usage = 'arg "<dir>" help="Directory to export to terminal"'
+dir   = "src/cue"
+run   = 'cue export --out yaml ./"${usage_dir}"'
+
+# —————————————————————————————————————————————————
+[tasks."compose:push:restic-repo"]
+dir = "{{vars.dir_stack_restic}}"
+run = "rsync -avhP compose.yaml 000-04m:/volume1/docker/restic-repo/"
+
+# —————————————————————————————————————————————————
+[tasks."bootstrap:remote"]
+alias = ["boot:remote"]
+dir   = "{{vars.dir_bootstrap}}"
+run   = "mise bootstrap remote --all"
+
+# —————————————————————————————————————————————————
+
+[tasks."secrets:sync"]
+run = "fnox sync -p sync --no-defaults --local-file --force"

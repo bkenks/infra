@@ -9,8 +9,8 @@ networks:
           gateway: 10.250.4.1
 services:
   app:
-    restart: unless-stopped
     container_name: hermes-agent-app
+    restart: unless-stopped
     command:
       - gateway
       - run
@@ -23,17 +23,6 @@ services:
       HERMES_DASHBOARD_OIDC_ISSUER: https://id.ktbcloud.com
       API_SERVER_KEY: ${API_SERVER_KEY:?err}
       HERMES_DASHBOARD_OIDC_CLIENT_ID: ${HERMES_DASHBOARD_OIDC_CLIENT_ID:?err}
-    expose:
-      - 9120
-      - 8642
-    healthcheck:
-      interval: 30s
-      retries: 5
-      test:
-        - CMD-SHELL
-        - curl -fsS http://localhost:8642/health || exit 1
-      timeout: 10s
-      start_period: 120s
     image: docker.io/nousresearch/hermes-agent:v1.0.0
     labels:
       - pangolin.private-resources.hermes-agent.name=Hermes Agent
@@ -46,10 +35,21 @@ services:
     mem_limit: 4g
     memswap_limit: 4g
     pids_limit: 1024
-    ports:
-      - "127.0.0.1:18120:9120"
     volumes:
       - app_data:/opt/data
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 120s
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8642/health || exit 1
+      timeout: 10s
+    ports:
+      - "127.0.0.1:18120:9120"
+    expose:
+      - 9120
+      - 8642
 volumes:
   app_data:
     name: hermes-agent-app_data

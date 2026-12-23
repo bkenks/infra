@@ -1,0 +1,16 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: pangolin-connector
+services:
+  connector:
+    container_name: pangolin-connector
+    environment:
+      PANGOLIN_ENDPOINT: https://pangolin.ktbcloud.com
+      SITE_ID: ${SITE_ID:?err}
+      SITE_SECRET: ${SITE_SECRET:?err}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    image: fosrl/pangolin-cli:0.21.0
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024

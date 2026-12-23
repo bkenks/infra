@@ -1,0 +1,126 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: paperless
+services:
+  cache:
+    restart: unless-stopped
+    container_name: paperless-cache
+    environment:
+      ALLOW_EMPTY_PASSWORD: "yes"
+    image: docker.io/library/redis:8
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    expose:
+      - 6379
+    healthcheck:
+      interval: 10s
+      retries: 5
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 5s
+    volumes:
+      - cache_data:/data
+  db:
+    restart: unless-stopped
+    container_name: paperless-db
+    environment:
+      POSTGRES_USER: paperless
+      POSTGRES_DB: paperless
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
+    image: docker.io/library/postgres:18
+    mem_limit: 512m
+    memswap_limit: 512m
+    expose:
+      - 5432
+    healthcheck:
+      interval: 5s
+      retries: 10
+      test:
+        - CMD-SHELL
+        - pg_isready --username=paperless
+      timeout: 10s
+    networks:
+      - default
+    pids_limit: 1024
+    volumes:
+      - db_data:/var/lib/postgresql
+  converter:
+    restart: unless-stopped
+    container_name: paperless-converter
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=file:///tmp/.*
+    image: docker.io/gotenberg/gotenberg:8.25
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    expose:
+      - 3000
+  parser:
+    restart: unless-stopped
+    container_name: paperless-parser
+    image: docker.io/apache/tika:latest
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    expose:
+      - 9998
+  app:
+    restart: unless-stopped
+    container_name: paperless-app
+    depends_on:
+      cache:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      converter:
+        condition: service_started
+      parser:
+        condition: service_started
+    environment:
+      PAPERLESS_TIKA_ENABLED: "1"
+      PAPERLESS_OCR_LANGUAGE: eng
+      PAPERLESS_URL: https://paper.ktbinternal.com
+      PAPERLESS_TIME_ZONE: America/New_York
+      PAPERLESS_DATE_ORDER: MDY
+      PAPERLESS_REDIS: redis://paperless-cache:6379
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://paperless-converter:3000
+      PAPERLESS_TIKA_ENDPOINT: http://paperless-parser:9998
+      PAPERLESS_DBHOST: paperless-db
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBPASS: ${PAPERLESS_DBPASS:?err}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?err}
+    expose:
+      - 8000
+    healthcheck:
+      interval: 30s
+      retries: 5
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8000/ || exit 1
+      timeout: 10s
+      start_period: 30s
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 1024
+    ports:
+      - "8000:8000"
+    volumes:
+      - app_data:/usr/src/paperless/data
+      - app_media:/usr/src/paperless/media
+      - /srv/docker/bind-mounts/apps/paperless/export:/usr/src/paperless/export
+      - /srv/docker/bind-mounts/apps/paperless/consume:/usr/src/paperless/consume
+volumes:
+  cache_data:
+    name: paperless-cache_data
+  db_data:
+    name: paperless-db_data
+  app_data:
+    name: paperless-app_data
+  app_media:
+    name: paperless-app_media

@@ -2,8 +2,8 @@
 name: syncthing
 services:
   syncthing:
-    restart: unless-stopped
     container_name: syncthing
+    restart: unless-stopped
     environment:
       PUID: 1000
       PGID: 1000

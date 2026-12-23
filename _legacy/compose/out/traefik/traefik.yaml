@@ -1,0 +1,35 @@
+# GENERATED from CUE — DO NOT EDIT.
+log:
+  level: INFO
+ping: {}
+entryPoints:
+  web:
+    address: :80
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: :443
+    http3:
+      advertisedPort: 443
+    http:
+      tls:
+        certResolver: cloudflare
+providers:
+  docker:
+    exposedByDefault: false
+    network: traefik_proxy
+  file:
+    filename: /etc/traefik/dynamic.yaml
+    watch: true
+certificatesResolvers:
+  cloudflare:
+    acme:
+      storage: /letsencrypt/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"
