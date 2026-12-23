@@ -17,11 +17,15 @@ import (
 // fnox.toml when the stack has secrets, one file per `files` and
 // `templates` entry, and a copy of each `assets` entry.
 //
-// Writes the machines to src/ansible/inventory/hosts.gen.yml.
+// Writes the machines to src/ansible/inventory/hosts.gen.yml and, for
+// `mise bootstrap remote`, src/mise/.mise/conf.d/hosts-gen.toml.
 
 // Relative to the directory cue runs in.
 let Out = "../compose/out"
 let Inventory = "../ansible/inventory/hosts.gen.yml"
+
+// Not hosts.gen.toml: mise would load that only when MISE_ENV=gen.
+let MiseHosts = "../mise/.mise/conf.d/hosts-gen.toml"
 let Header = "# GENERATED from CUE — DO NOT EDIT.\n"
 
 command: gen: {
@@ -32,6 +36,11 @@ command: gen: {
 	inventory: file.Create & {
 		filename: Inventory
 		contents: Header + yaml.Marshal(export.ansible)
+	}
+
+	mise_hosts: file.Create & {
+		filename: MiseHosts
+		contents: Header + toml.Marshal(export.mise)
 	}
 
 	stack: {
