@@ -16,21 +16,16 @@ shellcheck             = "0.12"
 copier                 = "9.19.1"
 
 [vars]
-dir_stack_restic  = "{{config_root}}/src/compose/out/restic-repo"
-dir_cue_model     = "{{config_root}}/src/cue"
-dir_automation    = "{{config_root}}/src/ansible"
-dir_bootstrap     = "{{config_root}}/ops/bootstrap"
-dir_tmp           = "{{config_root}}/.tmp"
-dir_tmp_ssh       = "{{vars.dir_tmp}}/ssh"
-ssh_key_pub_infra = "{{vars.dir_tmp_ssh}}/infra.pub"
+dir_stack_restic = "{{config_root}}/src/compose/out/restic-repo"
+dir_cue_model    = "{{config_root}}/src/cue"
 
 [env]
-FNOX_PROFILE   = "ops"
-DIR_AUTOMATION = "{{vars.dir_automation}}"
+FNOX_PROFILE = "ops"
 
 [shell_alias]
 docker-login = "gh auth token | docker login ghcr.io -u USER --password-stdin"
 
+# —————————————————————————————————————————————————
 [tasks."format"]
 description = "Format files"
 run         = "treefmt"
@@ -63,12 +58,5 @@ dir = "{{vars.dir_stack_restic}}"
 run = "rsync -avhP compose.yaml 000-04m:/volume1/docker/restic-repo/"
 
 # —————————————————————————————————————————————————
-[tasks."bootstrap:remote"]
-alias = ["boot:remote"]
-dir   = "{{vars.dir_bootstrap}}"
-run   = "mise bootstrap remote --all"
-
-# —————————————————————————————————————————————————
-
 [tasks."secrets:sync"]
 run = "fnox sync -p sync --no-defaults --local-file --force"
