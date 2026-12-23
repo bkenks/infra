@@ -2,7 +2,7 @@
 pre-commit:
   jobs:
     - name: "Format"
-      run: treefmt
+      run: treefmt {staged_files}
       # Re-stage the committed files if treefmt changed them.
       stage_fixed: true
 
