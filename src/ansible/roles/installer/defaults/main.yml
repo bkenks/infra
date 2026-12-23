@@ -1,8 +1,0 @@
----
-# ── FLAGS ──────────────────────
-installer__git: true
-installer__fnox: true
-
-# ── FNOX ──────────────────────
-installer__fnox_version: "1.35.2"
-installer__fnox_install_dir: /usr/local/bin

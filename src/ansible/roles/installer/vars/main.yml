@@ -1,3 +1,0 @@
----
-installer__fnox_triple: "{{ ansible_facts['architecture'] }}-unknown-linux-musl"
-installer__fnox_url: "https://github.com/jdx/fnox/releases/download/v{{ installer__fnox_version }}/fnox-{{ installer__fnox_triple }}.tar.gz"

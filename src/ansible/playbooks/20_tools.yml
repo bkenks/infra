@@ -1,6 +1,0 @@
----
-- name: Ensure tools are installed
-  hosts: all
-
-  roles:
-    - role: installer
