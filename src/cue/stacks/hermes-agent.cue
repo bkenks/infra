@@ -10,14 +10,29 @@ hermesAgent: schema.#Stack & {
 	// Based on hermesagent.com/docs/user-guide/docker and the upstream
 	// docker-compose.yml (github.com/NousResearch/hermes-agent).
 	let D = self
+	let scr = D.secrets
 
-	host:    "hermes.\(cmn.domains.ktbInternal.root)"
-	version: "v1.0.0"
-	webPort: 9120 // gateway Webapp (browser Hermes Desktop)
-	apiPort: 8642 // OpenAI-compatible API server + /health
-	opItem:  "hermes-agent"
-	// Loopback only: reached by the bare-metal Pangolin site on this host.
-	hostPort: 18120
+	const:   {"hermes-agent": _}
+	secrets: {API_SERVER_KEY: _, HERMES_DASHBOARD_OIDC_CLIENT_ID: _}
+
+	cfg: {
+		app: {
+			version: "v1.0.0"
+			ports: {
+				// Gateway Webapp (browser Hermes Desktop). Loopback only:
+				// reached by the bare-metal Pangolin site on this host.
+				web: {
+					container: "9120"
+					host:      "18120"
+					host_ip:   lib.#Loopback
+				}
+				// OpenAI-compatible API server + /health
+				api: container: "8642"
+			}
+		}
+	}
+
+	host: "hermes.\(cmn.domains.ktbInternal.root)"
 
 	// Own network with a pinned subnet: connections from the bare-metal
 	// Pangolin site arrive from its gateway, which dashboard.trusted_proxies
@@ -39,28 +54,27 @@ hermesAgent: schema.#Stack & {
 	// config.yaml, so they are set once after first deploy. Never run a
 	// second gateway against the same volume.
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                          D.fnox.providers.onepassword.#ID
-			API_SERVER_KEY: value:                  "\(D.opItem)/API_SERVER_KEY"
-			HERMES_DASHBOARD_OIDC_CLIENT_ID: value: "\(D.opItem)/OIDC_CLIENT_ID"
+			let rootDir = const."hermes-agent" + "/"
+			[_]: provider:                                    fnox.providers.onepassword.#ID
+			(scr.API_SERVER_KEY.#ID): value:                  rootDir + scr.API_SERVER_KEY.#ID
+			(scr.HERMES_DASHBOARD_OIDC_CLIENT_ID.#ID): value: rootDir + "OIDC_CLIENT_ID"
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "hermes-agent"
+		name: const."hermes-agent"
 
-		volumes: app_data: name: "hermes-agent-app_data"
+		volumes: app_data: name: const."hermes-agent" + "-app_data"
 
 		networks: default: ipam: config: [{subnet: D.subnet, gateway: D.gateway}]
 
 		services: app: {
-			image:   "docker.io/nousresearch/hermes-agent:\(D.version)"
+			image:   "docker.io/nousresearch/hermes-agent:\(cfg.app.version)"
 			command: ["gateway", "run"]
 			environment: {
 				TZ: "America/New_York"
@@ -69,18 +83,18 @@ hermesAgent: schema.#Stack & {
 				// network can use the API; it is not published.
 				API_SERVER_ENABLED: "true"
 				API_SERVER_HOST:    "0.0.0.0"
-				API_SERVER_PORT:    "\(D.apiPort)"
+				API_SERVER_PORT:    cfg.app.ports.api.container
 
 				// Pocket ID as a public PKCE client: no client secret.
 				// Callback: https://<host>/auth/callback.
 				HERMES_DASHBOARD_OIDC_ISSUER: "https://id.\(cmn.domains.ktbCloud.root)"
 
-				for k, _ in D.fnox.secrets {
-					(k): "${\(k):?err}"
+				for s in scr {
+					(s.#ID): s.compose.err
 				}
 			}
-			expose:  [D.webPort, D.apiPort]
-			ports:   ["\(lib.#Loopback):\(D.hostPort):\(D.webPort)"]
+			expose:  [cfg.app.ports.web.container, cfg.app.ports.api.container]
+			ports:   [cfg.app.ports.web.ref.short]
 			volumes: ["\(S.volumes.app_data.#ID):/opt/data"]
 			// Upstream's suggested limits; keeps Chromium-heavy runs from
 			// starving the Pterodactyl game servers on littlebuddy.
@@ -88,7 +102,7 @@ hermesAgent: schema.#Stack & {
 			cpus:      "2.0"
 			// The image ships curl; /health is unauthenticated.
 			healthcheck: lib.#Compose.services.healthcheck.http_get & {
-				#port:        D.apiPort
+				#port:        cfg.app.ports.api.container
 				#path:        "/health"
 				start_period: "120s"
 			}
@@ -96,7 +110,7 @@ hermesAgent: schema.#Stack & {
 				"pangolin.private-resources.hermes-agent.name=Hermes Agent",
 				"pangolin.private-resources.hermes-agent.mode=http",
 				"pangolin.private-resources.hermes-agent.destination=\(lib.#Loopback)",
-				"pangolin.private-resources.hermes-agent.destination-port=\(D.hostPort)",
+				"pangolin.private-resources.hermes-agent.destination-port=\(cfg.app.ports.web.host)",
 				"pangolin.private-resources.hermes-agent.full-domain=\(D.host)",
 				"pangolin.private-resources.hermes-agent.ssl=true",
 				"pangolin.private-resources.hermes-agent.scheme=http",

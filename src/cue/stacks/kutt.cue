@@ -8,13 +8,28 @@ import (
 
 kutt: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	host:    "go.\(cmn.domains.ktbCloud.root)"
-	port:    3000
-	version: "v3.2.6"
-	opItem:  "kutt"
-	// Loopback only: reached by the bare-metal Pangolin site on this host.
-	hostPort: 18090
+	const: {kutt: _}
+	secrets: {
+		JWT_SECRET:         _
+		OIDC_CLIENT_ID:     _
+		OIDC_CLIENT_SECRET: _
+	}
+
+	cfg: {
+		app: {
+			version: "v3.2.6"
+			ports: web: {
+				container: "3000"
+				host:      "18090"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+	}
+
+	host: "go.\(cmn.domains.ktbCloud.root)"
 
 	// URL shortener with per-link stats and an API, on bill
 	// (https://go.ktbcloud.com, public Pangolin resource, US only). Pangolin
@@ -29,33 +44,32 @@ kutt: schema.#Stack & {
 	// Rotating JWT_SECRET only signs everyone out; API keys live in the
 	// database and keep working.
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:             D.fnox.providers.onepassword.#ID
-			JWT_SECRET: value:         "\(D.opItem)/JWT_SECRET"
-			OIDC_CLIENT_ID: value:     "\(D.opItem)/OIDC_CLIENT_ID"
-			OIDC_CLIENT_SECRET: value: "\(D.opItem)/OIDC_CLIENT_SECRET"
+			let rootDir = const.kutt + "/"
+			[_]: provider:                       fnox.providers.onepassword.#ID
+			(scr.JWT_SECRET.#ID): value:         rootDir + scr.JWT_SECRET.#ID
+			(scr.OIDC_CLIENT_ID.#ID): value:     rootDir + scr.OIDC_CLIENT_ID.#ID
+			(scr.OIDC_CLIENT_SECRET.#ID): value: rootDir + scr.OIDC_CLIENT_SECRET.#ID
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "kutt"
+		name: const.kutt
 
 		volumes: {
 			for svcVol in ["app_data"] {
-				(svcVol): name: "kutt-\(svcVol)"
+				(svcVol): name: const.kutt + "-\(svcVol)"
 			}
 		}
 
 		services: app: {
-			image: "docker.io/kutt/kutt:\(D.version)"
+			image: "docker.io/kutt/kutt:\(cfg.app.version)"
 			environment: {
-				PORT:           "\(D.port)"
+				PORT:           cfg.app.ports.web.container
 				DEFAULT_DOMAIN: D.host
 				DB_CLIENT:      "better-sqlite3"
 				DB_FILENAME:    "/var/lib/kutt/data.sqlite"
@@ -71,15 +85,15 @@ kutt: schema.#Stack & {
 				OIDC_SCOPE:       "openid profile email"
 				OIDC_BUTTON_TEXT: "Log in with Pocket ID"
 
-				(_scr.JWT_SECRET.#ID):         "${\(_scr.JWT_SECRET.#ID):?err}"
-				(_scr.OIDC_CLIENT_ID.#ID):     "${\(_scr.OIDC_CLIENT_ID.#ID):?err}"
-				(_scr.OIDC_CLIENT_SECRET.#ID): "${\(_scr.OIDC_CLIENT_SECRET.#ID):?err}"
+				(scr.JWT_SECRET.#ID):         scr.JWT_SECRET.compose.err
+				(scr.OIDC_CLIENT_ID.#ID):     scr.OIDC_CLIENT_ID.compose.err
+				(scr.OIDC_CLIENT_SECRET.#ID): scr.OIDC_CLIENT_SECRET.compose.err
 			}
-			expose:  [D.port]
-			ports:   ["\(lib.#Loopback):\(D.hostPort):\(D.port)"]
+			expose:  [cfg.app.ports.web.container]
+			ports:   [cfg.app.ports.web.ref.short]
 			volumes: ["\(S.volumes.app_data.#ID):/var/lib/kutt"]
 			// node:22-alpine base, no curl.
-			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: D.port, #path: "/api/v2/health"}
+			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/api/v2/health"}
 			labels: [
 				"pangolin.public-resources.kutt.name=Kutt",
 				"pangolin.public-resources.kutt.mode=http",
@@ -87,10 +101,10 @@ kutt: schema.#Stack & {
 				"pangolin.public-resources.kutt.policy=\(cmn.pangolin.policies.no_auth_us)",
 				"pangolin.public-resources.kutt.targets[0].method=http",
 				"pangolin.public-resources.kutt.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.kutt.targets[0].port=\(D.hostPort)",
+				"pangolin.public-resources.kutt.targets[0].port=\(cfg.app.ports.web.host)",
 				"pangolin.public-resources.kutt.targets[0].healthcheck.enabled=true",
 				"pangolin.public-resources.kutt.targets[0].healthcheck.hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.kutt.targets[0].healthcheck.port=\(D.hostPort)",
+				"pangolin.public-resources.kutt.targets[0].healthcheck.port=\(cfg.app.ports.web.host)",
 				"pangolin.public-resources.kutt.targets[0].healthcheck.path=/api/v2/health",
 				"pangolin.public-resources.kutt.targets[0].healthcheck.scheme=http",
 			]

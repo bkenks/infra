@@ -1,5 +1,8 @@
 package schema
 
+import "github.com/bkenks/infra/lib"
+import "strings"
+
 // #Stack is unified with every top-level field of package stacks, one per
 // stacks/<stack>.cue.
 // It checks compose against #Compose, fills the per-service and
@@ -40,12 +43,12 @@ package schema
 	}
 
 	fnox?: {
-		providers?: #AssignIDs
-		secrets?:   #AssignIDs
+		providers?: lib.#AssignIDs
+		secrets?:   lib.#AssignIDs
 
 		profiles?: [_]: {
-			providers?: #AssignIDs
-			secrets?:   #AssignIDs
+			providers?: lib.#AssignIDs
+			secrets?:   lib.#AssignIDs
 			...
 		}
 		...
@@ -72,11 +75,33 @@ package schema
 		target: string
 	}
 
-	// Stack-level settings (port, version, host, ...) are free-form.
-	...
-}
+	let _keys = or([for k, _ in S.compose.services {k}])
+	cfg?: {
+		[_keys]: {
+			version?: string
+			ports?: [string]: {
+				container: string
+				host?:     string
+				host_ip?:  string
 
-#AssignIDs: [_]~(ID,_): {
-	#ID: ID
+				let H = [if host != _|_ {host}, container][0]
+				ref: short: strings.Join([if host_ip != _|_ {host_ip}, H, container], ":")
+			}
+			volumes?: {...}
+		}
+	}
+
+	const?: [_]~(ID,_): "\(ID)"
+
+	secrets?: [_]~(ID,_): {
+		#ID:  ID
+		out?: string
+		compose: {
+			let outEval = *out | ID
+			err: "${\(outEval):?err}"
+			opt: "${\(outEval):-}"
+		}
+	}
+	// Stack-level settings (port, version, host, ...) are free-form.
 	...
 }

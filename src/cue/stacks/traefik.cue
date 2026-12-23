@@ -7,11 +7,24 @@ import (
 
 traefik: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
+
+	const:   {traefik: _}
+	secrets: {CF_DNS_API_TOKEN: _}
 
 	// Standalone ingress proxy for odin. Separate from the traefik
 	// container inside the pangolin stack on pango.
 
-	version: "v3.6"
+	cfg: {
+		proxy: {
+			version: "v3.6"
+			ports: {
+				web: container:       "80"
+				websecure: container: "443"
+			}
+		}
+	}
+
 	etc:     "/etc/traefik"
 	acmeDir: "/letsencrypt"
 
@@ -19,32 +32,31 @@ traefik: schema.#Stack & {
 	// opt in with traefik.enable=true labels.
 	network: D.compose.networks.proxy.name
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:           D.fnox.providers.onepassword.#ID
-			CF_DNS_API_TOKEN: value: "cloudflare.api-token.mww.dns/API_TOKEN"
+			let rootDir = "cloudflare.api-token.mww.dns/"
+			[_]: provider:                     fnox.providers.onepassword.#ID
+			(scr.CF_DNS_API_TOKEN.#ID): value: rootDir + "API_TOKEN"
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "traefik"
+		name: const.traefik
 
 		networks: proxy:      {}
 		volumes: letsencrypt: {}
 
 		services: proxy: {
-			image:   "docker.io/library/traefik:\(D.version)"
+			image:   "docker.io/library/traefik:\(cfg.proxy.version)"
 			command: ["--configFile=\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format)"]
-			environment: (_scr.CF_DNS_API_TOKEN.#ID): "${\(_scr.CF_DNS_API_TOKEN.#ID):?err}"
+			environment: (scr.CF_DNS_API_TOKEN.#ID): scr.CF_DNS_API_TOKEN.compose.err
 			ports: [
-				"80:80",
-				"443:443",
-				"443:443/udp",
+				cfg.proxy.ports.web.ref.short,
+				cfg.proxy.ports.websecure.ref.short,
+				"\(cfg.proxy.ports.websecure.ref.short)/udp",
 			]
 			networks: [S.networks.proxy.#ID]
 			volumes: [
@@ -72,14 +84,14 @@ traefik: schema.#Stack & {
 
 				entryPoints: {
 					web: {
-						address: ":80"
+						address: ":\(cfg.proxy.ports.web.container)"
 						http: redirections: entryPoint: {
 							to:     "websecure"
 							scheme: "https"
 						}
 					}
 					websecure: {
-						address: ":443"
+						address: ":\(cfg.proxy.ports.websecure.container)"
 						http3: advertisedPort: 443
 						http: tls: certResolver: "cloudflare"
 					}

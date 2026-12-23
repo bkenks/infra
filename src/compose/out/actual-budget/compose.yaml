@@ -42,7 +42,7 @@ services:
     ports:
       - "5006:5006"
     expose:
-      - 5006
+      - "5006"
 volumes:
   data:
     name: actual-budget-app_data

@@ -9,14 +9,25 @@ import (
 frigate: schema.#Stack & {
 	// ——————————————————————————————————————————————————————————————————————————————————————————————————
 	let D = self
+	let scr = D.secrets
 
-	host:       "frigate.\(cmn.domains.ktbInternal.root)"
-	version:    "0.18.3"
-	uiPort:     8971 // authenticated UI/API
-	rtspPort:   8554 // go2rtc restream
-	webrtcPort: 8555
-	tz:         "America/New_York"
-	bindDir:    "\(cmn.dirs.host.dockerBindMounts)/apps/frigate"
+	const:   {frigate: _}
+	secrets: {FRIGATE_RTSP_PASSWORD: _}
+
+	cfg: {
+		app: {
+			version: "0.18.3"
+			ports: {
+				ui: container:     "8971" // authenticated UI/API
+				rtsp: container:   "8554" // go2rtc restream
+				webrtc: container: "8555"
+			}
+		}
+	}
+
+	host:    "frigate.\(cmn.domains.ktbInternal.root)"
+	tz:      "America/New_York"
+	bindDir: "\(cmn.dirs.host.dockerBindMounts)/apps/frigate"
 
 	busyboxVersion: "1.37.0"
 	// Copy the repo seed only when /config has no config.yml yet, so edits
@@ -35,28 +46,27 @@ frigate: schema.#Stack & {
 	// (Pangolin client required; admins only). Pangolin terminates TLS, so
 	// Frigate's own TLS is off and the upstream is plain http.
 
-	_scr: D.fnox.secrets
-
 	// —————————————————————————————————————————————————
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider: D.fnox.providers.onepassword.#ID
+			let rootDir = const.frigate + "/"
+			[_]: provider: fnox.providers.onepassword.#ID
 			// Referenced in config.yml as {FRIGATE_RTSP_PASSWORD}.
-			FRIGATE_RTSP_PASSWORD: value: "frigate/RTSP_PASSWORD"
+			(scr.FRIGATE_RTSP_PASSWORD.#ID): value: rootDir + "RTSP_PASSWORD"
 		}
 	}
 
 	// —————————————————————————————————————————————————
 	compose: {
-		name: "frigate"
+		name: const.frigate
 
 		services: app: {
 			mem_limit: "6g"
 			// ffmpeg per camera stream runs ~450 processes.
 			pids_limit: 4096
-			image:      "ghcr.io/blakeblackshear/frigate:\(D.version)"
+			image:      "ghcr.io/blakeblackshear/frigate:\(cfg.app.version)"
 			// Inherits the service's volumes (/config and the seed). The seed
 			// is mounted on the service, not the hook: Compose 5.4 (paiki)
 			// rejects `volumes` on a pre_start hook.
@@ -88,16 +98,16 @@ frigate: schema.#Stack & {
 			// mount point there with "get: no such volume".
 			tmpfs: ["/tmp/cache:size=1000000000"]
 			ports: [
-				"\(D.uiPort):\(D.uiPort)",
-				"\(D.rtspPort):\(D.rtspPort)",
-				"\(D.webrtcPort):\(D.webrtcPort)/tcp",
-				"\(D.webrtcPort):\(D.webrtcPort)/udp",
+				cfg.app.ports.ui.ref.short,
+				cfg.app.ports.rtsp.ref.short,
+				"\(cfg.app.ports.webrtc.ref.short)/tcp",
+				"\(cfg.app.ports.webrtc.ref.short)/udp",
 			]
 			labels: [
 				"pangolin.private-resources.frigate.name=Frigate",
 				"pangolin.private-resources.frigate.mode=http",
 				"pangolin.private-resources.frigate.destination=\(lib.#Loopback)",
-				"pangolin.private-resources.frigate.destination-port=\(D.uiPort)",
+				"pangolin.private-resources.frigate.destination-port=\(cfg.app.ports.ui.container)",
 				"pangolin.private-resources.frigate.full-domain=\(D.host)",
 				"pangolin.private-resources.frigate.ssl=true",
 				"pangolin.private-resources.frigate.scheme=http",

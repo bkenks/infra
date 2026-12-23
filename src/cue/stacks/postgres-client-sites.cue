@@ -8,45 +8,54 @@ import (
 
 postgresClientSites: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	version: "16-alpine"
-	ports: {
-		internal: 5432
-		external: 18032
+	const:   {"postgres-client-sites": _}
+	secrets: {POSTGRES_USER: _, POSTGRES_PASSWORD: _}
+
+	cfg: {
+		db: {
+			version: "16-alpine"
+			ports: postgres: {
+				container: "5432"
+				host:      "18032"
+				host_ip:   lib.#Loopback
+			}
+		}
 	}
-	host: "pg-client-sites.\(cmn.domains.ktbInternal.root)"
 
-	_scr: D.fnox.secrets
+	host: "pg-client-sites.\(cmn.domains.ktbInternal.root)"
 
 	// Superuser name and password both come from 1Password.
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:            D.fnox.providers.onepassword.#ID
-			POSTGRES_USER: value:     "ktb.websites.postgres/POSTGRES_USER"
-			POSTGRES_PASSWORD: value: "ktb.websites.postgres/POSTGRES_PASSWORD"
+			let rootDir = "ktb.websites.postgres/"
+			[_]: provider:                      fnox.providers.onepassword.#ID
+			(scr.POSTGRES_USER.#ID): value:     rootDir + scr.POSTGRES_USER.#ID
+			(scr.POSTGRES_PASSWORD.#ID): value: rootDir + scr.POSTGRES_PASSWORD.#ID
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "postgres-client-sites"
+		name: const."postgres-client-sites"
 
-		networks: db: name: "postgres-client-sites"
-		volumes: db: name:  "postgres-client-sites_db"
+		networks: db: name: const."postgres-client-sites"
+		volumes: db: name:  const."postgres-client-sites" + "_db"
 
 		services: db: {
 			// ── SERVICE ──────────────────────
-			image: "docker.io/library/postgres:\(D.version)"
+			image: "docker.io/library/postgres:\(cfg.db.version)"
 			environment: {
-				(_scr.POSTGRES_USER.#ID):     "${\(_scr.POSTGRES_USER.#ID):?err}"
-				(_scr.POSTGRES_PASSWORD.#ID): "${\(_scr.POSTGRES_PASSWORD.#ID):?err}"
+				(scr.POSTGRES_USER.#ID):     scr.POSTGRES_USER.compose.err
+				(scr.POSTGRES_PASSWORD.#ID): scr.POSTGRES_PASSWORD.compose.err
 			}
 
 			// ── CONTAINER ──────────────────────
-			healthcheck: lib.#Compose.services.healthcheck.pg_ready & {#user: "\"$$\(_scr.POSTGRES_USER.#ID)\""}
-			ports:       ["\(lib.#Loopback):\(D.ports.external):\(D.ports.internal)"]
+			healthcheck: lib.#Compose.services.healthcheck.pg_ready & {#user: "\"$$\(scr.POSTGRES_USER.#ID)\""}
+			ports:       [cfg.db.ports.postgres.ref.short]
 
 			// ── RESOURCES ──────────────────────
 			volumes: ["\(S.volumes.db.#ID):/var/lib/postgresql/data"]

@@ -38,7 +38,7 @@ services:
     ports:
       - "127.0.0.1:1411:1411"
     expose:
-      - 1411
+      - "1411"
 volumes:
   data:
     name: pocket-id_data

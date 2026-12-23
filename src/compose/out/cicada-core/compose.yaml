@@ -8,14 +8,14 @@ services:
     container_name: cicada-core
     restart: unless-stopped
     environment:
-      CICADA_TITLE: Cicada
       CICADA_HOST: https://cicada.ktbinternal.com
-      CICADA_EXTRA_HOSTS: http://cicada-core:9220,http://127.0.0.1:9220
+      CICADA_TITLE: Cicada
       CICADA_LOCAL_AUTH: true
-      CICADA_DATABASE_URI: postgres://cicada@cicada-database:5432/cicada
-      CICADA_KEY_DIRECTORY: /run/secrets
-      CICADA_DATABASE_PASSWORD_FILE: /run/secrets/DB_PASSWD
       CICADA_DISABLE_USER_REGISTRATION: true
+      CICADA_EXTRA_HOSTS: http://cicada-core:9220,http://127.0.0.1:9220
+      CICADA_KEY_DIRECTORY: /run/secrets
+      CICADA_DATABASE_URI: postgres://cicada@cicada-database:5432/cicada
+      CICADA_DATABASE_PASSWORD_FILE: /run/secrets/DB_PASSWD
     image: ghcr.io/moghtech/cicada-core:1
     mem_limit: 512m
     memswap_limit: 512m
@@ -35,11 +35,9 @@ services:
       database:
         condition: service_healthy
     ports:
-      - target: 9220
-        published: 9220
-        host_ip: 127.0.0.1
+      - "127.0.0.1:9220:9220"
     expose:
-      - 9220
+      - "9220"
   database:
     container_name: cicada-database
     restart: unless-stopped

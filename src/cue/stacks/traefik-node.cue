@@ -8,6 +8,8 @@ import (
 traefikNode: schema.#Stack & {
 	let D = self
 
+	const: {"traefik-node": _}
+
 	// Per-host HTTP proxy that Pangolin resources target, with Sablier
 	// to stop idle containers and start them on the next request.
 	// TLS is terminated at pango, so this listens on plain HTTP and is
@@ -25,28 +27,40 @@ traefikNode: schema.#Stack & {
 	//   sablier.group=<app>
 	// Sablier needs a healthcheck on the app to know when it's ready.
 
-	version:        "v3.8"
-	sablierVersion: "1.22.1"
+	cfg: {
+		proxy: {
+			version: "v3.8"
+			ports: web: {
+				container: "80"
+				host:      "8880"
+				host_ip:   lib.#Loopback
+			}
+		}
+		sablier: {
+			version: "1.22.1"
+			ports: api: container: "10000"
+		}
+	}
+
 	// Sablier traefik plugin v1.6+ requires Traefik v3.8+.
 	pluginVersion: "v1.6.0"
 
 	etc:     "/etc/traefik"
-	port:    8880
 	network: D.compose.networks.default.name
 
-	sablierUrl: "http://\(D.compose.services.sablier.container_name):10000"
+	sablierUrl: "http://\(D.compose.services.sablier.container_name):\(cfg.sablier.ports.api.container)"
 
 	compose: {
 		let S = self
-		name: "traefik-node"
+		name: const."traefik-node"
 
-		networks: default: name: "traefik-node"
+		networks: default: name: const."traefik-node"
 		volumes: plugins: {}
 
 		services: proxy: {
-			image:   "docker.io/library/traefik:\(D.version)"
+			image:   "docker.io/library/traefik:\(cfg.proxy.version)"
 			command: ["--configFile=\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format)"]
-			ports:   ["127.0.0.1:\(D.port):80"]
+			ports:   [cfg.proxy.ports.web.ref.short]
 			volumes: [
 				"\(lib.#Compose.volumes.docker_sock):ro",
 				"./\(D.files.configStatic.filename).\(D.files.configStatic.format):\(D.etc)/\(D.files.configStatic.filename).\(D.files.configStatic.format):ro",
@@ -63,7 +77,7 @@ traefikNode: schema.#Stack & {
 
 		// Starts/stops containers, so the socket is read-write.
 		services: sablier: {
-			image:   "docker.io/sablierapp/sablier:\(D.sablierVersion)"
+			image:   "docker.io/sablierapp/sablier:\(cfg.sablier.version)"
 			command: ["start", "--provider.name=docker"]
 			volumes: [lib.#Compose.volumes.docker_sock]
 		}
@@ -77,7 +91,7 @@ traefikNode: schema.#Stack & {
 			ping: {}
 
 			entryPoints: web: {
-				address: ":80"
+				address: ":\(cfg.proxy.ports.web.container)"
 				// Keep the client IP pango's traefik forwards. Only
 				// reachable via loopback, so the docker gateway is the
 				// only peer.

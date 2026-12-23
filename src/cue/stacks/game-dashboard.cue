@@ -8,13 +8,25 @@ import (
 
 gameDashboard: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	host:    "play.\(cmn.domains.ktbCloud.root)"
-	port:    8080
-	version: "24-alpine"
-	title:   "Game Servers"
-	// Loopback only: reached by the bare-metal Pangolin site on this host.
-	hostPort: 18082
+	const:   {"game-dashboard": _}
+	secrets: {PTERO_API_TOKEN: _}
+
+	cfg: {
+		app: {
+			version: "24-alpine"
+			ports: web: {
+				container: "8080"
+				host:      "18082"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+	}
+
+	host:  "play.\(cmn.domains.ktbCloud.root)"
+	title: "Game Servers"
 
 	// The app's source, copied into the stack's directory by `cue cmd gen`.
 	assets: app: {
@@ -36,37 +48,36 @@ gameDashboard: schema.#Stack & {
 	// running, so the app queries each game server itself at the address
 	// players use, which also proves the pangolin game ports work.
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:          D.fnox.providers.onepassword.#ID
-			PTERO_API_TOKEN: value: "ptero.api.dashboard/API_TOKEN"
+			let rootDir = "ptero.api.dashboard/"
+			[_]: provider:                    fnox.providers.onepassword.#ID
+			(scr.PTERO_API_TOKEN.#ID): value: rootDir + "API_TOKEN"
 		}
 	}
 
 	compose: {
-		name: "game-dashboard"
+		name: const."game-dashboard"
 
 		services: app: {
-			image:     "docker.io/library/node:\(D.version)"
+			image:     "docker.io/library/node:\(cfg.app.version)"
 			command:   ["node", "/app/server.mjs"]
 			user:      "node"
 			read_only: true
 			environment: {
-				PORT:       "\(D.port)"
+				PORT:       cfg.app.ports.web.container
 				PTERO_URL:  "https://\(pterodactyl.host)"
 				PUBLIC_URL: "https://\(D.host)"
 				SITE_TITLE: D.title
 
-				(_scr.PTERO_API_TOKEN.#ID): "${\(_scr.PTERO_API_TOKEN.#ID):?err}"
+				(scr.PTERO_API_TOKEN.#ID): scr.PTERO_API_TOKEN.compose.err
 			}
-			expose:      [D.port]
-			ports:       ["\(lib.#Loopback):\(D.hostPort):\(D.port)"]
+			expose:      [cfg.app.ports.web.container]
+			ports:       [cfg.app.ports.web.ref.short]
 			volumes:     ["./\(D.assets.app.target):/app:ro"]
-			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: D.port, #path: "/healthz"}
+			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/healthz"}
 			labels: [
 				"pangolin.public-resources.game-dashboard.name=Game Dashboard",
 				"pangolin.public-resources.game-dashboard.mode=http",
@@ -74,7 +85,7 @@ gameDashboard: schema.#Stack & {
 				"pangolin.public-resources.game-dashboard.policy=no-auth-us",
 				"pangolin.public-resources.game-dashboard.targets[0].method=http",
 				"pangolin.public-resources.game-dashboard.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.game-dashboard.targets[0].port=\(D.hostPort)",
+				"pangolin.public-resources.game-dashboard.targets[0].port=\(cfg.app.ports.web.host)",
 			]
 		}
 	}

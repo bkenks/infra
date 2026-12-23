@@ -27,7 +27,7 @@ services:
     ports:
       - "2283:2283"
     expose:
-      - 2283
+      - "2283"
   db:
     container_name: immich-db
     restart: unless-stopped

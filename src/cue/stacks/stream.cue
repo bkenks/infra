@@ -10,23 +10,47 @@ import (
 
 stream: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	bazarrPort:        6767
-	plexPort:          32400
-	prowlarrPort:      9696
-	radarrPort:        7878
-	sabnzbdPort:       8080
-	seerrPort:         5055
-	sonarrPort:        8989
-	bazarrVersion:     "1.5.4"
-	configarrVersion:  "1.28.0"
-	decluttarrVersion: "v2.1.0"
-	plexVersion:       "1.43.5"
-	seerrVersion:      "v3.5.1"
-	radarrVersion:     "6.4.4"
-	prowlarrVersion:   "2.7.0"
-	sabnzbdVersion:    "5.1.3"
-	sonarrVersion:     "4.0.20"
+	const:   {stream: _}
+	secrets: {RADARR_API_KEY: _, SONARR_API_KEY: _}
+
+	cfg: {
+		subtitles: { // Bazarr
+			version: "1.5.4"
+			ports: web: container: "6767"
+		}
+		seeder: { // Configarr
+			version: "1.28.0"
+		}
+		janitor: { // Decluttarr
+			version: "v2.1.0"
+		}
+		media: { // Plex
+			version: "1.43.5"
+			ports: web: container: "32400"
+		}
+		indexer: { // Prowlarr
+			version: "2.7.0"
+			ports: web: container: "9696"
+		}
+		movies: { // Radarr
+			version: "6.4.4"
+			ports: web: container: "7878"
+		}
+		downloader: { // SABnzbd
+			version: "5.1.3"
+			ports: web: container: "8080"
+		}
+		requests: { // Seerr
+			version: "v3.5.1"
+			ports: web: container: "5055"
+		}
+		tv: { // Sonarr
+			version: "4.0.20"
+			ports: web: container: "8989"
+		}
+	}
 
 	tz:       "America/New_York"
 	bindRoot: "\(cmn.dirs.host.dockerBindMounts)/stream"
@@ -40,8 +64,8 @@ stream: schema.#Stack & {
 	}
 	lsioEnv: {PUID: "1000", PGID: "1000", TZ: tz}
 	arrApiKeys: {
-		(D._scr.RADARR_API_KEY.#ID): "${\(D._scr.RADARR_API_KEY.#ID):?err}"
-		(D._scr.SONARR_API_KEY.#ID): "${\(D._scr.SONARR_API_KEY.#ID):?err}"
+		(scr.RADARR_API_KEY.#ID): scr.RADARR_API_KEY.compose.err
+		(scr.SONARR_API_KEY.#ID): scr.SONARR_API_KEY.compose.err
 	}
 
 	// Each lands in its own directory, mounted whole as the app's config dir.
@@ -49,8 +73,8 @@ stream: schema.#Stack & {
 	// keys are read from the container environment through a YAML tag.
 	files: {
 		let S = D.compose.services
-		let SonarrURL = "http://\(S.tv.#ID):\(D.sonarrPort)"
-		let RadarrURL = "http://\(S.movies.#ID):\(D.radarrPort)"
+		let SonarrURL = "http://\(S.tv.#ID):\(cfg.tv.ports.web.container)"
+		let RadarrURL = "http://\(S.movies.#ID):\(cfg.movies.ports.web.container)"
 
 		// Syncs the TRaSH-guide quality definitions, quality profiles and
 		// custom formats into Sonarr and Radarr on every deploy. It leaves
@@ -65,7 +89,7 @@ stream: schema.#Stack & {
 
 				sonarr: series: {
 					base_url: SonarrURL
-					api_key:  D._scr.SONARR_API_KEY.#ID @yaml(,tag="!env")
+					api_key:  scr.SONARR_API_KEY.#ID @yaml(,tag="!env")
 					quality_definition: type: "series"
 					// TRaSH 1080p WEB profile and its custom formats. Swap the
 					// two web-1080p templates for web-2160p to move to 4K.
@@ -78,7 +102,7 @@ stream: schema.#Stack & {
 
 				radarr: movies: {
 					base_url: RadarrURL
-					api_key:  D._scr.RADARR_API_KEY.#ID @yaml(,tag="!env")
+					api_key:  scr.RADARR_API_KEY.#ID @yaml(,tag="!env")
 					quality_definition: type: "movie"
 					// TRaSH HD Bluray + WEB profile (1080p) and its custom
 					// formats. Swap for the uhd-bluray-web templates to move to 4K.
@@ -147,11 +171,11 @@ stream: schema.#Stack & {
 				instances: {
 					sonarr: [{
 						base_url: SonarrURL
-						api_key:  D._scr.SONARR_API_KEY.#ID @yaml(,tag="!ENV")
+						api_key:  scr.SONARR_API_KEY.#ID @yaml(,tag="!ENV")
 					}]
 					radarr: [{
 						base_url: RadarrURL
-						api_key:  D._scr.RADARR_API_KEY.#ID @yaml(,tag="!ENV")
+						api_key:  scr.RADARR_API_KEY.#ID @yaml(,tag="!ENV")
 					}]
 				}
 			}
@@ -162,20 +186,19 @@ stream: schema.#Stack & {
 	// /volume1/streaming, automounted at /mnt/streaming on paiki
 	// (nfs_mount Ansible role).
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:         D.fnox.providers.onepassword.#ID
-			RADARR_API_KEY: value: "stream/RADARR_API_KEY"
-			SONARR_API_KEY: value: "stream/SONARR_API_KEY"
+			let rootDir = const.stream + "/"
+			[_]: provider:                   fnox.providers.onepassword.#ID
+			(scr.RADARR_API_KEY.#ID): value: rootDir + scr.RADARR_API_KEY.#ID
+			(scr.SONARR_API_KEY.#ID): value: rootDir + scr.SONARR_API_KEY.#ID
 		}
 	}
 
 	compose: {
-		name: "stream"
+		name: const.stream
 		services: {
 			_arrsHealthy: {
 				(movies.#ID): condition: "service_healthy"
@@ -184,18 +207,18 @@ stream: schema.#Stack & {
 
 			subtitles: {
 				mem_limit:   "1g"
-				image:       "lscr.io/linuxserver/bazarr:\(D.bazarrVersion)"
+				image:       "lscr.io/linuxserver/bazarr:\(cfg.subtitles.version)"
 				environment: D.lsioEnv
-				expose:      [D.bazarrPort]
-				ports:       ["\(D.bazarrPort):\(D.bazarrPort)"]
+				expose:      [cfg.subtitles.ports.web.container]
+				ports:       [cfg.subtitles.ports.web.ref.short]
 				volumes: [
 					"\(D.bindRoot)/bazarr/config:/config",
 					D.sharedData,
 				]
-				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: D.bazarrPort}
+				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.subtitles.ports.web.container}
 			}
 			seeder: {
-				image:       "ghcr.io/raydak-labs/configarr:\(D.configarrVersion)"
+				image:       "ghcr.io/raydak-labs/configarr:\(cfg.seeder.version)"
 				environment: D.lsioEnv & D.arrApiKeys
 				volumes: [
 					"./\(path.Dir(D.files.configarr.filename)):/app/config:ro",
@@ -205,75 +228,75 @@ stream: schema.#Stack & {
 				restart:    "on-failure:3"
 			}
 			janitor: {
-				image:       "ghcr.io/manimatter/decluttarr:\(D.decluttarrVersion)"
+				image:       "ghcr.io/manimatter/decluttarr:\(cfg.janitor.version)"
 				environment: D.lsioEnv & D.arrApiKeys
 				volumes:     ["./\(path.Dir(D.files.decluttarr.filename)):/app/config:ro"]
 				depends_on:  _arrsHealthy
 			}
 			media: {
 				mem_limit:   "4g"
-				image:       "lscr.io/linuxserver/plex:\(D.plexVersion)"
+				image:       "lscr.io/linuxserver/plex:\(cfg.media.version)"
 				environment: {PUID: "0", PGID: "0", TZ: D.tz, VERSION: "docker"}
 				volumes: [
 					"\(D.bindRoot)/plex/config:/config",
 					D.sharedData,
 				]
 				network_mode: "host"
-				healthcheck:  lib.#Compose.services.healthcheck.http_get & {#port: D.plexPort, #path: "/identity"}
+				healthcheck:  lib.#Compose.services.healthcheck.http_get & {#port: cfg.media.ports.web.container, #path: "/identity"}
 				devices:      ["/dev/dri:/dev/dri"]
 			}
 			indexer: {
-				image:       "lscr.io/linuxserver/prowlarr:\(D.prowlarrVersion)"
+				image:       "lscr.io/linuxserver/prowlarr:\(cfg.indexer.version)"
 				environment: D.lsioEnv
-				expose:      [D.prowlarrPort]
-				ports:       ["\(D.prowlarrPort):\(D.prowlarrPort)"]
+				expose:      [cfg.indexer.ports.web.container]
+				ports:       [cfg.indexer.ports.web.ref.short]
 				volumes:     ["\(D.bindRoot)/prowlarr/config:/config"]
-				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: D.prowlarrPort, #path: "/ping"}
+				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.indexer.ports.web.container, #path: "/ping"}
 			}
 			movies: {
 				mem_limit:   "1g"
-				image:       "lscr.io/linuxserver/radarr:\(D.radarrVersion)"
+				image:       "lscr.io/linuxserver/radarr:\(cfg.movies.version)"
 				environment: D.lsioEnv
-				expose:      [D.radarrPort]
-				ports:       ["\(D.radarrPort):\(D.radarrPort)"]
+				expose:      [cfg.movies.ports.web.container]
+				ports:       [cfg.movies.ports.web.ref.short]
 				volumes: [
 					"\(D.bindRoot)/radarr/config:/config",
 					D.sharedData,
 				]
-				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: D.radarrPort, #path: "/ping"}
+				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.movies.ports.web.container, #path: "/ping"}
 			}
 			downloader: {
 				mem_limit:   "1g"
-				image:       "lscr.io/linuxserver/sabnzbd:\(D.sabnzbdVersion)"
+				image:       "lscr.io/linuxserver/sabnzbd:\(cfg.downloader.version)"
 				environment: D.lsioEnv
-				expose:      [D.sabnzbdPort]
-				ports:       ["\(D.sabnzbdPort):\(D.sabnzbdPort)"]
+				expose:      [cfg.downloader.ports.web.container]
+				ports:       [cfg.downloader.ports.web.ref.short]
 				volumes: [
 					"\(D.bindRoot)/sabnzbd/config:/config",
 					D.sharedData,
 				]
-				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: D.sabnzbdPort}
+				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.downloader.ports.web.container}
 			}
 			requests: {
 				mem_limit: "1g"
-				image:     "ghcr.io/seerr-team/seerr:\(D.seerrVersion)"
+				image:     "ghcr.io/seerr-team/seerr:\(cfg.requests.version)"
 				environment: TZ: D.tz
-				expose:  [D.seerrPort]
-				ports:   ["\(D.seerrPort):\(D.seerrPort)"]
+				expose:  [cfg.requests.ports.web.container]
+				ports:   [cfg.requests.ports.web.ref.short]
 				volumes: ["\(D.bindRoot)/seerr/config:/app/config"]
 				init:    true
 			}
 			tv: {
 				mem_limit:   "1g"
-				image:       "lscr.io/linuxserver/sonarr:\(D.sonarrVersion)"
+				image:       "lscr.io/linuxserver/sonarr:\(cfg.tv.version)"
 				environment: D.lsioEnv
-				expose:      [D.sonarrPort]
-				ports:       ["\(D.sonarrPort):\(D.sonarrPort)"]
+				expose:      [cfg.tv.ports.web.container]
+				ports:       [cfg.tv.ports.web.ref.short]
 				volumes: [
 					"\(D.bindRoot)/sonarr/config:/config",
 					D.sharedData,
 				]
-				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: D.sonarrPort, #path: "/ping"}
+				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.tv.ports.web.container, #path: "/ping"}
 			}
 		}
 	}

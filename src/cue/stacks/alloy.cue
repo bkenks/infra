@@ -10,9 +10,19 @@ import (
 alloy: schema.#Stack & {
 	let D = self
 
-	version: "v1.22.1"
-	// Debug UI; on the host's loopback because of host networking.
-	uiAddr:   "\(lib.#Loopback):12345"
+	const: {alloy: _}
+
+	cfg: {
+		app: {
+			version: "v1.22.1"
+			// Debug UI; on the host's loopback because of host networking.
+			ports: ui: {
+				container: "12345"
+				host_ip:   lib.#Loopback
+			}
+		}
+	}
+
 	dataPath: "/var/lib/alloy/data"
 
 	// The pipeline, kept as a real Alloy file and passed through as it is.
@@ -42,19 +52,19 @@ alloy: schema.#Stack & {
 
 	compose: {
 		let S = self
-		name: "alloy"
+		name: const.alloy
 
-		volumes: app_data: name: "alloy-app_data"
+		volumes: app_data: name: const.alloy + "-app_data"
 
 		services: app: {
 			mem_limit:    "1g"
-			image:        "docker.io/grafana/alloy:\(D.version)"
+			image:        "docker.io/grafana/alloy:\(cfg.app.version)"
 			network_mode: "host"
 			privileged:   true
 			cgroup:       "host"
 			command: [
 				"run",
-				"--server.http.listen-addr=\(D.uiAddr)",
+				"--server.http.listen-addr=\(cfg.app.ports.ui.host_ip):\(cfg.app.ports.ui.container)",
 				"--storage.path=\(D.dataPath)",
 				"/etc/alloy/config.alloy",
 			]

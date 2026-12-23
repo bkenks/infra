@@ -9,18 +9,25 @@ actualBudget: schema.#Stack & {
 
 	let D = self
 
-	port:    5006
-	version: "latest"
-	host:    "actual.\(cmn.domains.ktbCloud.root)"
+	const: "actual-budget": _
+
+	cfg: {
+		app: {
+			version: "latest"
+			ports: web: container: "5006"
+		}
+	}
+
+	host: "actual.\(cmn.domains.ktbCloud.root)"
 
 	// Sablier group / router name on traefik-node.
-	_sab: "actual-budget"
+	_sab: const."actual-budget"
 
 	compose: {
 		let S = self
-		name: "actual-budget"
+		name: const."actual-budget"
 
-		volumes: data: name: "actual-budget-app_data"
+		volumes: data: name: const."actual-budget" + "-app_data"
 
 		networks: traefik: {
 			name:     traefikNode.network
@@ -29,10 +36,10 @@ actualBudget: schema.#Stack & {
 
 		services: app: {
 			mem_limit: "1g"
-			image:     "docker.io/actualbudget/actual-server:\(D.version)"
-			environment: ACTUAL_PORT: "\(D.port)"
-			expose:   [D.port]
-			ports:    ["\(D.port):\(D.port)"]
+			image:     "docker.io/actualbudget/actual-server:\(cfg.app.version)"
+			environment: ACTUAL_PORT: cfg.app.ports.web.container
+			expose:   [cfg.app.ports.web.container]
+			ports:    [cfg.app.ports.web.ref.short]
 			volumes:  ["\(S.volumes.data.#ID):/data"]
 			networks: ["default", "traefik"]
 			// Routed through traefik-node; Sablier stops it when idle.
@@ -41,7 +48,7 @@ actualBudget: schema.#Stack & {
 				"traefik.docker.allownonrunning=true",
 				"traefik.http.routers.\(D._sab).rule=Host(`\(D.host)`)",
 				"traefik.http.routers.\(D._sab).middlewares=\(D._sab)-sablier",
-				"traefik.http.services.\(D._sab).loadbalancer.server.port=\(D.port)",
+				"traefik.http.services.\(D._sab).loadbalancer.server.port=\(cfg.app.ports.web.container)",
 				"traefik.http.middlewares.\(D._sab)-sablier.plugin.sablier.sablierUrl=\(traefikNode.sablierUrl)",
 				"traefik.http.middlewares.\(D._sab)-sablier.plugin.sablier.group=\(D._sab)",
 				"traefik.http.middlewares.\(D._sab)-sablier.plugin.sablier.sessionDuration=2m",

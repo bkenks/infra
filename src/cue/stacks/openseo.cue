@@ -8,36 +8,48 @@ import (
 
 openseo: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	port:    3001
-	version: "0.1.13"
-	host:    "seo.\(cmn.domains.ktbInternal.root)"
+	const: {openseo: _}
+	secrets: {
+		DATAFORSEO_API_KEY: _
+		OPENROUTER_API_KEY: _
+		BETTER_AUTH_SECRET: _
+	}
 
-	_scr: D.fnox.secrets
+	cfg: {
+		app: {
+			version: "0.1.13"
+			ports: web: container: "3001"
+		}
+	}
+
+	host: "seo.\(cmn.domains.ktbInternal.root)"
 
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:             D.fnox.providers.onepassword.#ID
-			DATAFORSEO_API_KEY: value: "openseo/DATAFORSEO_API_KEY"
-			OPENROUTER_API_KEY: value: "openrouter/credential"
-			BETTER_AUTH_SECRET: value: "openseo/BETTER_AUTH_SECRET"
+			let rootDir = const.openseo + "/"
+			[_]: provider:                       fnox.providers.onepassword.#ID
+			(scr.DATAFORSEO_API_KEY.#ID): value: rootDir + scr.DATAFORSEO_API_KEY.#ID
+			(scr.OPENROUTER_API_KEY.#ID): value: "openrouter/credential"
+			(scr.BETTER_AUTH_SECRET.#ID): value: rootDir + scr.BETTER_AUTH_SECRET.#ID
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "openseo"
-		volumes: app_data: name: "openseo-app_data"
+		name: const.openseo
+		volumes: app_data: name: const.openseo + "-app_data"
 		services: app: {
 			// Runs a Vite build on every start that peaks near 2 GB.
 			mem_limit: "4g"
-			image:     "ghcr.io/every-app/open-seo:\(D.version)"
+			image:     "ghcr.io/every-app/open-seo:\(cfg.app.version)"
 			environment: {
 				// Required so the cloudflare:workers bindings see Compose env vars.
 				CLOUDFLARE_INCLUDE_PROCESS_ENV: "true"
-				PORT:                           "\(D.port)"
+				PORT:                           cfg.app.ports.web.container
 				ALLOWED_HOST:                   D.host
 				// Docker mode ships no app auth; the gateway in front supplies it.
 				AUTH_MODE:                  "local_noauth"
@@ -47,14 +59,14 @@ openseo: schema.#Stack & {
 				OPENROUTER_MODEL:           "${OPENROUTER_MODEL:-}"
 				CRAWLER_ACCESS_SECRET:      "${CRAWLER_ACCESS_SECRET:-}"
 
-				(_scr.DATAFORSEO_API_KEY.#ID): "${\(_scr.DATAFORSEO_API_KEY.#ID):?err}"
-				(_scr.OPENROUTER_API_KEY.#ID): "${\(_scr.OPENROUTER_API_KEY.#ID):-}"
-				(_scr.BETTER_AUTH_SECRET.#ID): "${\(_scr.BETTER_AUTH_SECRET.#ID):-}"
+				(scr.DATAFORSEO_API_KEY.#ID): scr.DATAFORSEO_API_KEY.compose.err
+				(scr.OPENROUTER_API_KEY.#ID): scr.OPENROUTER_API_KEY.compose.opt
+				(scr.BETTER_AUTH_SECRET.#ID): scr.BETTER_AUTH_SECRET.compose.opt
 			}
-			expose:      [D.port]
-			ports:       ["\(D.port):\(D.port)"]
+			expose:      [cfg.app.ports.web.container]
+			ports:       [cfg.app.ports.web.ref.short]
 			volumes:     ["\(S.volumes.app_data.#ID):/app/.wrangler"]
-			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: D.port, #path: "/api/health", retries: 3, start_period: "300s"}
+			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/api/health", retries: 3, start_period: "300s"}
 		}
 	}
 }

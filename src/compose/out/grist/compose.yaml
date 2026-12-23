@@ -46,7 +46,7 @@ services:
     ports:
       - "8484:8484"
     expose:
-      - 8484
+      - "8484"
   cache:
     container_name: grist-cache
     restart: unless-stopped
@@ -65,7 +65,7 @@ services:
         - ping
       timeout: 5s
     expose:
-      - 6379
+      - "6379"
   db:
     container_name: grist-db
     restart: unless-stopped
@@ -89,7 +89,7 @@ services:
         - pg_isready --username=grist
       timeout: 10s
     expose:
-      - 5432
+      - "5432"
 volumes:
   app_data:
     name: grist-app_data

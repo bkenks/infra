@@ -48,8 +48,8 @@ services:
     ports:
       - "127.0.0.1:18120:9120"
     expose:
-      - 9120
-      - 8642
+      - "9120"
+      - "8642"
 volumes:
   app_data:
     name: hermes-agent-app_data

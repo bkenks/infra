@@ -8,12 +8,31 @@ import (
 
 komodo: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	host:         "komo.\(cmn.domains.ktbInternal.root)"
-	webhookHost:  "komo-hooks.\(cmn.domains.ktbCloud.root)"
-	port:         9120
-	mongoPort:    27017
-	mongoVersion: "8.2.4"
+	const: {komodo: _}
+	secrets: {
+		KOMODO_DATABASE_USERNAME:   _
+		KOMODO_DATABASE_PASSWORD:   _
+		KOMODO_JWT_SECRET:          _
+		KOMODO_WEBHOOK_SECRET:      _
+		MONGO_INITDB_ROOT_USERNAME: _
+		MONGO_INITDB_ROOT_PASSWORD: _
+	}
+
+	cfg: {
+		app: {
+			version: cmn.versions.komodo.core
+			ports: web: container: "9120"
+		}
+		db: {
+			version: "8.2.4"
+			ports: mongo: container: "27017"
+		}
+	}
+
+	host:        "komo.\(cmn.domains.ktbInternal.root)"
+	webhookHost: "komo-hooks.\(cmn.domains.ktbCloud.root)"
 
 	_bm:     cmn.dirs.host.dockerBindMounts
 	bindDir: _bm + "/dcm"
@@ -21,42 +40,41 @@ komodo: schema.#Stack & {
 	// Deploy orchestrator core. Deployed by Ansible
 	// (src/ansible/playbooks/50_platform.yml), not by Komodo itself.
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                     D.fnox.providers.onepassword.#ID
-			KOMODO_DATABASE_USERNAME: value:   "komodo/KOMODO_DATABASE_USERNAME"
-			KOMODO_DATABASE_PASSWORD: value:   "komodo/KOMODO_DATABASE_PASSWORD"
-			KOMODO_JWT_SECRET: value:          "komodo/KOMODO_JWT_SECRET"
-			KOMODO_WEBHOOK_SECRET: value:      "komodo/KOMODO_WEBHOOK_SECRET"
-			MONGO_INITDB_ROOT_USERNAME: value: "komodo/MONGO_INITDB_ROOT_USERNAME"
-			MONGO_INITDB_ROOT_PASSWORD: value: "komodo/MONGO_INITDB_ROOT_PASSWORD"
+			let rootDir = const.komodo + "/"
+			[_]: provider:                               fnox.providers.onepassword.#ID
+			(scr.KOMODO_DATABASE_USERNAME.#ID): value:   rootDir + scr.KOMODO_DATABASE_USERNAME.#ID
+			(scr.KOMODO_DATABASE_PASSWORD.#ID): value:   rootDir + scr.KOMODO_DATABASE_PASSWORD.#ID
+			(scr.KOMODO_JWT_SECRET.#ID): value:          rootDir + scr.KOMODO_JWT_SECRET.#ID
+			(scr.KOMODO_WEBHOOK_SECRET.#ID): value:      rootDir + scr.KOMODO_WEBHOOK_SECRET.#ID
+			(scr.MONGO_INITDB_ROOT_USERNAME.#ID): value: rootDir + scr.MONGO_INITDB_ROOT_USERNAME.#ID
+			(scr.MONGO_INITDB_ROOT_PASSWORD.#ID): value: rootDir + scr.MONGO_INITDB_ROOT_PASSWORD.#ID
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "komodo"
-		volumes: keys: name: "komodo-app_keys"
+		name: const.komodo
+		volumes: keys: name: const.komodo + "-app_keys"
 		services: {
 			app: {
-				image: "ghcr.io/moghtech/komodo-core:\(cmn.versions.komodo.core)"
+				image: "ghcr.io/moghtech/komodo-core:\(cfg.app.version)"
 				init:  true
 				depends_on: db: condition: "service_started"
 				environment: {
-					TZ:                                  "Etc/UTC"
-					KOMODO_HOST:                         "https://\(D.host)"
-					KOMODO_WEBHOOK_BASE_URL:             "https://\(D.webhookHost)"
-					KOMODO_TITLE:                        "Komodo"
-					KOMODO_DATABASE_ADDRESS:             "\(S.services.db.container_name):\(D.mongoPort)"
-					(_scr.KOMODO_DATABASE_USERNAME.#ID): "${\(_scr.KOMODO_DATABASE_USERNAME.#ID):?err}"
-					(_scr.KOMODO_DATABASE_PASSWORD.#ID): "${\(_scr.KOMODO_DATABASE_PASSWORD.#ID):?err}"
-					(_scr.KOMODO_JWT_SECRET.#ID):        "${\(_scr.KOMODO_JWT_SECRET.#ID):?err}"
-					KOMODO_JWT_TTL:                      "1-day"
-					(_scr.KOMODO_WEBHOOK_SECRET.#ID):    "${\(_scr.KOMODO_WEBHOOK_SECRET.#ID):?err}"
+					TZ:                                 "Etc/UTC"
+					KOMODO_HOST:                        "https://\(D.host)"
+					KOMODO_WEBHOOK_BASE_URL:            "https://\(D.webhookHost)"
+					KOMODO_TITLE:                       "Komodo"
+					KOMODO_DATABASE_ADDRESS:            "\(S.services.db.container_name):\(cfg.db.ports.mongo.container)"
+					(scr.KOMODO_DATABASE_USERNAME.#ID): scr.KOMODO_DATABASE_USERNAME.compose.err
+					(scr.KOMODO_DATABASE_PASSWORD.#ID): scr.KOMODO_DATABASE_PASSWORD.compose.err
+					(scr.KOMODO_JWT_SECRET.#ID):        scr.KOMODO_JWT_SECRET.compose.err
+					KOMODO_JWT_TTL:                     "1-day"
+					(scr.KOMODO_WEBHOOK_SECRET.#ID):    scr.KOMODO_WEBHOOK_SECRET.compose.err
 
 					// Use `https://host.docker.internal:8120` when using systemd-managed Periphery.
 					KOMODO_FIRST_SERVER:           "https://host.docker.internal:8120"
@@ -77,7 +95,7 @@ komodo: schema.#Stack & {
 					KOMODO_LOGGING_PRETTY:        "true"
 					KOMODO_PRETTY_STARTUP_CONFIG: "true"
 				}
-				ports: ["\(D.port):\(D.port)"]
+				ports: [cfg.app.ports.web.ref.short]
 				volumes: [
 					"\(S.volumes.keys.#ID):/config/keys",
 					"\(D.bindDir)/komodo/data/backups:/backups",
@@ -87,13 +105,13 @@ komodo: schema.#Stack & {
 			}
 			db: {
 				mem_limit: "1g"
-				image:     "docker.io/library/mongo:\(D.mongoVersion)"
+				image:     "docker.io/library/mongo:\(cfg.db.version)"
 				command:   ["--quiet", "--wiredTigerCacheSizeGB", "0.25"]
 				environment: {
-					(_scr.MONGO_INITDB_ROOT_USERNAME.#ID): "${\(_scr.MONGO_INITDB_ROOT_USERNAME.#ID):?err}"
-					(_scr.MONGO_INITDB_ROOT_PASSWORD.#ID): "${\(_scr.MONGO_INITDB_ROOT_PASSWORD.#ID):?err}"
+					(scr.MONGO_INITDB_ROOT_USERNAME.#ID): scr.MONGO_INITDB_ROOT_USERNAME.compose.err
+					(scr.MONGO_INITDB_ROOT_PASSWORD.#ID): scr.MONGO_INITDB_ROOT_PASSWORD.compose.err
 				}
-				ports: ["\(D.mongoPort):\(D.mongoPort)"]
+				ports: [cfg.db.ports.mongo.ref.short]
 				volumes: [
 					"\(D.bindDir)/mongo/data:/data/db",
 					"\(D.bindDir)/mongo/config:/data/configdb",

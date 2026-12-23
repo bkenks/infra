@@ -67,7 +67,7 @@ services:
     ports:
       - "127.0.0.1:18080:80"
     expose:
-      - 80
+      - "80"
   cache:
     container_name: pterodactyl-cache
     restart: unless-stopped
@@ -84,7 +84,7 @@ services:
         - ping
       timeout: 5s
     expose:
-      - 6379
+      - "6379"
   db:
     container_name: pterodactyl-db
     restart: unless-stopped
@@ -109,7 +109,7 @@ services:
         - --innodb_initialized
       timeout: 10s
     expose:
-      - 3306
+      - "3306"
 volumes:
   app_var:
     name: pterodactyl-app_var

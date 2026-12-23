@@ -24,7 +24,7 @@ services:
     ports:
       - "127.0.0.1:3100:3100"
     expose:
-      - 3100
+      - "3100"
   prometheus:
     container_name: monitoring-prometheus
     restart: unless-stopped
@@ -62,7 +62,7 @@ services:
     ports:
       - "127.0.0.1:9090:9090"
     expose:
-      - 9090
+      - "9090"
   grafana:
     container_name: monitoring-grafana
     restart: unless-stopped
@@ -125,7 +125,7 @@ services:
     ports:
       - "127.0.0.1:18300:3000"
     expose:
-      - 3000
+      - "3000"
 volumes:
   loki_data:
     name: loki-app_data

@@ -10,12 +10,39 @@ import (
 
 pangolin: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	version:        "ee-1.27.0"
-	gerbilVersion:  "1.6.0"
-	traefikVersion: "v3.6"
+	const: {pangolin: _}
+	secrets: {
+		CF_DNS_API_TOKEN: _
+		EMAIL_SMTP_PASS:  _
+		SERVER_SECRET:    _
+	}
+
+	cfg: {
+		app: {
+			version: "ee-1.27.0"
+			ports: internal: container: "3001"
+		}
+		tunnel: {
+			version: "1.6.0"
+			ports: {
+				wireguard: container:   "51820"
+				clients: container:     "21820"
+				websecure: container:   "443"
+				web: container:         "80"
+				"tcp-22": container:    "22"
+				"tcp-18022": container: "18022"
+				// Raw game server resources; see pterodactylWings.gamePorts.
+				games: container: pterodactylWings.gamePortRange
+			}
+		}
+		proxy: {
+			version: "v3.6"
+		}
+	}
+
 	busyboxVersion: "1.37.0"
-	port:           3001
 	_dbm:           cmn.dirs.host.dockerBindMounts
 	configDir:      _dbm + "/pangolin/config"
 
@@ -48,22 +75,21 @@ pangolin: schema.#Stack & {
 	// Public ingress: gerbil tunnel + traefik proxy in front of the
 	// pangolin app.
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:           D.fnox.providers.onepassword.#ID
-			CF_DNS_API_TOKEN: value: "traefik/CF_DNS_API_TOKEN"
-			EMAIL_SMTP_PASS: value:  "apps.pangolin/EMAIL_SMTP_PASS"
-			SERVER_SECRET: value:    "apps.pangolin/SERVER_SECRET"
+			let rootDir = "apps.pangolin/"
+			[_]: provider:                     fnox.providers.onepassword.#ID
+			(scr.CF_DNS_API_TOKEN.#ID): value: "traefik/CF_DNS_API_TOKEN"
+			(scr.EMAIL_SMTP_PASS.#ID): value:  rootDir + scr.EMAIL_SMTP_PASS.#ID
+			(scr.SERVER_SECRET.#ID): value:    rootDir + scr.SERVER_SECRET.#ID
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "pangolin"
+		name: const.pangolin
 
 		networks: default: {
 			driver:      "bridge"
@@ -74,15 +100,15 @@ pangolin: schema.#Stack & {
 			_appHealthy: (app.#ID): condition: "service_healthy"
 
 			app: {
-				container_name: "pangolin"
-				image:          "docker.io/fosrl/pangolin:\(D.version)"
+				container_name: const.pangolin
+				image:          "docker.io/fosrl/pangolin:\(cfg.app.version)"
 				pre_start: [{
 					image:   "docker.io/library/busybox:\(D.busyboxVersion)"
 					command: ["sh", "-c", D.initScript]
 				}]
 				environment: {
-					(_scr.EMAIL_SMTP_PASS.#ID): "${\(_scr.EMAIL_SMTP_PASS.#ID):?err}"
-					(_scr.SERVER_SECRET.#ID):   "${\(_scr.SERVER_SECRET.#ID):?err}"
+					(scr.EMAIL_SMTP_PASS.#ID): scr.EMAIL_SMTP_PASS.compose.err
+					(scr.SERVER_SECRET.#ID):   scr.SERVER_SECRET.compose.err
 				}
 				volumes: [
 					"\(D.configDir):/app/config",
@@ -90,7 +116,7 @@ pangolin: schema.#Stack & {
 					"./\(D.files.privateConfig.filename).\(D.files.privateConfig.format):/app/config/privateConfig.yml:ro",
 				]
 				healthcheck: {
-					test:     ["CMD", "curl", "-f", "http://localhost:\(D.port)/api/v1/"]
+					test:     ["CMD", "curl", "-f", "http://localhost:\(cfg.app.ports.internal.container)/api/v1/"]
 					interval: "10s"
 					timeout:  "10s"
 					retries:  15
@@ -100,32 +126,31 @@ pangolin: schema.#Stack & {
 			}
 			tunnel: {
 				let Svc = self
-				image: "docker.io/fosrl/gerbil:\(D.gerbilVersion)"
+				image: "docker.io/fosrl/gerbil:\(cfg.tunnel.version)"
 				command: [
 					"--reachableAt=http://\(Svc.container_name):3004",
 					"--generateAndSaveKeyTo=/var/config/key",
-					"--remoteConfig=http://\(S.services.app.container_name):\(D.port)/api/v1/",
+					"--remoteConfig=http://\(S.services.app.container_name):\(cfg.app.ports.internal.container)/api/v1/",
 				]
 				container_name: "gerbil"
 				depends_on:     _appHealthy
 				cap_add:        ["NET_ADMIN", "SYS_MODULE"]
 				ports: [
-					"51820:51820/udp",
-					"21820:21820/udp",
-					"443:443",
-					"443:443/udp",
-					"80:80",
-					"22:22",
-					"18022:18022",
-					// Raw game server resources; see pterodactylwings.gamePorts.
-					"\(pterodactylWings.gamePortRange):\(pterodactylWings.gamePortRange)",
-					"\(pterodactylWings.gamePortRange):\(pterodactylWings.gamePortRange)/udp",
+					"\(cfg.tunnel.ports.wireguard.ref.short)/udp",
+					"\(cfg.tunnel.ports.clients.ref.short)/udp",
+					cfg.tunnel.ports.websecure.ref.short,
+					"\(cfg.tunnel.ports.websecure.ref.short)/udp",
+					cfg.tunnel.ports.web.ref.short,
+					cfg.tunnel.ports."tcp-22".ref.short,
+					cfg.tunnel.ports."tcp-18022".ref.short,
+					cfg.tunnel.ports.games.ref.short,
+					"\(cfg.tunnel.ports.games.ref.short)/udp",
 				]
 				volumes: ["\(D.configDir):/var/config"]
 			}
 			proxy: {
-				image: "docker.io/library/traefik:\(D.traefikVersion)"
-				environment: (_scr.CF_DNS_API_TOKEN.#ID): "${\(_scr.CF_DNS_API_TOKEN.#ID):?err}"
+				image: "docker.io/library/traefik:\(cfg.proxy.version)"
+				environment: (scr.CF_DNS_API_TOKEN.#ID): scr.CF_DNS_API_TOKEN.compose.err
 				command: ["--configFile=/etc/traefik/traefik_config.yml"]
 
 				container_name: "traefik"
@@ -219,7 +244,7 @@ pangolin: schema.#Stack & {
 			}
 			providers: {
 				http: {
-					endpoint:     "http://\(D.compose.services.app.container_name):\(D.port)/api/v1/traefik-config"
+					endpoint:     "http://\(D.compose.services.app.container_name):\(cfg.app.ports.internal.container)/api/v1/traefik-config"
 					pollInterval: "5s"
 				}
 				file: filename: "/etc/traefik/dynamic_config.yml"

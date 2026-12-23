@@ -9,19 +9,39 @@ import (
 pterodactyl: schema.#Stack & {
 	// Based on github.com/pterodactyl/panel docker-compose.example.yml.
 	let D = self
+	let scr = D.secrets
 
-	host:         "games.\(cmn.domains.ktbCloud.root)"
-	port:         80
-	dbPort:       3306
-	cachePort:    6379
-	version:      "v1.15.3"
-	dbVersion:    "11.8"
-	cacheVersion: "8"
-	tz:           "America/New_York"
-	mailFrom:     "pterodactyl@notify.\(cmn.domains.ktbCloud.root)"
-	opItem:       "pterodactyl"
-	// Loopback only: reached by the bare-metal Pangolin site on this host.
-	hostPort: 18080
+	const: {pterodactyl: _}
+	secrets: {
+		APP_KEY:               _
+		DB_PASSWORD:           _
+		MARIADB_ROOT_PASSWORD: _
+		MAIL_PASSWORD:         _
+	}
+
+	cfg: {
+		app: {
+			version: "v1.15.3"
+			ports: web: {
+				container: "80"
+				host:      "18080"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+		cache: {
+			version: "8"
+			ports: redis: container: "6379"
+		}
+		db: {
+			version: "11.8"
+			ports: mariadb: container: "3306"
+		}
+	}
+
+	host:     "games.\(cmn.domains.ktbCloud.root)"
+	tz:       "America/New_York"
+	mailFrom: "pterodactyl@notify.\(cmn.domains.ktbCloud.root)"
 
 	// Own network with a pinned subnet: host-side connections to the published
 	// port (the bare-metal Pangolin site) arrive from its gateway, which
@@ -37,28 +57,27 @@ pterodactyl: schema.#Stack & {
 	// values in the database and must never change once data exists.
 	// First-run steps: ops/services/README.md.
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                D.fnox.providers.onepassword.#ID
-			APP_KEY: value:               "\(D.opItem)/APP_KEY"
-			DB_PASSWORD: value:           "\(D.opItem)/DB_PASSWORD"
-			MARIADB_ROOT_PASSWORD: value: "\(D.opItem)/DB_ROOT_PASSWORD"
+			let rootDir = const.pterodactyl + "/"
+			[_]: provider:                          fnox.providers.onepassword.#ID
+			(scr.APP_KEY.#ID): value:               rootDir + scr.APP_KEY.#ID
+			(scr.DB_PASSWORD.#ID): value:           rootDir + scr.DB_PASSWORD.#ID
+			(scr.MARIADB_ROOT_PASSWORD.#ID): value: rootDir + "DB_ROOT_PASSWORD"
 			// The Resend SMTP key Pangolin already sends with.
-			MAIL_PASSWORD: value: "apps.pangolin/EMAIL_SMTP_PASS"
+			(scr.MAIL_PASSWORD.#ID): value: "apps.pangolin/EMAIL_SMTP_PASS"
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "pterodactyl"
+		name: const.pterodactyl
 
 		volumes: {
 			for svcVol in ["app_var", "app_logs", "db_data"] {
-				(svcVol): name: "pterodactyl-\(svcVol)"
+				(svcVol): name: const.pterodactyl + "-\(svcVol)"
 			}
 		}
 
@@ -66,7 +85,7 @@ pterodactyl: schema.#Stack & {
 
 		services: {
 			app: {
-				image: "ghcr.io/pterodactyl/panel:\(D.version)"
+				image: "ghcr.io/pterodactyl/panel:\(cfg.app.version)"
 				depends_on: {
 					cache: condition: "service_healthy"
 					db: condition:    "service_healthy"
@@ -85,7 +104,7 @@ pterodactyl: schema.#Stack & {
 					QUEUE_DRIVER:    "redis"
 					REDIS_HOST:      S.services.cache.container_name
 					DB_HOST:         S.services.db.container_name
-					DB_PORT:         "\(D.dbPort)"
+					DB_PORT:         cfg.db.ports.mariadb.container
 					DB_DATABASE:     "panel"
 					DB_USERNAME:     S.name
 					MAIL_DRIVER:     "smtp"
@@ -96,19 +115,19 @@ pterodactyl: schema.#Stack & {
 					MAIL_ENCRYPTION: "tls"
 					MAIL_USERNAME:   "resend"
 
-					(_scr.APP_KEY.#ID):       "${\(_scr.APP_KEY.#ID):?err}"
-					(_scr.DB_PASSWORD.#ID):   "${\(_scr.DB_PASSWORD.#ID):?err}"
-					(_scr.MAIL_PASSWORD.#ID): "${\(_scr.MAIL_PASSWORD.#ID):?err}"
+					(scr.APP_KEY.#ID):       scr.APP_KEY.compose.err
+					(scr.DB_PASSWORD.#ID):   scr.DB_PASSWORD.compose.err
+					(scr.MAIL_PASSWORD.#ID): scr.MAIL_PASSWORD.compose.err
 				}
-				expose: [D.port]
-				ports:  ["\(lib.#Loopback):\(D.hostPort):\(D.port)"]
+				expose: [cfg.app.ports.web.container]
+				ports:  [cfg.app.ports.web.ref.short]
 				volumes: [
 					// Holds the .env the entrypoint writes on first start.
 					"\(S.volumes.app_var.#ID):/app/var",
 					"\(S.volumes.app_logs.#ID):/app/storage/logs",
 				]
 				// Migrations run on every start, before nginx comes up.
-				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: D.port, start_period: "120s"}
+				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.app.ports.web.container, start_period: "120s"}
 				labels: [
 					"pangolin.public-resources.pterodactyl.name=Pterodactyl",
 					"pangolin.public-resources.pterodactyl.mode=http",
@@ -116,23 +135,23 @@ pterodactyl: schema.#Stack & {
 					"pangolin.public-resources.pterodactyl.policy=no-auth-us",
 					"pangolin.public-resources.pterodactyl.targets[0].method=http",
 					"pangolin.public-resources.pterodactyl.targets[0].hostname=\(lib.#Loopback)",
-					"pangolin.public-resources.pterodactyl.targets[0].port=\(D.hostPort)",
+					"pangolin.public-resources.pterodactyl.targets[0].port=\(cfg.app.ports.web.host)",
 				]
 			}
 			cache: {
-				image:       "docker.io/library/redis:\(D.cacheVersion)"
-				expose:      [D.cachePort]
+				image:       "docker.io/library/redis:\(cfg.cache.version)"
+				expose:      [cfg.cache.ports.redis.container]
 				healthcheck: lib.#Compose.services.healthcheck.redis_ping
 			}
 			db: {
-				image: "docker.io/library/mariadb:\(D.dbVersion)"
+				image: "docker.io/library/mariadb:\(cfg.db.version)"
 				environment: {
-					MARIADB_DATABASE:                 S.services.app.environment.DB_DATABASE
-					MARIADB_USER:                     S.services.app.environment.DB_USERNAME
-					MARIADB_PASSWORD:                 "${\(_scr.DB_PASSWORD.#ID):?err}"
-					(_scr.MARIADB_ROOT_PASSWORD.#ID): "${\(_scr.MARIADB_ROOT_PASSWORD.#ID):?err}"
+					MARIADB_DATABASE:                S.services.app.environment.DB_DATABASE
+					MARIADB_USER:                    S.services.app.environment.DB_USERNAME
+					MARIADB_PASSWORD:                scr.DB_PASSWORD.compose.err
+					(scr.MARIADB_ROOT_PASSWORD.#ID): scr.MARIADB_ROOT_PASSWORD.compose.err
 				}
-				expose:  [D.dbPort]
+				expose:  [cfg.db.ports.mariadb.container]
 				volumes: ["\(S.volumes.db_data.#ID):/var/lib/mysql"]
 				healthcheck: {
 					test:     ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

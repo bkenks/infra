@@ -6,18 +6,17 @@ import (
 )
 
 syncthing: schema.#Stack & {
-	_cfg: {
-		version: "latest"
-	}
+	const: syncthing: _
+	cfg: syncthing: version: "latest"
 
 	compose: {
 		let C = self
-		name: "syncthing"
+		name: const.syncthing
 
-		volumes: config: name: "syncthing_config"
+		volumes: config: name: const.syncthing + "_config"
 
 		services: (C.name): {
-			image: "syncthing/syncthing:\(_cfg.version)"
+			image: "syncthing/syncthing:\(cfg.syncthing.version)"
 			environment: {
 				PUID:         1000
 				PGID:         1000

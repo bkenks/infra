@@ -8,49 +8,60 @@ import (
 
 searxng: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	host:         "search.\(cmn.domains.ktbInternal.root)"
-	port:         8080
-	hostPort:     8888
-	cachePort:    6379
-	version:      "2026.11.6-ac11e14c5"
-	cacheVersion: "9-alpine"
-	opItem:       "searxng"
+	const:   {searxng: _}
+	secrets: {SEARXNG_SECRET: _}
 
-	_scr: D.fnox.secrets
+	cfg: {
+		app: {
+			version: "2026.11.6-ac11e14c5"
+			ports: web: {
+				container: "8080"
+				host:      "8888"
+			}
+		}
+		cache: {
+			version: "9-alpine"
+			ports: valkey: container: "6379"
+		}
+	}
+
+	host: "search.\(cmn.domains.ktbInternal.root)"
 
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:         D.fnox.providers.onepassword.#ID
-			SEARXNG_SECRET: value: "\(D.opItem)/SECRET_KEY"
+			let rootDir = const.searxng + "/"
+			[_]: provider:                   fnox.providers.onepassword.#ID
+			(scr.SEARXNG_SECRET.#ID): value: rootDir + "SECRET_KEY"
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "searxng"
+		name: const.searxng
 
 		volumes: {
 			for svcVol in ["app_config", "app_data", "cache_data"] {
-				(svcVol): name: "searxng-\(svcVol)"
+				(svcVol): name: const.searxng + "-\(svcVol)"
 			}
 		}
 
 		services: {
 			app: {
-				image: "docker.io/searxng/searxng:\(D.version)"
+				image: "docker.io/searxng/searxng:\(cfg.app.version)"
 				depends_on: cache: condition: "service_healthy"
 				environment: {
-					SEARXNG_BASE_URL:          "https://\(D.host)/"
-					(_scr.SEARXNG_SECRET.#ID): "${\(_scr.SEARXNG_SECRET.#ID):?err}"
-					SEARXNG_VALKEY_URL:        "valkey://\(S.services.cache.container_name):\(D.cachePort)/0"
-					SEARXNG_LIMITER:           "false"
-					SEARXNG_SEARCH_FORMATS:    "html,json"
+					SEARXNG_BASE_URL:         "https://\(D.host)/"
+					(scr.SEARXNG_SECRET.#ID): scr.SEARXNG_SECRET.compose.err
+					SEARXNG_VALKEY_URL:       "valkey://\(S.services.cache.container_name):\(cfg.cache.ports.valkey.container)/0"
+					SEARXNG_LIMITER:          "false"
+					SEARXNG_SEARCH_FORMATS:   "html,json"
 				}
-				expose: [D.port]
-				ports:  ["\(D.hostPort):\(D.port)"]
+				expose: [cfg.app.ports.web.container]
+				ports:  [cfg.app.ports.web.ref.short]
 				volumes: [
 					// Entrypoint seeds settings.yml here on first start.
 					"\(S.volumes.app_config.#ID):/etc/searxng"
@@ -63,7 +74,7 @@ searxng: schema.#Stack & {
 						"CMD",
 						"/usr/local/searxng/.venv/bin/python",
 						"-c",
-						"import urllib.request; urllib.request.urlopen('http://localhost:\(D.port)/healthz')",
+						"import urllib.request; urllib.request.urlopen('http://localhost:\(cfg.app.ports.web.container)/healthz')",
 					]
 					interval:     "30s"
 					timeout:      "10s"
@@ -72,9 +83,9 @@ searxng: schema.#Stack & {
 				}
 			}
 			cache: {
-				image:   "docker.io/valkey/valkey:\(D.cacheVersion)"
+				image:   "docker.io/valkey/valkey:\(cfg.cache.version)"
 				command: ["valkey-server", "--save", "300", "1", "--save", "60", "1000", "--loglevel", "warning"]
-				expose:  [D.cachePort]
+				expose:  [cfg.cache.ports.valkey.container]
 				volumes: ["\(S.volumes.cache_data.#ID):/data"]
 				healthcheck: {
 					test:     ["CMD", "valkey-cli", "ping"]

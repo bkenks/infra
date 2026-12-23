@@ -12,18 +12,30 @@ pterodactylWings: schema.#Stack & {
 	// Based on github.com/pterodactyl/wings docker-compose.example.yml.
 	let D = self
 
-	host:     "wings.\(cmn.domains.ktbCloud.root)"
-	version:  "v1.13.6"
-	tz:       "America/New_York"
-	sftpPort: 2022
-	// The port Wings listens on comes from api.port in config.yml, which the
-	// panel generates from the node's "Daemon Port". Behind Pangolin that
-	// field has to be 443 (what browsers and the panel dial), so Wings
-	// listens on 443 in the container, in plain http, and the generated
-	// config.yml needs no hand edits.
-	apiPort: 443
-	// Loopback only: reached by the bare-metal Pangolin site on this host.
-	apiHostPort: 18443
+	const: {"pterodactyl-wings": _}
+
+	cfg: {
+		wings: {
+			version: "v1.13.6"
+			ports: {
+				sftp: container: "2022"
+				// The port Wings listens on comes from api.port in config.yml, which the
+				// panel generates from the node's "Daemon Port". Behind Pangolin that
+				// field has to be 443 (what browsers and the panel dial), so Wings
+				// listens on 443 in the container, in plain http, and the generated
+				// config.yml needs no hand edits.
+				api: {
+					container: "443"
+					host:      "18443"
+					// Loopback only: reached by the bare-metal Pangolin site on this host.
+					host_ip: lib.#Loopback
+				}
+			}
+		}
+	}
+
+	host: "wings.\(cmn.domains.ktbCloud.root)"
+	tz:   "America/New_York"
 
 	// Ports game servers may be given as allocations in the panel. Each one
 	// is a raw TCP and a raw UDP pangolin resource, reached by players at
@@ -53,10 +65,10 @@ pterodactylWings: schema.#Stack & {
 
 	compose: {
 		let C = self
-		name: "pterodactyl-wings"
+		name: const."pterodactyl-wings"
 
 		services: wings: {
-			image:          "ghcr.io/pterodactyl/wings:\(D.version)"
+			image:          "ghcr.io/pterodactyl/wings:\(cfg.wings.version)"
 			container_name: C.name
 			tty:            true
 			environment: {
@@ -66,8 +78,8 @@ pterodactylWings: schema.#Stack & {
 				WINGS_USERNAME: "pterodactyl"
 			}
 			ports: [
-				"\(lib.#Loopback):\(D.apiHostPort):\(D.apiPort)",
-				"\(D.sftpPort):\(D.sftpPort)",
+				cfg.wings.ports.api.ref.short,
+				cfg.wings.ports.sftp.ref.short,
 			]
 			volumes: [
 				lib.#Compose.volumes.docker_sock,
@@ -86,7 +98,7 @@ pterodactylWings: schema.#Stack & {
 				"pangolin.public-resources.pterodactyl-wings.policy=no-auth-us",
 				"pangolin.public-resources.pterodactyl-wings.targets[0].method=http",
 				"pangolin.public-resources.pterodactyl-wings.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.pterodactyl-wings.targets[0].port=\(D.apiHostPort)",
+				"pangolin.public-resources.pterodactyl-wings.targets[0].port=\(cfg.wings.ports.api.host)",
 				for p in D.gamePorts for proto in ["tcp", "udp"] for kv in [
 					"name=Game \(p)/\(proto)",
 					"mode=\(proto)",

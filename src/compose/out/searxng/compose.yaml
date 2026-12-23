@@ -34,7 +34,7 @@ services:
     ports:
       - "8888:8080"
     expose:
-      - 8080
+      - "8080"
   cache:
     container_name: searxng-cache
     restart: unless-stopped
@@ -63,7 +63,7 @@ services:
         - ping
       timeout: 5s
     expose:
-      - 6379
+      - "6379"
 volumes:
   app_config:
     name: searxng-app_config

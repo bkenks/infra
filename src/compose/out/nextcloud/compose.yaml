@@ -50,7 +50,7 @@ services:
     ports:
       - "127.0.0.1:18101:8080"
     expose:
-      - 8080
+      - "8080"
 volumes:
   app_data:
     name: nextcloud_aio_mastercontainer

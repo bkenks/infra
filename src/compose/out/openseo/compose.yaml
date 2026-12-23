@@ -36,7 +36,7 @@ services:
     ports:
       - "3001:3001"
     expose:
-      - 3001
+      - "3001"
 volumes:
   app_data:
     name: openseo-app_data

@@ -30,7 +30,7 @@ services:
     ports:
       - "6767:6767"
     expose:
-      - 6767
+      - "6767"
   seeder:
     container_name: stream-seeder
     restart: on-failure:3
@@ -126,7 +126,7 @@ services:
     ports:
       - "9696:9696"
     expose:
-      - 9696
+      - "9696"
   movies:
     container_name: stream-movies
     restart: unless-stopped
@@ -156,7 +156,7 @@ services:
     ports:
       - "7878:7878"
     expose:
-      - 7878
+      - "7878"
   downloader:
     container_name: stream-downloader
     restart: unless-stopped
@@ -186,7 +186,7 @@ services:
     ports:
       - "8080:8080"
     expose:
-      - 8080
+      - "8080"
   requests:
     container_name: stream-requests
     restart: unless-stopped
@@ -202,7 +202,7 @@ services:
     ports:
       - "5055:5055"
     expose:
-      - 5055
+      - "5055"
   tv:
     container_name: stream-tv
     restart: unless-stopped
@@ -232,4 +232,4 @@ services:
     ports:
       - "8989:8989"
     expose:
-      - 8989
+      - "8989"

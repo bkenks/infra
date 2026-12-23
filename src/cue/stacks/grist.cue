@@ -8,90 +8,107 @@ import (
 
 grist: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	host:         "grist.\(cmn.domains.ktbCloud.root)"
-	port:         8484
-	cachePort:    6379
-	dbPort:       5432
-	version:      "1.7"
-	dbVersion:    "16"
-	cacheVersion: "8"
-	opItem:       "grist"
+	const: {grist: _}
+	secrets: {
+		GRIST_SESSION_SECRET:         _
+		GRIST_DEFAULT_EMAIL:          _
+		POSTGRES_PASSWORD:            _
+		GRIST_OIDC_IDP_CLIENT_ID:     _
+		GRIST_OIDC_IDP_CLIENT_SECRET: _
+	}
 
-	_scr: D.fnox.secrets
+	cfg: {
+		app: {
+			version: "1.7"
+			ports: web: container: "8484"
+		}
+		cache: {
+			version: "8"
+			ports: redis: container: "6379"
+		}
+		db: {
+			version: "16"
+			ports: postgres: container: "5432"
+		}
+	}
+
+	host: "grist.\(cmn.domains.ktbCloud.root)"
 
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                       D.fnox.providers.onepassword.#ID
-			GRIST_SESSION_SECRET: value:         "\(D.opItem)/SESSION_SECRET"
-			GRIST_DEFAULT_EMAIL: value:          "\(D.opItem)/DEFAULT_EMAIL"
-			POSTGRES_PASSWORD: value:            "\(D.opItem)/POSTGRES_PASSWORD"
-			GRIST_OIDC_IDP_CLIENT_ID: value:     "\(D.opItem)/OIDC_CLIENT_ID"
-			GRIST_OIDC_IDP_CLIENT_SECRET: value: "\(D.opItem)/OIDC_CLIENT_SECRET"
+			let rootDir = const.grist + "/"
+			[_]: provider:                                 fnox.providers.onepassword.#ID
+			(scr.GRIST_SESSION_SECRET.#ID): value:         rootDir + "SESSION_SECRET"
+			(scr.GRIST_DEFAULT_EMAIL.#ID): value:          rootDir + "DEFAULT_EMAIL"
+			(scr.POSTGRES_PASSWORD.#ID): value:            rootDir + scr.POSTGRES_PASSWORD.#ID
+			(scr.GRIST_OIDC_IDP_CLIENT_ID.#ID): value:     rootDir + "OIDC_CLIENT_ID"
+			(scr.GRIST_OIDC_IDP_CLIENT_SECRET.#ID): value: rootDir + "OIDC_CLIENT_SECRET"
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "grist"
+		name: const.grist
 
 		volumes: {
 			for svcVol in ["app_data", "cache_data", "db_data"] {
-				(svcVol): name: "grist-\(svcVol)"
+				(svcVol): name: const.grist + "-\(svcVol)"
 			}
 		}
 
 		services: {
 			app: {
 				mem_limit: "1g"
-				image:     "docker.io/gristlabs/grist:\(D.version)"
+				image:     "docker.io/gristlabs/grist:\(cfg.app.version)"
 				depends_on: {
 					cache: condition: "service_healthy"
 					db: condition:    "service_healthy"
 				}
 				environment: {
-					REDIS_URL:             "redis://\(S.services.cache.container_name):\(D.cachePort)"
+					REDIS_URL:             "redis://\(S.services.cache.container_name):\(cfg.cache.ports.redis.container)"
 					APP_HOME_URL:          "https://\(D.host)"
 					GRIST_FORCE_LOGIN:     "true"
 					GRIST_SERVER_EDITION:  "full"
 					GRIST_MCP_ENABLED:     "true"
 					TYPEORM_TYPE:          "postgres"
 					TYPEORM_HOST:          S.services.db.container_name
-					TYPEORM_PORT:          "\(D.dbPort)"
+					TYPEORM_PORT:          cfg.db.ports.postgres.container
 					TYPEORM_DATABASE:      S.name
 					TYPEORM_USERNAME:      S.name
-					TYPEORM_PASSWORD:      "${\(_scr.POSTGRES_PASSWORD.#ID):?err}"
+					TYPEORM_PASSWORD:      scr.POSTGRES_PASSWORD.compose.err
 					GRIST_OIDC_IDP_ISSUER: "https://id.\(cmn.domains.ktbCloud.root)"
 					GRIST_OIDC_IDP_SCOPES: "openid email profile groups"
 
-					(_scr.GRIST_SESSION_SECRET.#ID):         "${\(_scr.GRIST_SESSION_SECRET.#ID):?err}"
-					(_scr.GRIST_DEFAULT_EMAIL.#ID):          "${\(_scr.GRIST_DEFAULT_EMAIL.#ID):?err}"
-					(_scr.GRIST_OIDC_IDP_CLIENT_ID.#ID):     "${\(_scr.GRIST_OIDC_IDP_CLIENT_ID.#ID):?err}"
-					(_scr.GRIST_OIDC_IDP_CLIENT_SECRET.#ID): "${\(_scr.GRIST_OIDC_IDP_CLIENT_SECRET.#ID):?err}"
+					(scr.GRIST_SESSION_SECRET.#ID):         scr.GRIST_SESSION_SECRET.compose.err
+					(scr.GRIST_DEFAULT_EMAIL.#ID):          scr.GRIST_DEFAULT_EMAIL.compose.err
+					(scr.GRIST_OIDC_IDP_CLIENT_ID.#ID):     scr.GRIST_OIDC_IDP_CLIENT_ID.compose.err
+					(scr.GRIST_OIDC_IDP_CLIENT_SECRET.#ID): scr.GRIST_OIDC_IDP_CLIENT_SECRET.compose.err
 				}
-				expose:      [D.port]
-				ports:       ["\(D.port):\(D.port)"]
+				expose:      [cfg.app.ports.web.container]
+				ports:       [cfg.app.ports.web.ref.short]
 				volumes:     ["\(S.volumes.app_data.#ID):/persist"]
-				healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: D.port, #path: "/status"}
+				healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/status"}
 			}
 			cache: {
-				image: "docker.io/library/redis:\(D.cacheVersion)"
+				image: "docker.io/library/redis:\(cfg.cache.version)"
 
-				expose:      [D.cachePort]
+				expose:      [cfg.cache.ports.redis.container]
 				volumes:     ["\(S.volumes.cache_data.#ID):/data"]
 				healthcheck: lib.#Compose.services.healthcheck.redis_ping
 			}
 			db: {
-				image: "docker.io/library/postgres:\(D.dbVersion)"
+				image: "docker.io/library/postgres:\(cfg.db.version)"
 
 				environment: {
-					POSTGRES_USER:                S.name
-					POSTGRES_DB:                  S.name
-					(_scr.POSTGRES_PASSWORD.#ID): "${\(_scr.POSTGRES_PASSWORD.#ID):?err}"
+					POSTGRES_USER:               S.name
+					POSTGRES_DB:                 S.name
+					(scr.POSTGRES_PASSWORD.#ID): scr.POSTGRES_PASSWORD.compose.err
 				}
-				expose:      [D.dbPort]
+				expose:      [cfg.db.ports.postgres.container]
 				volumes:     ["\(S.volumes.db_data.#ID):/var/lib/postgresql/data"]
 				networks:    ["default"]
 				healthcheck: lib.#Compose.services.healthcheck.pg_ready & {#user: S.name}

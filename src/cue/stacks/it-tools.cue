@@ -7,17 +7,24 @@ import (
 )
 
 itTools: schema.#Stack & {
-	let D = self
+	const: {"it-tools": _}
 
-	app_version:   "latest"
-	app_port_host: "18001"
+	cfg: {
+		app: {
+			version: "latest"
+			ports: web: {
+				container: "80"
+				host:      "18001"
+			}
+		}
+	}
 
 	compose: {
-		name: "it-tools"
+		name: const."it-tools"
 
 		services: app: {
-			image: "corentinth/it-tools:\(D.app_version)"
-			ports: ["\(app_port_host):80"]
+			image: "corentinth/it-tools:\(cfg.app.version)"
+			ports: [cfg.app.ports.web.ref.short]
 			labels: [
 				"pangolin.public-resources.it-tools.name=IT Tools",
 				"pangolin.public-resources.it-tools.mode=http",
@@ -25,10 +32,10 @@ itTools: schema.#Stack & {
 				"pangolin.public-resources.it-tools.policy=auth-pocket-id-us",
 				"pangolin.public-resources.it-tools.targets[0].method=http",
 				"pangolin.public-resources.it-tools.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.it-tools.targets[0].port=\(app_port_host)",
+				"pangolin.public-resources.it-tools.targets[0].port=\(cfg.app.ports.web.host)",
 				"pangolin.public-resources.it-tools.targets[0].healthcheck.enabled=true",
 				"pangolin.public-resources.it-tools.targets[0].healthcheck.hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.it-tools.targets[0].healthcheck.port=\(app_port_host)",
+				"pangolin.public-resources.it-tools.targets[0].healthcheck.port=\(cfg.app.ports.web.host)",
 				"pangolin.public-resources.it-tools.targets[0].healthcheck.path=/",
 				"pangolin.public-resources.it-tools.targets[0].healthcheck.scheme=http",
 			]

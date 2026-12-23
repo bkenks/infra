@@ -1,14 +1,14 @@
 package lib
 
-#Const: {
-	name: string
-	compose: {
-		err: "${\(name):?err}"
-		opt: "${\(name):-}"
-	}
+#AssignIDs: [_]~(ID,_): {
+	#ID: ID
+	...
 }
 
 #Compose: {
+	secrets: {
+		path: "/run/secrets"
+	}
 	services: {
 		restart: {
 			no:          "no"
@@ -32,7 +32,7 @@ package lib
 			}
 			// httpGet curls #path on #port; for images that ship curl.
 			http_get: {
-				#port:        int
+				#port:        int | string
 				#path:        *"/" | string
 				test:         ["CMD-SHELL", "curl -fsS http://localhost:\(#port)\(#path) || exit 1"]
 				interval:     "30s"
@@ -42,7 +42,7 @@ package lib
 			}
 			// nodeFetch fetches #path on #port; for Node images without curl.
 			node_fetch: {
-				#port: int
+				#port: int | string
 				#path: *"/" | string
 				test: [
 					"CMD",

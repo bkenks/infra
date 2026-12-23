@@ -1,6 +1,8 @@
 package stacks
 
 import (
+	"strconv"
+
 	cmn "github.com/bkenks/infra/common"
 	"github.com/bkenks/infra/lib"
 	"github.com/bkenks/infra/schema"
@@ -8,8 +10,44 @@ import (
 
 monitoring: schema.#Stack & {
 	let D = self
+	let scr = D.secrets
 
-	// Each component's settings; the bare names are shadowed by the services
+	const: {monitoring: _, grafana: _}
+	secrets: {
+		GF_SECURITY_ADMIN_PASSWORD:          _
+		GF_AUTH_GENERIC_OAUTH_CLIENT_ID:     _
+		GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: _
+	}
+
+	cfg: {
+		loki: {
+			version: "3.7.11"
+			ports: web: {
+				container: "3100"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+		prometheus: {
+			version: "v3.16.0"
+			ports: web: {
+				container: "9090"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+		grafana: {
+			version: "13.4.0"
+			ports: web: {
+				container: "3000"
+				host:      "18300"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+	}
+
+	// Each component's other settings; the bare names are shadowed by the services
 	// below.
 	let L = D.loki
 	let P = D.prometheus
@@ -34,11 +72,9 @@ monitoring: schema.#Stack & {
 	// The image is distroless (no shell, no `-health` flag), so there is no
 	// healthcheck.
 	loki: {
-		version: "3.7.11"
-		port:    3100
 		// Pangolin private resource (host mode) the fleet's Alloy pushes to.
 		alias:   "loki.\(cmn.domains.ktbInternal.root)"
-		pushURL: "http://\(alias):\(port)/loki/api/v1/push"
+		pushURL: "http://\(alias):\(cfg.loki.ports.web.container)/loki/api/v1/push"
 		// 90 days, as hours: Loki durations don't take a `d` unit.
 		retention: "2160h"
 		dataPath:  "/loki"
@@ -50,11 +86,9 @@ monitoring: schema.#Stack & {
 	// Pangolin private resource (role Server) the site on blip forwards to
 	// the loopback port, like Loki.
 	prometheus: {
-		version: "v3.16.0"
-		port:    9090
 		// Pangolin private resource (host mode) the fleet's Alloy writes to.
 		alias:          "prometheus.\(cmn.domains.ktbInternal.root)"
-		remoteWriteURL: "http://\(alias):\(port)/api/v1/write"
+		remoteWriteURL: "http://\(alias):\(cfg.prometheus.ports.web.container)/api/v1/write"
 		retention:      "90d"
 		// How late a sample may arrive and still be stored: as long as Alloy's
 		// remote-write WAL keeps unsent samples (max_keepalive_time, 8h), so a
@@ -76,34 +110,28 @@ monitoring: schema.#Stack & {
 	// (.vendir/grafana-dashboards); the containers dashboard is
 	// `files.dashboardContainers`.
 	grafana: {
-		host:    "grafana.\(cmn.domains.ktbCloud.root)"
-		idp:     "https://id.\(cmn.domains.ktbCloud.root)"
-		version: "13.4.0"
-		port:    3000
-		// Loopback only: reached by the bare-metal Pangolin site on this host.
-		hostPort:   18300
-		opItem:     "grafana"
+		host:       "grafana.\(cmn.domains.ktbCloud.root)"
+		idp:        "https://id.\(cmn.domains.ktbCloud.root)"
 		adminGroup: "grafana_admins"
 		// Where provisioned dashboard files are mounted.
 		dashboardsPath: "/etc/grafana/dashboards"
 	}
 
-	_scr: D.fnox.secrets
-
 	fnox: {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                              D.fnox.providers.onepassword.#ID
-			GF_SECURITY_ADMIN_PASSWORD: value:          "\(G.opItem)/ADMIN_PASSWORD"
-			GF_AUTH_GENERIC_OAUTH_CLIENT_ID: value:     "\(G.opItem)/OIDC_CLIENT_ID"
-			GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: value: "\(G.opItem)/OIDC_CLIENT_SECRET"
+			let rootDir = const.grafana + "/"
+			[_]: provider:                                        fnox.providers.onepassword.#ID
+			(scr.GF_SECURITY_ADMIN_PASSWORD.#ID): value:          rootDir + "ADMIN_PASSWORD"
+			(scr.GF_AUTH_GENERIC_OAUTH_CLIENT_ID.#ID): value:     rootDir + "OIDC_CLIENT_ID"
+			(scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET.#ID): value: rootDir + "OIDC_CLIENT_SECRET"
 		}
 	}
 
 	compose: {
 		let S = self
-		name: "monitoring"
+		name: const.monitoring
 
 		// Named as when each component was its own stack, so the existing
 		// data volumes carry over.
@@ -115,11 +143,10 @@ monitoring: schema.#Stack & {
 
 		services: loki: {
 			mem_limit: "2g"
-			image:     "docker.io/grafana/loki:\(L.version)"
+			image:     "docker.io/grafana/loki:\(cfg.loki.version)"
 			command:   ["-config.file=/etc/loki/config.yaml"]
-			expose:    [L.port]
-			// Loopback only: reached by the bare-metal Pangolin site on this host.
-			ports: ["\(lib.#Loopback):\(L.port):\(L.port)"]
+			expose:    [cfg.loki.ports.web.container]
+			ports:     [cfg.loki.ports.web.ref.short]
 			volumes: [
 				"\(S.volumes.loki_data.#ID):\(L.dataPath)",
 				"./\(D.files.lokiConfig.filename).\(D.files.lokiConfig.format):/etc/loki/config.yaml:ro",
@@ -132,7 +159,7 @@ monitoring: schema.#Stack & {
 				// A one-port range: Pangolin turns all-digit label values into
 				// numbers, which fail its port-range string check and drop the
 				// whole resource without an error on the site.
-				"pangolin.private-resources.loki.tcp-ports": "\(L.port)-\(L.port)"
+				"pangolin.private-resources.loki.tcp-ports": "\(cfg.loki.ports.web.container)-\(cfg.loki.ports.web.container)"
 				"pangolin.private-resources.loki.roles[0]":  "Server"
 			}
 		}
@@ -140,22 +167,21 @@ monitoring: schema.#Stack & {
 		services: prometheus: {
 			// ~20-30k active series from six hosts, plus the out-of-order window.
 			mem_limit: "2g"
-			image:     "docker.io/prom/prometheus:\(P.version)"
+			image:     "docker.io/prom/prometheus:\(cfg.prometheus.version)"
 			command: [
 				"--config.file=/etc/prometheus/prometheus.yml",
 				"--storage.tsdb.path=\(P.dataPath)",
 				"--web.enable-remote-write-receiver",
 			]
-			expose: [P.port]
-			// Loopback only: reached by the bare-metal Pangolin site on this host.
-			ports: ["\(lib.#Loopback):\(P.port):\(P.port)"]
+			expose: [cfg.prometheus.ports.web.container]
+			ports:  [cfg.prometheus.ports.web.ref.short]
 			volumes: [
 				"\(S.volumes.prometheus_data.#ID):\(P.dataPath)",
 				"./\(D.files.prometheusConfig.filename).\(D.files.prometheusConfig.format):/etc/prometheus/prometheus.yml:ro",
 			]
 			// The image is busybox-based: wget, no curl.
 			healthcheck: {
-				test:         ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:\(P.port)/-/healthy"]
+				test:         ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:\(cfg.prometheus.ports.web.container)/-/healthy"]
 				interval:     "30s"
 				timeout:      "10s"
 				retries:      5
@@ -169,14 +195,14 @@ monitoring: schema.#Stack & {
 				// A one-port range: Pangolin turns all-digit label values into
 				// numbers, which fail its port-range string check and drop the
 				// whole resource without an error on the site.
-				"pangolin.private-resources.prometheus.tcp-ports": "\(P.port)-\(P.port)"
+				"pangolin.private-resources.prometheus.tcp-ports": "\(cfg.prometheus.ports.web.container)-\(cfg.prometheus.ports.web.container)"
 				"pangolin.private-resources.prometheus.roles[0]":  "Server"
 			}
 		}
 
 		services: grafana: {
 			mem_limit: "1g"
-			image:     "docker.io/grafana/grafana:\(G.version)"
+			image:     "docker.io/grafana/grafana:\(cfg.grafana.version)"
 			environment: {
 				GF_SERVER_ROOT_URL:             "https://\(G.host)"
 				GF_ANALYTICS_REPORTING_ENABLED: "false"
@@ -201,12 +227,12 @@ monitoring: schema.#Stack & {
 				GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT:      "true"
 				GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: "true"
 
-				(_scr.GF_SECURITY_ADMIN_PASSWORD.#ID):          "${\(_scr.GF_SECURITY_ADMIN_PASSWORD.#ID):?err}"
-				(_scr.GF_AUTH_GENERIC_OAUTH_CLIENT_ID.#ID):     "${\(_scr.GF_AUTH_GENERIC_OAUTH_CLIENT_ID.#ID):?err}"
-				(_scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET.#ID): "${\(_scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET.#ID):?err}"
+				(scr.GF_SECURITY_ADMIN_PASSWORD.#ID):          scr.GF_SECURITY_ADMIN_PASSWORD.compose.err
+				(scr.GF_AUTH_GENERIC_OAUTH_CLIENT_ID.#ID):     scr.GF_AUTH_GENERIC_OAUTH_CLIENT_ID.compose.err
+				(scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET.#ID): scr.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET.compose.err
 			}
-			expose: [G.port]
-			ports:  ["\(lib.#Loopback):\(G.hostPort):\(G.port)"]
+			expose: [cfg.grafana.ports.web.container]
+			ports:  [cfg.grafana.ports.web.ref.short]
 			volumes: [
 				"\(S.volumes.grafana_data.#ID):/var/lib/grafana",
 				"./\(D.files.datasources.filename).\(D.files.datasources.format):/etc/grafana/provisioning/datasources/repo.yaml:ro",
@@ -214,7 +240,7 @@ monitoring: schema.#Stack & {
 				"./\(D.assets.nodeExporterDashboard.target):\(G.dashboardsPath)/node-exporter-full.json:ro",
 				"./\(D.files.dashboardContainers.filename).\(D.files.dashboardContainers.format):\(G.dashboardsPath)/containers.json:ro",
 			]
-			healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: G.port, #path: "/api/health"}
+			healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.grafana.ports.web.container, #path: "/api/health"}
 			labels: [
 				"pangolin.public-resources.grafana.name=Grafana",
 				"pangolin.public-resources.grafana.mode=http",
@@ -222,10 +248,10 @@ monitoring: schema.#Stack & {
 				"pangolin.public-resources.grafana.policy=\(cmn.pangolin.policies.auth_pocket_id_us)",
 				"pangolin.public-resources.grafana.targets[0].method=http",
 				"pangolin.public-resources.grafana.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.grafana.targets[0].port=\(G.hostPort)",
+				"pangolin.public-resources.grafana.targets[0].port=\(cfg.grafana.ports.web.host)",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.enabled=true",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.port=\(G.hostPort)",
+				"pangolin.public-resources.grafana.targets[0].healthcheck.port=\(cfg.grafana.ports.web.host)",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.path=/api/health",
 				"pangolin.public-resources.grafana.targets[0].healthcheck.scheme=http",
 			]
@@ -246,7 +272,7 @@ monitoring: schema.#Stack & {
 			auth_enabled: false
 
 			server: {
-				http_listen_port: L.port
+				http_listen_port: strconv.Atoi(cfg.loki.ports.web.container)
 				log_level:        "warn"
 			}
 
@@ -313,15 +339,15 @@ monitoring: schema.#Stack & {
 			scrape_configs: [
 				{
 					job_name:       "prometheus"
-					static_configs: [{targets: ["localhost:\(P.port)"]}]
+					static_configs: [{targets: ["localhost:\(cfg.prometheus.ports.web.container)"]}]
 				},
 				{
 					job_name:       "loki"
-					static_configs: [{targets: ["\(D.compose.services.loki.container_name):\(L.port)"]}]
+					static_configs: [{targets: ["\(D.compose.services.loki.container_name):\(cfg.loki.ports.web.container)"]}]
 				},
 				{
 					job_name:       "grafana"
-					static_configs: [{targets: ["\(D.compose.services.grafana.container_name):\(G.port)"]}]
+					static_configs: [{targets: ["\(D.compose.services.grafana.container_name):\(cfg.grafana.ports.web.container)"]}]
 				},
 			]
 		}
@@ -337,7 +363,7 @@ monitoring: schema.#Stack & {
 				uid:       "loki"
 				type:      "loki"
 				access:    "proxy"
-				url:       "http://\(D.compose.services.loki.container_name):\(L.port)"
+				url:       "http://\(D.compose.services.loki.container_name):\(cfg.loki.ports.web.container)"
 				isDefault: true
 				editable:  false
 				// Loki's /drilldown-limits endpoint demands a tenant even with
@@ -353,7 +379,7 @@ monitoring: schema.#Stack & {
 				uid:      "prometheus"
 				type:     "prometheus"
 				access:   "proxy"
-				url:      "http://\(D.compose.services.prometheus.container_name):\(P.port)"
+				url:      "http://\(D.compose.services.prometheus.container_name):\(cfg.prometheus.ports.web.container)"
 				editable: false
 				jsonData: {
 					httpMethod:     "POST"

@@ -10,16 +10,26 @@ nextcloud: schema.#Stack & {
 	// Based on github.com/nextcloud/all-in-one compose.yaml and reverse-proxy.md.
 	let D = self
 
+	const: {nextcloud: _}
+
+	cfg: {
+		app: {
+			// Upstream only publishes `latest` and `beta`. The mastercontainer
+			// updates itself and every container it runs from the AIO interface,
+			// so pinning here would fight that.
+			version: "latest"
+			// AIO interface: self-signed https, setup/updates/backups only.
+			ports: aio: {
+				container: "8080"
+				host:      "18101"
+				// Loopback only: reached by the bare-metal Pangolin site on this host.
+				host_ip: lib.#Loopback
+			}
+		}
+	}
+
 	host:     "nc.\(cmn.domains.ktbCloud.root)"
 	aioAlias: "nc-aio.\(cmn.domains.ktbInternal.root)"
-	// Upstream only publishes `latest` and `beta`. The mastercontainer
-	// updates itself and every container it runs from the AIO interface,
-	// so pinning here would fight that.
-	version: "latest"
-	// AIO interface: self-signed https, setup/updates/backups only.
-	aioPort: 8080
-	// Loopback only: reached by the bare-metal Pangolin site on this host.
-	aioHostPort: 18101
 	// Port the AIO-spawned apache container listens on and publishes on
 	// loopback itself (APACHE_IP_BINDING). Loopback only: reached by the
 	// bare-metal Pangolin site on this host.
@@ -56,13 +66,13 @@ nextcloud: schema.#Stack & {
 
 	compose: {
 		let S = self
-		name: "nextcloud"
+		name: const.nextcloud
 
 		// Upstream: don't rename, AIO's backups and restores depend on it.
 		volumes: app_data: name: "nextcloud_aio_mastercontainer"
 
 		services: app: {
-			image: "ghcr.io/nextcloud-releases/all-in-one:\(D.version)"
+			image: "ghcr.io/nextcloud-releases/all-in-one:\(cfg.app.version)"
 			// Upstream: don't rename, the mastercontainer's self-update
 			// looks itself up by this name.
 			container_name: "nextcloud-aio-mastercontainer"
@@ -75,8 +85,8 @@ nextcloud: schema.#Stack & {
 				NEXTCLOUD_UPLOAD_LIMIT: D.uploadLimit
 				TALK_PORT:              "\(D.talkPort)"
 			}
-			expose: [D.aioPort]
-			ports:  ["\(lib.#Loopback):\(D.aioHostPort):\(D.aioPort)"]
+			expose: [cfg.app.ports.aio.container]
+			ports:  [cfg.app.ports.aio.ref.short]
 			volumes: [
 				"\(S.volumes.app_data.#ID):/mnt/docker-aio-config",
 				"/var/run/docker.sock:/var/run/docker.sock:ro",
@@ -110,7 +120,7 @@ nextcloud: schema.#Stack & {
 				"pangolin.private-resources.nextcloud-aio.destination=\(lib.#Loopback)",
 				"pangolin.private-resources.nextcloud-aio.alias=\(D.aioAlias)",
 				// A one-port range: see platform.loki.cue.
-				"pangolin.private-resources.nextcloud-aio.tcp-ports=\(D.aioHostPort)-\(D.aioHostPort)",
+				"pangolin.private-resources.nextcloud-aio.tcp-ports=\(cfg.app.ports.aio.host)-\(cfg.app.ports.aio.host)",
 			]
 		}
 	}

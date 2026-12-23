@@ -8,12 +8,19 @@ import (
 resticRepo: schema.#Stack & {
 	let STK = self
 
+	const: {"restic-repo": _}
+
 	// ── CONFIG ──────────────────────
-	app_version: "0.15.0"
-	ports: {
-		internal: 8000
-		external: 18000
+	cfg: {
+		app: {
+			version: "0.15.0"
+			ports: web: {
+				container: "8000"
+				host:      "18000"
+			}
+		}
 	}
+
 	mounts: {
 		nas_restic_repos: "\(cmn.dirs.nas.volume.primary)/restic-repos"
 		nas_config_dir:   "\(cmn.dirs.nas.volume.primary)/docker/restic-repo/config"
@@ -21,11 +28,11 @@ resticRepo: schema.#Stack & {
 
 	// ── COMPOSE ──────────────────────
 	compose: {
-		name: "restic-repo"
+		name: const."restic-repo"
 
 		services: app: {
-			image: "docker.io/restic/rest-server:\(app_version)"
-			ports: ["\(STK.ports.external):\(STK.ports.internal)"]
+			image: "docker.io/restic/rest-server:\(cfg.app.version)"
+			ports: [cfg.app.ports.web.ref.short]
 			volumes: [
 				"\(STK.mounts.nas_restic_repos):/data",
 				"\(STK.mounts.nas_config_dir)/.htpasswd:/data/.htpasswd", // in secrets manager, manually placed
