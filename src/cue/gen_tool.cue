@@ -7,6 +7,8 @@ import (
 	"path"
 	"tool/exec"
 	"tool/file"
+
+	"github.com/bkenks/infra/export"
 )
 
 // Run from the module root (src/cue): `cue cmd gen`.
@@ -14,15 +16,23 @@ import (
 // Writes every stack to src/compose/out/<compose.name>/: compose.yaml,
 // fnox.toml when the stack has secrets, one file per `files` and
 // `templates` entry, and a copy of each `assets` entry.
+//
+// Writes the machines to src/ansible/inventory/hosts.gen.yml.
 
 // Relative to the directory cue runs in.
 let Out = "../compose/out"
+let Inventory = "../ansible/inventory/hosts.gen.yml"
 let Header = "# GENERATED from CUE — DO NOT EDIT.\n"
 
 command: gen: {
 	// out/ holds only generated stacks; wipe it so stacks and files
 	// removed from CUE are pruned.
 	clean: file.RemoveAll & {path: Out}
+
+	inventory: file.Create & {
+		filename: Inventory
+		contents: Header + yaml.Marshal(export.ansible)
+	}
 
 	stack: {
 		for key, s in stacks {
