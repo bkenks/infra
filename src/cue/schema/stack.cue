@@ -52,7 +52,8 @@ package schema
 	}
 
 	// Data files: contents is marshalled as `format` and written to
-	// <filename>.<format>.
+	// <filename>.<format>, which may include a subdirectory. YAML tags
+	// come from a field attribute: `key: "v" @yaml(,tag="!env")`.
 	files?: {...}
 
 	// Text files written as they are to <filename>, which may include a

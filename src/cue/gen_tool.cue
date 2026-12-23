@@ -50,16 +50,25 @@ command: gen: {
 
 				if s.files != _|_ {
 					for id, f in s.files {
-						"file_\(id)": file.Create & {
-							$after:   mkdir
-							filename: path.Join([Dir, "\(f.filename).\(f.format)"])
-							// JSON has no comments, so it carries no header.
-							// An unknown format fails here: add it to the list.
-							contents: [
-								if f.format == "yaml" || f.format == "yml" {Header + yaml.Marshal(f.contents)},
-								if f.format == "toml" {Header + toml.Marshal(f.contents)},
-								if f.format == "json" {json.Indent(json.Marshal(f.contents), "", "  ") + "\n"},
-							][0]
+						let File = path.Join([Dir, "\(f.filename).\(f.format)"])
+						let FileDir = path.Dir(File)
+
+						"file_\(id)": {
+							dir: file.MkdirAll & {
+								$after: mkdir
+								path:   FileDir
+							}
+							write: file.Create & {
+								$after:   dir
+								filename: File
+								// JSON has no comments, so it carries no header.
+								// An unknown format fails here: add it to the list.
+								contents: [
+									if f.format == "yaml" || f.format == "yml" {Header + yaml.Marshal(f.contents)},
+									if f.format == "toml" {Header + toml.Marshal(f.contents)},
+									if f.format == "json" {json.Indent(json.Marshal(f.contents), "", "  ") + "\n"},
+								][0]
+							}
 						}
 					}
 				}

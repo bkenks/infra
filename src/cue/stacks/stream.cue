@@ -1,5 +1,3 @@
-@extern(embed)
-
 package stacks
 
 import (
@@ -46,21 +44,117 @@ stream: schema.#Stack & {
 		(D._scr.SONARR_API_KEY.#ID): "${\(D._scr.SONARR_API_KEY.#ID):?err}"
 	}
 
-	// Both configs read the API keys through YAML tags (!env, !ENV), which
-	// CUE's YAML can't carry, so they stay text files and pass through as
-	// they are.
-	_configarr:  string @embed(file=configs/stream/configarr/config.yml, type=text)
-	_decluttarr: string @embed(file=configs/stream/decluttarr/config.yaml, type=text)
-
 	// Each lands in its own directory, mounted whole as the app's config dir.
-	templates: {
+	// base_url uses the compose service name on the default network; the API
+	// keys are read from the container environment through a YAML tag.
+	files: {
+		let S = D.compose.services
+		let SonarrURL = "http://\(S.tv.#ID):\(D.sonarrPort)"
+		let RadarrURL = "http://\(S.movies.#ID):\(D.radarrPort)"
+
+		// Syncs the TRaSH-guide quality definitions, quality profiles and
+		// custom formats into Sonarr and Radarr on every deploy. It leaves
+		// indexers, download clients, root folders and media alone.
+		// Docs: https://configarr.de/docs/configuration/config-file/
+		// Template names: https://recyclarr.dev/wiki/
 		configarr: {
-			filename: "configarr/config.yml"
-			contents: _configarr
+			filename: "configarr/config"
+			format:   "yml"
+			contents: {
+				telemetry: false
+
+				sonarr: series: {
+					base_url: SonarrURL
+					api_key:  D._scr.SONARR_API_KEY.#ID @yaml(,tag="!env")
+					quality_definition: type: "series"
+					// TRaSH 1080p WEB profile and its custom formats. Swap the
+					// two web-1080p templates for web-2160p to move to 4K.
+					include: [
+						{template: "sonarr-quality-definition-series"},
+						{template: "sonarr-v4-quality-profile-web-1080p"},
+						{template: "sonarr-v4-custom-formats-web-1080p"},
+					]
+				}
+
+				radarr: movies: {
+					base_url: RadarrURL
+					api_key:  D._scr.RADARR_API_KEY.#ID @yaml(,tag="!env")
+					quality_definition: type: "movie"
+					// TRaSH HD Bluray + WEB profile (1080p) and its custom
+					// formats. Swap for the uhd-bluray-web templates to move to 4K.
+					include: [
+						{template: "radarr-quality-definition-movie"},
+						{template: "radarr-quality-profile-hd-bluray-web"},
+						{template: "radarr-custom-formats-hd-bluray-web"},
+					]
+				}
+			}
 		}
+
+		// Every `timer` minutes, scans each *arr queue and removes downloads
+		// that failed, stalled, slowed or were orphaned, blocklists them and
+		// triggers a fresh search.
+		// Docs: https://github.com/manimatter/decluttarr (V2 config.yaml)
+		//
+		// The stack downloads over usenet (SABnzbd), so there is no
+		// download_clients block and no torrent-only jobs; removals reach
+		// SABnzbd through the *arr API.
 		decluttarr: {
-			filename: "decluttarr/config.yaml"
-			contents: _decluttarr
+			filename: "decluttarr/config"
+			format:   "yaml"
+			contents: {
+				general: {
+					log_level: "INFO"
+					// true makes it a dry run.
+					test_run: false
+					// Minutes between queue scans.
+					timer: 10
+				}
+
+				// A download is removed after max_strikes consecutive scans
+				// flag it (strikes x timer = 30 min here).
+				job_defaults: {
+					max_strikes:               3
+					min_days_between_searches: 7
+					max_concurrent_searches:   3
+				}
+
+				// A null job runs with its defaults.
+				jobs: {
+					// Downloads SABnzbd reported as failed.
+					remove_failed_downloads: null
+					// Downloaded, but the *arr could not import it. The patterns
+					// are the benign import blocks worth clearing automatically.
+					remove_failed_imports: message_patterns: [
+						"Not a Custom Format upgrade for existing*",
+						"Not an upgrade for existing*",
+						"*Found potentially dangerous file with extension*",
+						"Invalid video file*",
+						"No files found are eligible for import*",
+						"One or more episodes expected in this release were not imported or missing from the release",
+					]
+					// Queue item whose files have gone missing on disk.
+					remove_missing_files: null
+					// Download of a movie or series deleted since it was grabbed.
+					remove_orphans: null
+					// No progress, no connections.
+					remove_stalled: null
+					// Repeatedly slow. Without qBittorrent the speed comes from
+					// the *arr apps; 100 KB/s sustained across strikes is dead.
+					remove_slow: min_speed: 100
+				}
+
+				instances: {
+					sonarr: [{
+						base_url: SonarrURL
+						api_key:  D._scr.SONARR_API_KEY.#ID @yaml(,tag="!ENV")
+					}]
+					radarr: [{
+						base_url: RadarrURL
+						api_key:  D._scr.RADARR_API_KEY.#ID @yaml(,tag="!ENV")
+					}]
+				}
+			}
 		}
 	}
 
@@ -104,7 +198,7 @@ stream: schema.#Stack & {
 				image:       "ghcr.io/raydak-labs/configarr:\(D.configarrVersion)"
 				environment: D.lsioEnv & D.arrApiKeys
 				volumes: [
-					"./\(path.Dir(D.templates.configarr.filename)):/app/config:ro",
+					"./\(path.Dir(D.files.configarr.filename)):/app/config:ro",
 					"\(D.bindRoot)/configarr/repos:/app/repos",
 				]
 				depends_on: _arrsHealthy
@@ -113,7 +207,7 @@ stream: schema.#Stack & {
 			janitor: {
 				image:       "ghcr.io/manimatter/decluttarr:\(D.decluttarrVersion)"
 				environment: D.lsioEnv & D.arrApiKeys
-				volumes:     ["./\(path.Dir(D.templates.decluttarr.filename)):/app/config:ro"]
+				volumes:     ["./\(path.Dir(D.files.decluttarr.filename)):/app/config:ro"]
 				depends_on:  _arrsHealthy
 			}
 			media: {
