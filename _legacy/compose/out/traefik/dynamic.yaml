@@ -1,5 +1,0 @@
-# GENERATED from CUE — DO NOT EDIT.
-tls:
-  options:
-    default:
-      minVersion: VersionTLS12

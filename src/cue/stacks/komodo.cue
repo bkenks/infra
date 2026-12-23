@@ -19,7 +19,7 @@ komodo: schema.#Stack & {
 	bindDir: _bm + "/dcm"
 
 	// Deploy orchestrator core. Deployed by Ansible
-	// (ops/automation/playbooks/50_platform.yml), not by Komodo itself.
+	// (src/ansible/playbooks/50_platform.yml), not by Komodo itself.
 
 	_scr: D.fnox.secrets
 

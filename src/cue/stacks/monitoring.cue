@@ -73,7 +73,7 @@ monitoring: schema.#Stack & {
 	//
 	// Data sources (Loki, Prometheus) and dashboards are provisioned
 	// read-only from `files`. Node Exporter Full is vendored
-	// (ops/services/vendor/grafana-dashboards); the containers dashboard is
+	// (.vendir/grafana-dashboards); the containers dashboard is
 	// `files.dashboardContainers`.
 	grafana: {
 		host:    "grafana.\(cmn.domains.ktbCloud.root)"
@@ -453,7 +453,7 @@ monitoring: schema.#Stack & {
 		contents: {
 			uid:           "containers"
 			title:         "Containers"
-			description:   "Generated from model/services/platform.grafana.cue. Do not edit; changes in the UI are not saved."
+			description:   "Generated from src/cue/stacks/monitoring.cue. Do not edit; changes in the UI are not saved."
 			tags:          ["docker", "cadvisor"]
 			editable:      false
 			schemaVersion: 41

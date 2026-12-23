@@ -1,10 +1,10 @@
-# Handwritten copy of ../vendor/frappe/images/layered/Containerfile
+# Handwritten copy of .vendir/frappe/images/layered/Containerfile
 # (frappe_docker v4.0.1). The only difference: apps.json is copied from the
 # build context instead of mounted as a BuildKit secret, because the shared
 # docker-publish workflow cannot pass secrets. Diff the two files after a
 # vendir bump and carry over any upstream changes.
 #
-# Build context: ops/services
+# Build context: the repo root
 
 ARG FRAPPE_BRANCH=version-16
 ARG FRAPPE_IMAGE_PREFIX=frappe
@@ -15,7 +15,7 @@ ARG FRAPPE_BRANCH=version-16
 ARG FRAPPE_PATH=https://github.com/frappe/frappe
 ARG CACHE_BUST=""
 
-COPY --chown=frappe:0 frappe/apps.json /opt/frappe/apps.json
+COPY --chown=frappe:0 src/compose/frappe/apps.json /opt/frappe/apps.json
 
 USER frappe
 
@@ -56,10 +56,10 @@ VOLUME [ \
 
 USER root
 # This entrypoint script link build assets of the image to the mounted sites volume at container initialization
-COPY vendor/frappe/resources/core/main-entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY .vendir/frappe/resources/core/main-entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 755 /usr/local/bin/entrypoint.sh
 
-COPY vendor/frappe/resources/core/start.sh /usr/local/bin/start.sh
+COPY .vendir/frappe/resources/core/start.sh /usr/local/bin/start.sh
 RUN chmod 755 /usr/local/bin/start.sh
 
 USER frappe

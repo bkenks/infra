@@ -1,6 +1,6 @@
 ---
 docker_syncthing__container: syncthing
-# Must match STGUIADDRESS in the rendered compose (model/services/platform.syncthing.cue).
+# Must match STGUIADDRESS in the rendered compose (src/cue/stacks/syncthing.cue).
 docker_syncthing__api: http://127.0.0.1:8384
 docker_syncthing__headers:
   X-API-Key: "{{ docker_syncthing__apikey.stdout }}"

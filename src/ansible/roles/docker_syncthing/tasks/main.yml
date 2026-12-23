@@ -16,7 +16,7 @@
     docker_stack_files__repo: "{{ docker_syncthing__repo }}"
     docker_stack_files__repo_version: "{{ docker_syncthing__repo_version }}"
     docker_stack_files__name: syncthing
-    docker_stack_files__repo_subdir: ops/services/out/syncthing
+    docker_stack_files__repo_subdir: src/compose/out/syncthing
 
 - name: Ensure Syncthing is running
   become: true

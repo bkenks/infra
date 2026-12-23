@@ -16,9 +16,9 @@ shellcheck             = "0.12"
 copier                 = "9.19.1"
 
 [vars]
-dir_stack_restic  = "{{config_root}}/ops/services/out/restic-repo"
+dir_stack_restic  = "{{config_root}}/src/compose/out/restic-repo"
 dir_cue_model     = "{{config_root}}/src/cue"
-dir_automation    = "{{config_root}}/ops/automation"
+dir_automation    = "{{config_root}}/src/ansible"
 dir_bootstrap     = "{{config_root}}/ops/bootstrap"
 dir_tmp           = "{{config_root}}/.tmp"
 dir_tmp_ssh       = "{{vars.dir_tmp}}/ssh"

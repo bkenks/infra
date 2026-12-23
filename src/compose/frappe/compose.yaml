@@ -4,10 +4,10 @@ name: frappe
 
 include:
   - path:
-      - ../vendor/frappe/compose.yaml
-      - ../vendor/frappe/overrides/compose.mariadb.yaml
-      - ../vendor/frappe/overrides/compose.redis.yaml
-      - ../vendor/frappe/overrides/compose.migrator.yaml
+      - ../../../.vendir/frappe/compose.yaml
+      - ../../../.vendir/frappe/overrides/compose.mariadb.yaml
+      - ../../../.vendir/frappe/overrides/compose.redis.yaml
+      - ../../../.vendir/frappe/overrides/compose.migrator.yaml
 
 services:
   frontend:

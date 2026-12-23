@@ -1,7 +1,7 @@
 {
   "uid": "containers",
   "title": "Containers",
-  "description": "Generated from model/services/platform.grafana.cue. Do not edit; changes in the UI are not saved.",
+  "description": "Generated from src/cue/stacks/monitoring.cue. Do not edit; changes in the UI are not saved.",
   "tags": [
     "docker",
     "cadvisor"
