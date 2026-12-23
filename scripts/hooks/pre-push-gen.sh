@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# pre-push: generate from CUE and, if the output changed, commit it and push
-# that commit instead. Git has already picked the commits for the running
-# push, so the new commit is pushed separately (hooks off) and the original
-# push is aborted. Expect git to print "failed to push some refs" afterwards.
+# pre-push: generate from CUE and, if any output differs from HEAD, commit it
+# and push that commit instead. Other uncommitted work is left alone. Git has
+# already picked the commits for the running push, so the new commit is pushed
+# separately (hooks off) and the original push is aborted. Expect git to print
+# "failed to push some refs" afterwards.
 #
 # Args: $1 = remote name. Stdin: git's pre-push ref lines.
 set -euo pipefail
 
 remote="$1"
-paths=(src/compose/out)
 
 # Ref lines: <local ref> <local sha> <remote ref> <remote sha>
 branch_ref=$(git symbolic-ref -q HEAD || true)
@@ -19,10 +19,38 @@ while read -r local_ref _ rref _; do
 	fi
 done
 
+marker=$(mktemp)
+trap 'rm -f "$marker"' EXIT
+missing_before=$(git ls-files --deleted)
+
 mise run cue:gen
 
-git add -A -- "${paths[@]}"
-if git diff --cached --quiet -- "${paths[@]}"; then
+# Paths can hold glob characters; match them as they are.
+export GIT_LITERAL_PATHSPECS=1
+
+# gen rewrites every output, so an uncommitted file is its output when it was
+# written after the marker. This also catches output from an earlier run that
+# was never committed.
+paths=()
+while IFS= read -r -d '' path; do
+	if [[ -e "$path" || -L "$path" ]]; then
+		[[ -n "$(find "$path" -prune -newer "$marker")" ]] || continue
+		git add -- "$path"
+	else
+		# gen wipes src/compose/out, so a file missing there is always its
+		# doing. Elsewhere, skip files that were already missing.
+		if [[ "$path" != src/compose/out/* ]] && grep -qxF -- "$path" <<<"$missing_before"; then
+			continue
+		fi
+		git rm -q --cached --ignore-unmatch -- "$path"
+	fi
+	paths+=("$path")
+done < <(
+	git diff --name-only --no-renames -z HEAD
+	git ls-files --others --exclude-standard -z
+)
+
+if [[ ${#paths[@]} -eq 0 ]]; then
 	exit 0
 fi
 
