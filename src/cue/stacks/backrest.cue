@@ -249,13 +249,15 @@ backrest: schema.#Stack & {
 		lib.#Fnox.InfraProvider
 
 		secrets: {
-			[_]: provider:                      fnox.providers.onepassword.#ID
-			(scr.B2_REPO_PASSWORD.#ID): value:  "ktb-backup-app/password"
-			(scr.B2_KEY_ID.#ID): value:         "ktb-backup-app/AWS_ACCESS_KEY_ID"
-			(scr.B2_KEY_SECRET.#ID): value:     "ktb-backup-app/AWS_SECRET_ACCESS_KEY"
-			(scr.NAS_REPO_PASSWORD.#ID): value: "restic-repo/password"
-			(scr.NAS_REST_USERNAME.#ID): value: "restic-repo/RESTIC_REST_USERNAME"
-			(scr.NAS_REST_PASSWORD.#ID): value: "restic-repo/RESTIC_REST_PASSWORD"
+			[_]: provider: fnox.providers.onepassword.#ID
+			// fnox takes a field inside a section only as a full op:// reference.
+			let NAS = "op://\(fnox.providers.onepassword.vault)/restic-repo"
+			(scr.B2_REPO_PASSWORD.#ID): value:  "b2.backrest.ktb-backup-app/credential"
+			(scr.B2_KEY_ID.#ID): value:         "backblaze.b2.backrest/username"
+			(scr.B2_KEY_SECRET.#ID): value:     "backblaze.b2.backrest/credential"
+			(scr.NAS_REPO_PASSWORD.#ID): value: "\(NAS)/Repo Encryption Passwords/\(D.repos.nas.repo.id)"
+			(scr.NAS_REST_USERNAME.#ID): value: "\(NAS)/Users/username"
+			(scr.NAS_REST_PASSWORD.#ID): value: "\(NAS)/Users/password"
 		}
 	}
 

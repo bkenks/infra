@@ -10,24 +10,24 @@ vault = 'infra'
 [secrets]
 [secrets.B2_KEY_ID]
 provider = 'onepassword'
-value = 'ktb-backup-app/AWS_ACCESS_KEY_ID'
+value = 'backblaze.b2.backrest/username'
 
 [secrets.B2_KEY_SECRET]
 provider = 'onepassword'
-value = 'ktb-backup-app/AWS_SECRET_ACCESS_KEY'
+value = 'backblaze.b2.backrest/credential'
 
 [secrets.B2_REPO_PASSWORD]
 provider = 'onepassword'
-value = 'ktb-backup-app/password'
+value = 'b2.backrest.ktb-backup-app/credential'
 
 [secrets.NAS_REPO_PASSWORD]
 provider = 'onepassword'
-value = 'restic-repo/password'
+value = 'op://infra/restic-repo/Repo Encryption Passwords/nas-000-04m-backup'
 
 [secrets.NAS_REST_PASSWORD]
 provider = 'onepassword'
-value = 'restic-repo/RESTIC_REST_PASSWORD'
+value = 'op://infra/restic-repo/Users/password'
 
 [secrets.NAS_REST_USERNAME]
 provider = 'onepassword'
-value = 'restic-repo/RESTIC_REST_USERNAME'
+value = 'op://infra/restic-repo/Users/username'
