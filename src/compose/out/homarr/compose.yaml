@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: America/New_York
-      BASE_URL: https://homarr.ktbinternal.com
+      BASE_URL: https://ktbcloud.com
       AUTH_PROVIDERS: credentials,oidc
       AUTH_OIDC_ISSUER: https://id.ktbcloud.com
       AUTH_OIDC_CLIENT_NAME: Pocket ID
@@ -15,13 +15,18 @@ services:
       AUTH_OIDC_CLIENT_SECRET: ${AUTH_OIDC_CLIENT_SECRET:?err}
     image: ghcr.io/homarr-labs/homarr:v2.17.1
     labels:
-      - pangolin.private-resources.homarr.name=Homarr
-      - pangolin.private-resources.homarr.mode=http
-      - pangolin.private-resources.homarr.destination=127.0.0.1
-      - pangolin.private-resources.homarr.destination-port=7575
-      - pangolin.private-resources.homarr.full-domain=homarr.ktbinternal.com
-      - pangolin.private-resources.homarr.ssl=true
-      - pangolin.private-resources.homarr.scheme=http
+      pangolin.public-resources.homarr.name: Homarr
+      pangolin.public-resources.homarr.mode: http
+      pangolin.public-resources.homarr.full-domain: ktbcloud.com
+      pangolin.public-resources.homarr.policy: auth-pocket-id-us
+      pangolin.public-resources.homarr.targets[0].healthcheck.enabled: true
+      pangolin.public-resources.homarr.targets[0].healthcheck.hostname: 127.0.0.1
+      pangolin.public-resources.homarr.targets[0].healthcheck.port: "7575"
+      pangolin.public-resources.homarr.targets[0].healthcheck.path: /api/health/live
+      pangolin.public-resources.homarr.targets[0].healthcheck.scheme: http
+      pangolin.public-resources.homarr.targets[0].method: http
+      pangolin.public-resources.homarr.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.homarr.targets[0].port: "7575"
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024

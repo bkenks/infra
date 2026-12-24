@@ -86,6 +86,37 @@ import cmn "github.com/bkenks/infra/common"
 					"pangolin.private-resources.\(#name).scheme":           #scheme
 					"pangolin.private-resources.\(#name).roles[0]":         #roles
 				}
+
+				// HTTP resource open to the internet, behind #policy. #port is
+				// the port on the host, where the Pangolin site runs.
+				public_resource: {
+					#name:        string
+					#displayName: *#name | string
+					#fullDomain:  *"\(#name).\(cmn.domains.ktbCloud.root)" | string
+					#policy:      *cmn.pangolin.policies.auth_pocket_id_us | or([for p in cmn.pangolin.policies {p}])
+					#hostname:    *"\(#Loopback)" | string
+					#port:        string
+					#scheme:      *"http" | string
+
+					// Set to have Pangolin check the target's health.
+					#healthPath?: string
+
+					let Res = "pangolin.public-resources.\(#name)"
+					"\(Res).name":                #displayName
+					"\(Res).mode":                "http"
+					"\(Res).full-domain":         #fullDomain
+					"\(Res).policy":              #policy
+					"\(Res).targets[0].method":   #scheme
+					"\(Res).targets[0].hostname": #hostname
+					"\(Res).targets[0].port":     #port
+					if #healthPath != _|_ {
+						"\(Res).targets[0].healthcheck.enabled":  true
+						"\(Res).targets[0].healthcheck.hostname": #hostname
+						"\(Res).targets[0].healthcheck.port":     #port
+						"\(Res).targets[0].healthcheck.path":     #healthPath
+						"\(Res).targets[0].healthcheck.scheme":   #scheme
+					}
+				}
 			}
 		}
 	}
