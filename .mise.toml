@@ -46,11 +46,14 @@ description = "Generate src/compose/out from CUE"
 dir         = "{{vars.dir_cue_model}}"
 run         = "cue cmd gen"
 
-[tasks."cue:test:export"]
-alias = "cte"
-usage = 'arg "<dir>" help="Directory to export to terminal"'
+[tasks."cue:eval"]
+alias = "ce"
+usage = '''
+arg "<dir>" help="Directory to export to terminal"
+arg "<exp>" help="Expression"
+'''
 dir   = "src/cue"
-run   = 'cue export --out yaml ./"${usage_dir}"'
+run   = 'cue eval --out yaml ./"${usage_dir}" -e "${usage_exp}"'
 
 # —————————————————————————————————————————————————
 [tasks."compose:push:restic-repo"]

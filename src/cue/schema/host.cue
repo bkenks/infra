@@ -3,11 +3,13 @@ package schema
 import "net"
 
 #Host: {
-	kuid: string
-	os:   #OS.#enum
-	kind: #Kind.#enum
-	arch: #Arch.#enum
-	fqdn: net.FQDN
+	kuid:       string
+	os:         #OS.#enum
+	kind:       #Kind.#enum
+	arch:       #Arch.#enum
+	fqdn:       net.FQDN
+	adminUser?: string
+	vars?:      {...}
 
 	roles?:    [...#Role.#enum]
 	site?:     #Site.#enum

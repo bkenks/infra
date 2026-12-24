@@ -3,6 +3,43 @@ source       = "."
 install_mise = true
 exclude      = ["node_modules", "target"]
 
+[bootstrap.groups.rootish]
+
+[bootstrap.users.rootish]
+group = "rootish"
+shell = "/bin/bash"
+
+[bootstrap.ssh.authorized_keys.rootish]
+key_files = ["ssh/infra.pub"]
+
+[bootstrap.files."/etc/sudoers.d/90-rootish"]
+content = "rootish ALL=(ALL) NOPASSWD:ALL\n"
+mode    = "0440"
+
+# [bootstrap.packages]
+# "apt:docker.io"         = "latest"
+# "apt:docker-compose-v2" = "latest"
+
+# [bootstrap.services.docker]
+# state = "running"
+# enabled = true
+
+[bootstrap.directories."/srv/docker/repos"]
+owner = "root"
+group = "root"
+mode  = "0755"
+
+[bootstrap.repos]
+"/srv/repos/infra" = { url = "git@github.com:bkenks/infra.git" }
+
 [tools]
 fnox                      = "1.54.0"
 "vfox:jdx/vfox-1password" = "2.43"
+
+[tasks."bootstrap:init"]
+usage = '''
+arg "<host>" help="host to bootstrap"
+'''
+run   = '''
+mise bootstrap remote "${usage_host}" --initial-user root
+'''
