@@ -7,7 +7,8 @@ import (
 
 [string]: {
 	let H = self
-	fqdn: "\(H.kuid).\(cmn.domains.ktbInternal.lan)"
+	fqdn:      "\(H.kuid).\(cmn.domains.ktbInternal.lan)"
+	adminUser: "rootish"
 }
 
 littlebuddy: schema.#Host & {

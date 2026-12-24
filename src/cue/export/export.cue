@@ -34,6 +34,7 @@ mise: bootstrap: remote: hosts: {
 	for n, h in inv {
 		(n): {
 			host: h.fqdn
+			user: h.adminUser
 			tags: [
 				if h.roles != _|_ for r in h.roles {"role_\(r)"},
 				"kind_\(h.kind)",
