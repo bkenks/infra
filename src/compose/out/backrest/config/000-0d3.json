@@ -1,0 +1,262 @@
+{
+  "instance": "000-0d3",
+  "auth": {
+    "disabled": true
+  },
+  "repos": [
+    {
+      "id": "blaze-b2-backup",
+      "uri": "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app",
+      "guid": "05191b946904718e28e21322fa785cd229df0ffe1d48f8be8ef2e644b8edc9df",
+      "password": "${B2_REPO_PASSWORD}",
+      "env": [
+        "AWS_ACCESS_KEY_ID=${B2_KEY_ID}",
+        "AWS_SECRET_ACCESS_KEY=${B2_KEY_SECRET}"
+      ],
+      "forgetPolicy": {
+        "schedule": {
+          "cron": "0 5 * * *",
+          "clock": "CLOCK_LOCAL"
+        },
+        "retention": {
+          "policyTimeBucketed": {
+            "daily": 7,
+            "weekly": 4,
+            "monthly": 3
+          }
+        }
+      },
+      "prunePolicy": {
+        "schedule": {
+          "maxFrequencyDays": 7,
+          "clock": "CLOCK_LAST_RUN_TIME"
+        },
+        "maxUnusedPercent": 10
+      },
+      "checkPolicy": {
+        "schedule": {
+          "maxFrequencyDays": 30,
+          "clock": "CLOCK_LAST_RUN_TIME"
+        },
+        "readDataSubsetPercent": 5
+      }
+    },
+    {
+      "id": "nas-000-04m-backup",
+      "uri": "rest:http://restic-repo.ktbinternal.com:18000/backup",
+      "guid": "4e9866f7d04bb1b57e4540c6217714c6af3da9eac0f4508f30c0c6ba1d563295",
+      "password": "${NAS_REPO_PASSWORD}",
+      "env": [
+        "RESTIC_REST_USERNAME=${NAS_REST_USERNAME}",
+        "RESTIC_REST_PASSWORD=${NAS_REST_PASSWORD}"
+      ],
+      "forgetPolicy": {
+        "schedule": {
+          "cron": "0 5 * * *",
+          "clock": "CLOCK_LOCAL"
+        },
+        "retention": {
+          "policyTimeBucketed": {
+            "daily": 7,
+            "weekly": 4,
+            "monthly": 3
+          }
+        }
+      },
+      "prunePolicy": {
+        "schedule": {
+          "maxFrequencyDays": 7,
+          "clock": "CLOCK_LAST_RUN_TIME"
+        },
+        "maxUnusedPercent": 10
+      },
+      "checkPolicy": {
+        "schedule": {
+          "maxFrequencyDays": 7,
+          "clock": "CLOCK_LAST_RUN_TIME"
+        },
+        "readDataSubsetPercent": 10
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "komodo-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/etc/komodo/keys",
+        "/etc/komodo/periphery.config.toml",
+        "/etc/komodo/ssl",
+        "/srv/docker/bind-mounts/dcm/komodo",
+        "/srv/docker/bind-mounts/dcm/mongo",
+        "/var/lib/docker/volumes/komodo-app_keys/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "komodo-app",
+              "komodo-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "komodo-app",
+              "komodo-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "komodo-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/etc/komodo/keys",
+        "/etc/komodo/periphery.config.toml",
+        "/etc/komodo/ssl",
+        "/srv/docker/bind-mounts/dcm/komodo",
+        "/srv/docker/bind-mounts/dcm/mongo",
+        "/var/lib/docker/volumes/komodo-app_keys/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "komodo-app",
+              "komodo-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "komodo-app",
+              "komodo-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "searxng-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/var/lib/docker/volumes/searxng-app_config/_data",
+        "/var/lib/docker/volumes/searxng-app_data/_data",
+        "/var/lib/docker/volumes/searxng-cache_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "searxng-app",
+              "searxng-cache"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "searxng-app",
+              "searxng-cache"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "searxng-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/var/lib/docker/volumes/searxng-app_config/_data",
+        "/var/lib/docker/volumes/searxng-app_data/_data",
+        "/var/lib/docker/volumes/searxng-cache_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "searxng-app",
+              "searxng-cache"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "searxng-app",
+              "searxng-cache"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    }
+  ]
+}

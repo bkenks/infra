@@ -1,0 +1,234 @@
+{
+  "instance": "000-03f",
+  "auth": {
+    "disabled": true
+  },
+  "repos": [
+    {
+      "id": "blaze-b2-backup",
+      "uri": "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app",
+      "guid": "05191b946904718e28e21322fa785cd229df0ffe1d48f8be8ef2e644b8edc9df",
+      "password": "${B2_REPO_PASSWORD}",
+      "env": [
+        "AWS_ACCESS_KEY_ID=${B2_KEY_ID}",
+        "AWS_SECRET_ACCESS_KEY=${B2_KEY_SECRET}"
+      ]
+    },
+    {
+      "id": "nas-000-04m-backup",
+      "uri": "rest:http://restic-repo.ktbinternal.com:18000/backup",
+      "guid": "4e9866f7d04bb1b57e4540c6217714c6af3da9eac0f4508f30c0c6ba1d563295",
+      "password": "${NAS_REPO_PASSWORD}",
+      "env": [
+        "RESTIC_REST_USERNAME=${NAS_REST_USERNAME}",
+        "RESTIC_REST_PASSWORD=${NAS_REST_PASSWORD}"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "frigate-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/srv/docker/bind-mounts/apps/frigate/config"
+      ],
+      "excludes": [
+        "/srv/docker/bind-mounts/apps/frigate/config/model_cache"
+      ],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "frigate-app"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "frigate-app"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "frigate-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/srv/docker/bind-mounts/apps/frigate/config"
+      ],
+      "excludes": [
+        "/srv/docker/bind-mounts/apps/frigate/config/model_cache"
+      ],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "frigate-app"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "frigate-app"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stream-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/srv/docker/bind-mounts/stream"
+      ],
+      "excludes": [
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Cache",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Logs",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Crash Reports",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Codecs",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Drivers"
+      ],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "stream-subtitles",
+              "stream-seeder",
+              "stream-janitor",
+              "stream-media",
+              "stream-indexer",
+              "stream-movies",
+              "stream-downloader",
+              "stream-requests",
+              "stream-tv"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "stream-subtitles",
+              "stream-seeder",
+              "stream-janitor",
+              "stream-media",
+              "stream-indexer",
+              "stream-movies",
+              "stream-downloader",
+              "stream-requests",
+              "stream-tv"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stream-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/srv/docker/bind-mounts/stream"
+      ],
+      "excludes": [
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Cache",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Logs",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Crash Reports",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Codecs",
+        "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Drivers"
+      ],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "stream-subtitles",
+              "stream-seeder",
+              "stream-janitor",
+              "stream-media",
+              "stream-indexer",
+              "stream-movies",
+              "stream-downloader",
+              "stream-requests",
+              "stream-tv"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "stream-subtitles",
+              "stream-seeder",
+              "stream-janitor",
+              "stream-media",
+              "stream-indexer",
+              "stream-movies",
+              "stream-downloader",
+              "stream-requests",
+              "stream-tv"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "instance": "000-0hq",
+  "auth": {
+    "disabled": true
+  },
+  "repos": [
+    {
+      "id": "blaze-b2-backup",
+      "uri": "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app",
+      "guid": "05191b946904718e28e21322fa785cd229df0ffe1d48f8be8ef2e644b8edc9df",
+      "password": "${B2_REPO_PASSWORD}",
+      "env": [
+        "AWS_ACCESS_KEY_ID=${B2_KEY_ID}",
+        "AWS_SECRET_ACCESS_KEY=${B2_KEY_SECRET}"
+      ]
+    },
+    {
+      "id": "nas-000-04m-backup",
+      "uri": "rest:http://restic-repo.ktbinternal.com:18000/backup",
+      "guid": "4e9866f7d04bb1b57e4540c6217714c6af3da9eac0f4508f30c0c6ba1d563295",
+      "password": "${NAS_REPO_PASSWORD}",
+      "env": [
+        "RESTIC_REST_USERNAME=${NAS_REST_USERNAME}",
+        "RESTIC_REST_PASSWORD=${NAS_REST_PASSWORD}"
+      ]
+    }
+  ],
+  "plans": []
+}

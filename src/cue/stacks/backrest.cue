@@ -1,30 +1,268 @@
 package stacks
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"list"
+
 	cmn "github.com/bkenks/infra/common"
 	"github.com/bkenks/infra/lib"
+	"github.com/bkenks/infra/machines"
 	"github.com/bkenks/infra/schema"
 )
 
 backrest: schema.#Stack & {
-	const: {backrest: _}
+	let D = self
+	let scr = D.secrets
 
-	// Backs up the containers of the host it runs on: discovers them through
-	// the docker socket and reads their volumes and bind mounts in place.
-	// https://garethgeorge.github.io/backrest/docs/docker-backups
+	const: {backrest: _}
+	secrets: {
+		B2_REPO_PASSWORD:  _
+		B2_KEY_ID:         _
+		B2_KEY_SECRET:     _
+		NAS_REPO_PASSWORD: _
+		NAS_REST_USERNAME: _
+		NAS_REST_PASSWORD: _
+	}
+
+	// Backs up the containers of the host it runs on; one instance per host.
+	// The same stack is deployed everywhere: a container on the host's
+	// network has the host's kuid as its hostname, and starts with
+	// config/<kuid>.json.
 	//
-	// Repos, plans, auth and the instance ID are set in the UI.
+	// That file is the whole Backrest config (repos, plans, auth), so the UI
+	// is read-only for config. Change it here and deploy.
+	// https://github.com/garethgeorge/backrest/blob/v1.15.1/docs/src/cookbooks/declarative-config.md
 
 	cfg: {
 		app: {
 			version: "v1.15.1"
-			// No login until the first-run setup is done, so loopback only.
+			// The UI has no login, so it listens on the host's loopback only.
 			ports: web: {
 				container: "9898"
 				host_ip:   lib.#Loopback
 			}
 		}
 	}
+
+	tz:        "America/New_York"
+	configDir: "/etc/backrest"
+
+	// ── PLANS ────────────────────────
+
+	// What to back up on each host, keyed by kuid. Each entry becomes one
+	// plan per repo, named <stack>-<repo suffix>.
+	apps: {
+		[string]: [...#App]
+
+		(machines.bill.kuid): [
+			{#stack: actualBudget},
+			{#stack: docuseal},
+			{#stack: grist},
+			{#stack: openseo},
+			{
+				#stack: paperless
+				#paths: ["\(paperless.bindDir)/consume", "\(paperless.bindDir)/export"]
+			},
+		]
+
+		(machines.paiki.kuid): [
+			{
+				#stack:    frigate
+				#paths:    ["\(frigate.bindDir)/config"]
+				#excludes: ["\(frigate.bindDir)/config/model_cache"]
+			},
+			{
+				#stack: stream
+				#paths: [stream.bindRoot]
+				let Plex = "\(stream.bindRoot)/plex/config/Library/Application Support/Plex Media Server"
+				#excludes: [for d in ["Cache", "Logs", "Crash Reports", "Codecs", "Drivers"] {"\(Plex)/\(d)"}]
+			},
+		]
+
+		(machines.blip.kuid): [
+			{
+				#stack: komodo
+				#paths: [
+					"\(D.komodoDir)/keys",
+					"\(D.komodoDir)/periphery.config.toml",
+					"\(D.komodoDir)/ssl",
+					"\(komodo.bindDir)/komodo",
+					"\(komodo.bindDir)/mongo",
+				]
+			},
+			{#stack: searxng},
+		]
+
+		(machines.pango.kuid): [
+			{
+				#stack:    pangolin
+				#paths:    [pangolin.configDir]
+				#excludes: ["\(pangolin.configDir)/traefik/logs", "\(pangolin.configDir)/logs"]
+
+				// proxy runs in tunnel's network, so tunnel starts before it.
+				#stopLast: ["tunnel", "app"]
+
+				// The NAS is reached through pangolin, so it stays up.
+				#live: ["nas"]
+			},
+			{#stack: pocketId},
+		]
+	}
+
+	#App: {
+		#stack: _
+
+		// Backed up along with every named volume of the stack.
+		#paths:    [...string]
+		#excludes: [...string]
+
+		// Services stopped after the others, in this order. They start
+		// again in reverse, so the last one comes up first.
+		#stopLast: *[for n in ["cache", "db"] if Svcs[n] != _|_ {n}] | [...string]
+
+		// Repos whose backup leaves the containers running.
+		#live: [...or([for k, _ in D.repos {k}])]
+
+		name: #stack.compose.name
+
+		let Svcs = #stack.compose.services
+		paths: list.Concat([
+			#paths,
+			[if #stack.compose.volumes != _|_ for _, v in #stack.compose.volumes {
+				"\(D.volumesDir)/\(v.name)/_data"
+			}],
+		])
+		excludes: #excludes
+		live:     #live
+		containers: list.Concat([
+			[for n, s in Svcs if !list.Contains(#stopLast, n) {s.container_name}],
+			[for n in #stopLast {Svcs[n].container_name}],
+		])
+	}
+
+	// ── REPOS ────────────────────────
+
+	// Every host writes to both repos. Only this one forgets, prunes and
+	// checks them, for all hosts: those lock the repo.
+	maintainer: machines.blip.kuid
+
+	retention: policyTimeBucketed: {daily: 7, weekly: 4, monthly: 3}
+
+	// Keyed by the suffix of the plan names. guid is the id of the existing
+	// restic repo, so a wrong uri fails instead of starting a new one.
+	repos: {
+		b2: {
+			cron: "0 3 * * *"
+			repo: {
+				id:       "blaze-b2-backup"
+				uri:      "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app"
+				guid:     "05191b946904718e28e21322fa785cd229df0ffe1d48f8be8ef2e644b8edc9df"
+				password: "${\(scr.B2_REPO_PASSWORD.#ID)}"
+				env: [
+					"AWS_ACCESS_KEY_ID=${\(scr.B2_KEY_ID.#ID)}",
+					"AWS_SECRET_ACCESS_KEY=${\(scr.B2_KEY_SECRET.#ID)}",
+				]
+			}
+			check: {everyDays: 30, percent: 5}
+		}
+		nas: {
+			cron: "0 2 * * *"
+			repo: {
+				id:       "nas-000-04m-backup"
+				uri:      "rest:http://restic-repo.\(cmn.domains.ktbInternal.root):\(resticRepo.cfg.app.ports.web.host)/backup"
+				guid:     "4e9866f7d04bb1b57e4540c6217714c6af3da9eac0f4508f30c0c6ba1d563295"
+				password: "${\(scr.NAS_REPO_PASSWORD.#ID)}"
+				env: [
+					"RESTIC_REST_USERNAME=${\(scr.NAS_REST_USERNAME.#ID)}",
+					"RESTIC_REST_PASSWORD=${\(scr.NAS_REST_PASSWORD.#ID)}",
+				]
+			}
+			check: {everyDays: 7, percent: 10}
+		}
+	}
+
+	// ── CONFIG ───────────────────────
+
+	files: {
+		for _, h in machines {
+			(h.kuid): {
+				filename: "config/\(h.kuid)"
+				format:   "json"
+				contents: {
+					instance: h.kuid
+					auth: disabled: true
+
+					"repos": [for _, r in D.repos {
+						r.repo
+						if h.kuid == D.maintainer {
+							forgetPolicy: {
+								schedule:    {cron: "0 5 * * *", clock: "CLOCK_LOCAL"}
+								"retention": D.retention
+							}
+							prunePolicy: {
+								schedule:         {maxFrequencyDays: 7, clock: "CLOCK_LAST_RUN_TIME"}
+								maxUnusedPercent: 10
+							}
+							checkPolicy: {
+								schedule:              {maxFrequencyDays: r.check.everyDays, clock: "CLOCK_LAST_RUN_TIME"}
+								readDataSubsetPercent: r.check.percent
+							}
+						}
+					}]
+
+					// No retention here: the maintainer's forget covers it.
+					plans: [
+						if D.apps[h.kuid] != _|_ for a in D.apps[h.kuid] for suffix, r in D.repos {
+							id:       "\(a.name)-\(suffix)"
+							repo:     r.repo.id
+							paths:    a.paths
+							excludes: a.excludes
+							schedule: {cron: r.cron, clock: "CLOCK_LOCAL"}
+							if !list.Contains(a.live, suffix) {
+								hooks: [{
+									conditions: ["CONDITION_SNAPSHOT_START"]
+									onError:    "ON_ERROR_CANCEL"
+									actionDocker: {
+										action:             "ACTION_STOP"
+										containers:         a.containers
+										stopTimeoutSeconds: 60
+									}
+								}, {
+									conditions: ["CONDITION_SNAPSHOT_END"]
+									actionDocker: {
+										action:              "ACTION_START"
+										containers:          a.containers
+										onlyRestoreAffected: true
+									}
+								}]
+							}
+						},
+					]
+				}
+			}
+		}
+	}
+
+	fnox: {
+		lib.#Fnox.InfraProvider
+
+		secrets: {
+			[_]: provider:                      fnox.providers.onepassword.#ID
+			(scr.B2_REPO_PASSWORD.#ID): value:  "ktb-backup-app/password"
+			(scr.B2_KEY_ID.#ID): value:         "ktb-backup-app/AWS_ACCESS_KEY_ID"
+			(scr.B2_KEY_SECRET.#ID): value:     "ktb-backup-app/AWS_SECRET_ACCESS_KEY"
+			(scr.NAS_REPO_PASSWORD.#ID): value: "restic-repo/password"
+			(scr.NAS_REST_USERNAME.#ID): value: "restic-repo/RESTIC_REST_USERNAME"
+			(scr.NAS_REST_PASSWORD.#ID): value: "restic-repo/RESTIC_REST_PASSWORD"
+		}
+	}
+
+	// ── COMPOSE ──────────────────────
+
+	volumesDir: "/var/lib/docker/volumes"
+	komodoDir:  "/etc/komodo"
 
 	compose: {
 		let S = self
@@ -40,25 +278,35 @@ backrest: schema.#Stack & {
 			// restic holds the repo index in memory.
 			mem_limit: "2g"
 			image:     "ghcr.io/garethgeorge/backrest:\(cfg.app.version)"
-			hostname:  const.backrest
+			// For the kuid as hostname, and because the NAS repo's alias
+			// resolves only through the host's resolver.
+			network_mode: "host"
+			command:      ["sh", "-c", "exec /backrest --external-config \(D.configDir)/$$(hostname).json"]
 			environment: {
+				BACKREST_PORT:   "\(cfg.app.ports.web.host_ip):\(cfg.app.ports.web.container)"
 				BACKREST_DATA:   "/data"
-				BACKREST_CONFIG: "/config/config.json"
+				BACKREST_CONFIG: "/config/config.json" // runtime state only
 				XDG_CACHE_HOME:  "/cache"
 				TMPDIR:          "/tmp"
+				TZ:              D.tz
+				for s in scr {(s.#ID): s.compose.err}
 			}
-			ports: [cfg.app.ports.web.ref.short]
 			volumes: [
 				"\(S.volumes.app_data.#ID):/data",
 				"\(S.volumes.app_config.#ID):/config",
 				"\(S.volumes.app_cache.#ID):/cache",
 				"\(S.volumes.app_tmp.#ID):/tmp",
-				// Drop `:ro` to use the Docker stop/pause hooks.
-				"\(lib.#Compose.volumes.docker_sock):ro",
-				// Same paths as on the host, so discovered mounts resolve.
-				"/var/lib/docker/volumes:/var/lib/docker/volumes:ro",
+				"./config:\(D.configDir):ro",
+				// The hooks stop and start containers, so it is read-write.
+				lib.#Compose.volumes.docker_sock,
+				// Same paths as on the host, so the plans can use host paths.
+				"\(D.volumesDir):\(D.volumesDir):ro",
 				"\(cmn.dirs.host.share):\(cmn.dirs.host.share):ro",
+				"\(D.komodoDir):\(D.komodoDir):ro",
 			]
+			// Backrest reads its config at startup, and compose doesn't see
+			// changes inside a mount. This recreates the container for them.
+			labels: "backrest.config-sha256": hex.Encode(sha256.Sum256(json.Marshal(D.files)))
 			healthcheck: lib.#Compose.services.healthcheck.http_get & {
 				#port: cfg.app.ports.web.container
 				#path: "/healthz"

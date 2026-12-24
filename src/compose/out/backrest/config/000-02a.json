@@ -1,0 +1,464 @@
+{
+  "instance": "000-02a",
+  "auth": {
+    "disabled": true
+  },
+  "repos": [
+    {
+      "id": "blaze-b2-backup",
+      "uri": "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app",
+      "guid": "05191b946904718e28e21322fa785cd229df0ffe1d48f8be8ef2e644b8edc9df",
+      "password": "${B2_REPO_PASSWORD}",
+      "env": [
+        "AWS_ACCESS_KEY_ID=${B2_KEY_ID}",
+        "AWS_SECRET_ACCESS_KEY=${B2_KEY_SECRET}"
+      ]
+    },
+    {
+      "id": "nas-000-04m-backup",
+      "uri": "rest:http://restic-repo.ktbinternal.com:18000/backup",
+      "guid": "4e9866f7d04bb1b57e4540c6217714c6af3da9eac0f4508f30c0c6ba1d563295",
+      "password": "${NAS_REPO_PASSWORD}",
+      "env": [
+        "RESTIC_REST_USERNAME=${NAS_REST_USERNAME}",
+        "RESTIC_REST_PASSWORD=${NAS_REST_PASSWORD}"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "actual-budget-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/var/lib/docker/volumes/actual-budget-app_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "actual-budget-app"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "actual-budget-app"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "actual-budget-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/var/lib/docker/volumes/actual-budget-app_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "actual-budget-app"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "actual-budget-app"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "docuseal-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/var/lib/docker/volumes/docuseal-app_data/_data",
+        "/var/lib/docker/volumes/postgres-db_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "docuseal-app",
+              "docuseal-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "docuseal-app",
+              "docuseal-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "docuseal-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/var/lib/docker/volumes/docuseal-app_data/_data",
+        "/var/lib/docker/volumes/postgres-db_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "docuseal-app",
+              "docuseal-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "docuseal-app",
+              "docuseal-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "grist-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/var/lib/docker/volumes/grist-app_data/_data",
+        "/var/lib/docker/volumes/grist-cache_data/_data",
+        "/var/lib/docker/volumes/grist-db_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "grist-app",
+              "grist-cache",
+              "grist-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "grist-app",
+              "grist-cache",
+              "grist-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "grist-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/var/lib/docker/volumes/grist-app_data/_data",
+        "/var/lib/docker/volumes/grist-cache_data/_data",
+        "/var/lib/docker/volumes/grist-db_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "grist-app",
+              "grist-cache",
+              "grist-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "grist-app",
+              "grist-cache",
+              "grist-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "openseo-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/var/lib/docker/volumes/openseo-app_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "openseo-app"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "openseo-app"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "openseo-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/var/lib/docker/volumes/openseo-app_data/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "openseo-app"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "openseo-app"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "paperless-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/srv/docker/bind-mounts/apps/paperless/consume",
+        "/srv/docker/bind-mounts/apps/paperless/export",
+        "/var/lib/docker/volumes/paperless-cache_data/_data",
+        "/var/lib/docker/volumes/paperless-db_data/_data",
+        "/var/lib/docker/volumes/paperless-app_data/_data",
+        "/var/lib/docker/volumes/paperless-app_media/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "paperless-converter",
+              "paperless-parser",
+              "paperless-app",
+              "paperless-cache",
+              "paperless-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "paperless-converter",
+              "paperless-parser",
+              "paperless-app",
+              "paperless-cache",
+              "paperless-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "paperless-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/srv/docker/bind-mounts/apps/paperless/consume",
+        "/srv/docker/bind-mounts/apps/paperless/export",
+        "/var/lib/docker/volumes/paperless-cache_data/_data",
+        "/var/lib/docker/volumes/paperless-db_data/_data",
+        "/var/lib/docker/volumes/paperless-app_data/_data",
+        "/var/lib/docker/volumes/paperless-app_media/_data"
+      ],
+      "excludes": [],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionDocker": {
+            "action": "ACTION_STOP",
+            "containers": [
+              "paperless-converter",
+              "paperless-parser",
+              "paperless-app",
+              "paperless-cache",
+              "paperless-db"
+            ],
+            "stopTimeoutSeconds": 60
+          }
+        },
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_END"
+          ],
+          "actionDocker": {
+            "action": "ACTION_START",
+            "containers": [
+              "paperless-converter",
+              "paperless-parser",
+              "paperless-app",
+              "paperless-cache",
+              "paperless-db"
+            ],
+            "onlyRestoreAffected": true
+          }
+        }
+      ]
+    }
+  ]
+}
