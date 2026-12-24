@@ -91,24 +91,24 @@ pterodactylWings: schema.#Stack & {
 				"/run/wings:/run/wings",
 				"/etc/ssl/certs:/etc/ssl/certs:ro",
 			]
-			labels: [
-				"pangolin.public-resources.pterodactyl-wings.name=Pterodactyl Wings",
-				"pangolin.public-resources.pterodactyl-wings.mode=http",
-				"pangolin.public-resources.pterodactyl-wings.full-domain=\(D.host)",
-				"pangolin.public-resources.pterodactyl-wings.policy=no-auth-us",
-				"pangolin.public-resources.pterodactyl-wings.targets[0].method=http",
-				"pangolin.public-resources.pterodactyl-wings.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.pterodactyl-wings.targets[0].port=\(cfg.wings.ports.api.host)",
-				for p in D.gamePorts for proto in ["tcp", "udp"] for kv in [
-					"name=Game \(p)/\(proto)",
-					"mode=\(proto)",
-					"proxy-port=\(p)",
-					"targets[0].hostname=\(lib.#Loopback)",
-					"targets[0].port=\(p)",
-				] {
-					"pangolin.public-resources.game-\(proto)-\(p).\(kv)"
-				},
-			]
+			labels: {
+				lib.#Compose.services.labels.pangolin.public_resource...
+				#name:        const."pterodactyl-wings"
+				#displayName: "Pterodactyl Wings"
+				#fullDomain:  D.host
+				#policy:      cmn.pangolin.policies.no_auth_us
+				#port:        cfg.wings.ports.api.host
+
+				// Raw TCP and UDP, which public_resource (HTTP only) doesn't cover.
+				for p in D.gamePorts for proto in ["tcp", "udp"] {
+					let Res = "pangolin.public-resources.game-\(proto)-\(p)"
+					"\(Res).name":                "Game \(p)/\(proto)"
+					"\(Res).mode":                proto
+					"\(Res).proxy-port":          "\(p)"
+					"\(Res).targets[0].hostname": lib.#Loopback
+					"\(Res).targets[0].port":     "\(p)"
+				}
+			}
 		}
 	}
 }

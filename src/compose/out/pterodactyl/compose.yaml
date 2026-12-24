@@ -38,13 +38,13 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:?err}
     image: ghcr.io/pterodactyl/panel:v1.15.3
     labels:
-      - pangolin.public-resources.pterodactyl.name=Pterodactyl
-      - pangolin.public-resources.pterodactyl.mode=http
-      - pangolin.public-resources.pterodactyl.full-domain=games.ktbcloud.com
-      - pangolin.public-resources.pterodactyl.policy=no-auth-us
-      - pangolin.public-resources.pterodactyl.targets[0].method=http
-      - pangolin.public-resources.pterodactyl.targets[0].hostname=127.0.0.1
-      - pangolin.public-resources.pterodactyl.targets[0].port=18080
+      pangolin.public-resources.pterodactyl.name: Pterodactyl
+      pangolin.public-resources.pterodactyl.mode: http
+      pangolin.public-resources.pterodactyl.full-domain: games.ktbcloud.com
+      pangolin.public-resources.pterodactyl.policy: no-auth-us
+      pangolin.public-resources.pterodactyl.targets[0].method: http
+      pangolin.public-resources.pterodactyl.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.pterodactyl.targets[0].port: "18080"
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024

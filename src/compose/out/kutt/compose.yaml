@@ -21,18 +21,18 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?err}
     image: docker.io/kutt/kutt:v3.2.6
     labels:
-      - pangolin.public-resources.kutt.name=Kutt
-      - pangolin.public-resources.kutt.mode=http
-      - pangolin.public-resources.kutt.full-domain=go.ktbcloud.com
-      - pangolin.public-resources.kutt.policy=no-auth-us
-      - pangolin.public-resources.kutt.targets[0].method=http
-      - pangolin.public-resources.kutt.targets[0].hostname=127.0.0.1
-      - pangolin.public-resources.kutt.targets[0].port=18090
-      - pangolin.public-resources.kutt.targets[0].healthcheck.enabled=true
-      - pangolin.public-resources.kutt.targets[0].healthcheck.hostname=127.0.0.1
-      - pangolin.public-resources.kutt.targets[0].healthcheck.port=18090
-      - pangolin.public-resources.kutt.targets[0].healthcheck.path=/api/v2/health
-      - pangolin.public-resources.kutt.targets[0].healthcheck.scheme=http
+      pangolin.public-resources.kutt.name: Kutt
+      pangolin.public-resources.kutt.mode: http
+      pangolin.public-resources.kutt.full-domain: go.ktbcloud.com
+      pangolin.public-resources.kutt.policy: no-auth-us
+      pangolin.public-resources.kutt.targets[0].healthcheck.enabled: true
+      pangolin.public-resources.kutt.targets[0].healthcheck.hostname: 127.0.0.1
+      pangolin.public-resources.kutt.targets[0].healthcheck.port: "18090"
+      pangolin.public-resources.kutt.targets[0].healthcheck.path: /api/v2/health
+      pangolin.public-resources.kutt.targets[0].healthcheck.scheme: http
+      pangolin.public-resources.kutt.targets[0].method: http
+      pangolin.public-resources.kutt.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.kutt.targets[0].port: "18090"
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024

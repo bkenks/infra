@@ -94,20 +94,14 @@ kutt: schema.#Stack & {
 			volumes: ["\(S.volumes.app_data.#ID):/var/lib/kutt"]
 			// node:22-alpine base, no curl.
 			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/api/v2/health"}
-			labels: [
-				"pangolin.public-resources.kutt.name=Kutt",
-				"pangolin.public-resources.kutt.mode=http",
-				"pangolin.public-resources.kutt.full-domain=\(D.host)",
-				"pangolin.public-resources.kutt.policy=\(cmn.pangolin.policies.no_auth_us)",
-				"pangolin.public-resources.kutt.targets[0].method=http",
-				"pangolin.public-resources.kutt.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.kutt.targets[0].port=\(cfg.app.ports.web.host)",
-				"pangolin.public-resources.kutt.targets[0].healthcheck.enabled=true",
-				"pangolin.public-resources.kutt.targets[0].healthcheck.hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.kutt.targets[0].healthcheck.port=\(cfg.app.ports.web.host)",
-				"pangolin.public-resources.kutt.targets[0].healthcheck.path=/api/v2/health",
-				"pangolin.public-resources.kutt.targets[0].healthcheck.scheme=http",
-			]
+			labels: lib.#Compose.services.labels.pangolin.public_resource & {
+				#name:        const.kutt
+				#displayName: "Kutt"
+				#fullDomain:  D.host
+				#policy:      cmn.pangolin.policies.no_auth_us
+				#port:        cfg.app.ports.web.host
+				#healthPath:  "/api/v2/health"
+			}
 		}
 	}
 }

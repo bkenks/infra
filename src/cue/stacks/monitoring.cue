@@ -241,20 +241,13 @@ monitoring: schema.#Stack & {
 				"./\(D.files.dashboardContainers.filename).\(D.files.dashboardContainers.format):\(G.dashboardsPath)/containers.json:ro",
 			]
 			healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.grafana.ports.web.container, #path: "/api/health"}
-			labels: [
-				"pangolin.public-resources.grafana.name=Grafana",
-				"pangolin.public-resources.grafana.mode=http",
-				"pangolin.public-resources.grafana.full-domain=\(G.host)",
-				"pangolin.public-resources.grafana.policy=\(cmn.pangolin.policies.auth_pocket_id_us)",
-				"pangolin.public-resources.grafana.targets[0].method=http",
-				"pangolin.public-resources.grafana.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.grafana.targets[0].port=\(cfg.grafana.ports.web.host)",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.enabled=true",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.port=\(cfg.grafana.ports.web.host)",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.path=/api/health",
-				"pangolin.public-resources.grafana.targets[0].healthcheck.scheme=http",
-			]
+			labels: lib.#Compose.services.labels.pangolin.public_resource & {
+				#name:        const.grafana
+				#displayName: "Grafana"
+				#fullDomain:  G.host
+				#port:        cfg.grafana.ports.web.host
+				#healthPath:  "/api/health"
+			}
 		}
 	}
 

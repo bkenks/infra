@@ -15,13 +15,13 @@ services:
       PTERO_API_TOKEN: ${PTERO_API_TOKEN:?err}
     image: docker.io/library/node:24-alpine
     labels:
-      - pangolin.public-resources.game-dashboard.name=Game Dashboard
-      - pangolin.public-resources.game-dashboard.mode=http
-      - pangolin.public-resources.game-dashboard.full-domain=play.ktbcloud.com
-      - pangolin.public-resources.game-dashboard.policy=no-auth-us
-      - pangolin.public-resources.game-dashboard.targets[0].method=http
-      - pangolin.public-resources.game-dashboard.targets[0].hostname=127.0.0.1
-      - pangolin.public-resources.game-dashboard.targets[0].port=18082
+      pangolin.public-resources.game-dashboard.name: Game Dashboard
+      pangolin.public-resources.game-dashboard.mode: http
+      pangolin.public-resources.game-dashboard.full-domain: play.ktbcloud.com
+      pangolin.public-resources.game-dashboard.policy: no-auth-us
+      pangolin.public-resources.game-dashboard.targets[0].method: http
+      pangolin.public-resources.game-dashboard.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.game-dashboard.targets[0].port: "18082"
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024

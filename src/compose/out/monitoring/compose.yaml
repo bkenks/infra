@@ -93,18 +93,18 @@ services:
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:?err}
     image: docker.io/grafana/grafana:13.4.0
     labels:
-      - pangolin.public-resources.grafana.name=Grafana
-      - pangolin.public-resources.grafana.mode=http
-      - pangolin.public-resources.grafana.full-domain=grafana.ktbcloud.com
-      - pangolin.public-resources.grafana.policy=auth-pocket-id-us
-      - pangolin.public-resources.grafana.targets[0].method=http
-      - pangolin.public-resources.grafana.targets[0].hostname=127.0.0.1
-      - pangolin.public-resources.grafana.targets[0].port=18300
-      - pangolin.public-resources.grafana.targets[0].healthcheck.enabled=true
-      - pangolin.public-resources.grafana.targets[0].healthcheck.hostname=127.0.0.1
-      - pangolin.public-resources.grafana.targets[0].healthcheck.port=18300
-      - pangolin.public-resources.grafana.targets[0].healthcheck.path=/api/health
-      - pangolin.public-resources.grafana.targets[0].healthcheck.scheme=http
+      pangolin.public-resources.grafana.name: Grafana
+      pangolin.public-resources.grafana.mode: http
+      pangolin.public-resources.grafana.full-domain: grafana.ktbcloud.com
+      pangolin.public-resources.grafana.policy: auth-pocket-id-us
+      pangolin.public-resources.grafana.targets[0].healthcheck.enabled: true
+      pangolin.public-resources.grafana.targets[0].healthcheck.hostname: 127.0.0.1
+      pangolin.public-resources.grafana.targets[0].healthcheck.port: "18300"
+      pangolin.public-resources.grafana.targets[0].healthcheck.path: /api/health
+      pangolin.public-resources.grafana.targets[0].healthcheck.scheme: http
+      pangolin.public-resources.grafana.targets[0].method: http
+      pangolin.public-resources.grafana.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.grafana.targets[0].port: "18300"
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024

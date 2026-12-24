@@ -128,15 +128,13 @@ pterodactyl: schema.#Stack & {
 				]
 				// Migrations run on every start, before nginx comes up.
 				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.app.ports.web.container, start_period: "120s"}
-				labels: [
-					"pangolin.public-resources.pterodactyl.name=Pterodactyl",
-					"pangolin.public-resources.pterodactyl.mode=http",
-					"pangolin.public-resources.pterodactyl.full-domain=\(D.host)",
-					"pangolin.public-resources.pterodactyl.policy=no-auth-us",
-					"pangolin.public-resources.pterodactyl.targets[0].method=http",
-					"pangolin.public-resources.pterodactyl.targets[0].hostname=\(lib.#Loopback)",
-					"pangolin.public-resources.pterodactyl.targets[0].port=\(cfg.app.ports.web.host)",
-				]
+				labels: lib.#Compose.services.labels.pangolin.public_resource & {
+					#name:        const.pterodactyl
+					#displayName: "Pterodactyl"
+					#fullDomain:  D.host
+					#policy:      cmn.pangolin.policies.no_auth_us
+					#port:        cfg.app.ports.web.host
+				}
 			}
 			cache: {
 				image:       "docker.io/library/redis:\(cfg.cache.version)"

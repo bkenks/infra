@@ -78,15 +78,13 @@ gameDashboard: schema.#Stack & {
 			ports:       [cfg.app.ports.web.ref.short]
 			volumes:     ["./\(D.assets.app.target):/app:ro"]
 			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/healthz"}
-			labels: [
-				"pangolin.public-resources.game-dashboard.name=Game Dashboard",
-				"pangolin.public-resources.game-dashboard.mode=http",
-				"pangolin.public-resources.game-dashboard.full-domain=\(D.host)",
-				"pangolin.public-resources.game-dashboard.policy=no-auth-us",
-				"pangolin.public-resources.game-dashboard.targets[0].method=http",
-				"pangolin.public-resources.game-dashboard.targets[0].hostname=\(lib.#Loopback)",
-				"pangolin.public-resources.game-dashboard.targets[0].port=\(cfg.app.ports.web.host)",
-			]
+			labels: lib.#Compose.services.labels.pangolin.public_resource & {
+				#name:        const."game-dashboard"
+				#displayName: "Game Dashboard"
+				#fullDomain:  D.host
+				#policy:      cmn.pangolin.policies.no_auth_us
+				#port:        cfg.app.ports.web.host
+			}
 		}
 	}
 }
