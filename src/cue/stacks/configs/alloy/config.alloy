@@ -136,6 +136,24 @@ prometheus.exporter.cadvisor "containers" {
 	store_container_labels       = false
 	allowlisted_container_labels = ["com.docker.compose.project", "com.docker.compose.service"]
 	disable_root_cgroup_stats    = true
+
+	// "disk" (container_fs_usage_bytes and friends) walks every file in every
+	// container; on bill that took a full core. Disk I/O is "diskIO" and stays
+	// on. This list replaces Alloy's defaults, so the rest restates them.
+	disabled_metrics = [
+		"disk",
+		"advtcp",
+		"cpu_topology",
+		"cpuset",
+		"hugetlb",
+		"memory_numa",
+		"process",
+		"referenced_memory",
+		"resctrl",
+		"sched",
+		"tcp",
+		"udp",
+	]
 }
 
 discovery.relabel "metrics_containers" {
