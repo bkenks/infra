@@ -1,0 +1,21 @@
+# GENERATED from CUE — DO NOT EDIT.
+root = true
+
+[providers]
+[providers.onepassword]
+account = 'FUKUXFLIDREQDELXYP2PALUAVY'
+type = '1password'
+vault = 'infra'
+
+[secrets]
+[secrets.AUTH_OIDC_CLIENT_ID]
+provider = 'onepassword'
+value = 'homarr/OIDC_CLIENT_ID'
+
+[secrets.AUTH_OIDC_CLIENT_SECRET]
+provider = 'onepassword'
+value = 'homarr/OIDC_CLIENT_SECRET'
+
+[secrets.SECRET_ENCRYPTION_KEY]
+provider = 'onepassword'
+value = 'homarr/SECRET_ENCRYPTION_KEY'

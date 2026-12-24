@@ -1,0 +1,37 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: homarr
+services:
+  app:
+    container_name: homarr-app
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York
+      BASE_URL: https://homarr.ktbinternal.com
+      AUTH_PROVIDERS: credentials,oidc
+      AUTH_OIDC_ISSUER: https://id.ktbcloud.com
+      AUTH_OIDC_CLIENT_NAME: Pocket ID
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY:?err}
+      AUTH_OIDC_CLIENT_ID: ${AUTH_OIDC_CLIENT_ID:?err}
+      AUTH_OIDC_CLIENT_SECRET: ${AUTH_OIDC_CLIENT_SECRET:?err}
+    image: ghcr.io/homarr-labs/homarr:v2.17.1
+    labels:
+      - pangolin.private-resources.homarr.name=Homarr
+      - pangolin.private-resources.homarr.mode=http
+      - pangolin.private-resources.homarr.destination=127.0.0.1
+      - pangolin.private-resources.homarr.destination-port=7575
+      - pangolin.private-resources.homarr.full-domain=homarr.ktbinternal.com
+      - pangolin.private-resources.homarr.ssl=true
+      - pangolin.private-resources.homarr.scheme=http
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 1024
+    volumes:
+      - app_data:/appdata
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:7575:7575"
+    expose:
+      - "7575"
+volumes:
+  app_data:
+    name: homarr-app_data
