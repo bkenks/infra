@@ -1,9 +1,5 @@
 ---
-- name: Hosts run Docker and git
+- name: Install and Configure Docker
   hosts: all
-
-  tasks:
-    - name: Docker is installed and configured
-      become: true
-      ansible.builtin.import_role:
-        name: geerlingguy.docker
+  roles:
+    - geerlingguy.docker

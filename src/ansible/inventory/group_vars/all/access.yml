@@ -4,7 +4,7 @@ probe__fresh_ssh_user: root
 probe__admin_user: "{{ user_admin }}"
 
 access__should_enable_fail2ban: false
-access__admin_user: "{{ user_admin }}"
+access__user_admin: "{{ user_admin }}"
 access__ssh_port: "{{ hardened_ssh_port }}"
 access__firewall_group_ports:
   all: ["{{ hardened_ssh_port }}", 8120]

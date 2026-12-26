@@ -30,17 +30,23 @@ ansible: {
 // Inventory for `mise bootstrap remote`. Tags match the Ansible groups.
 // SSH user and port come from ~/.ssh/config, which mise reads.
 // https://mise.jdx.dev/configuration/reference.html#bootstrap.remote
-mise: bootstrap: remote: hosts: {
-	for n, h in inv {
-		(n): {
-			host: h.fqdn
-			user: h.adminUser
-			tags: [
-				if h.roles != _|_ for r in h.roles {"role_\(r)"},
-				"kind_\(h.kind)",
-				if h.provider != _|_ {"provider_\(h.provider)"},
-			]
-			vars: kuid: h.kuid
+mise: {
+	bootstrap: remote: {
+		hosts: {
+			for n, h in inv {
+				(n): {
+					host:              h.fqdn
+					user:              h.adminUser
+					bootstrap_command: "curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh"
+					tags: [
+						if h.roles != _|_ for r in h.roles {"role_\(r)"},
+						"kind_\(h.kind)",
+						if h.provider != _|_ {"provider_\(h.provider)"},
+					]
+					vars: kuid: h.kuid
+				}
+			}
 		}
 	}
+
 }

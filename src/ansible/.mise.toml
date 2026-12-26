@@ -26,6 +26,7 @@ ANSIBLE_ROLES_PATH       = "{{ config_root }}/.galaxy/roles:{{ config_root }}/ro
 [shell_alias]
 ap = "ansible-playbook"
 ai = "ansible-inventory"
+ag = "ansible-galaxy"
 
 [tasks."fnox:pull"]
 run = "fnox sync --source onepassword --local-file --force"
@@ -35,3 +36,11 @@ run = "ansible-lint --offline"
 
 [tasks."ansible:init"]
 run = "ansible-galaxy install -r requirements.yml"
+
+[tasks."ssh:known-host:reset"]
+usage = '''
+arg "<host>" help="host to reset"
+'''
+run   = '''
+ssh-keygen -R "${usage_host}"
+'''

@@ -3,6 +3,7 @@
 [bootstrap.remote]
 [bootstrap.remote.hosts]
 [bootstrap.remote.hosts.bill]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-02a.lan.ktbinternal.com'
 tags = ['role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -11,6 +12,7 @@ user = 'rootish'
 kuid = '000-02a'
 
 [bootstrap.remote.hosts.blip]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0d3.lan.ktbinternal.com'
 tags = ['role_control_plane', 'role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -18,7 +20,17 @@ user = 'rootish'
 [bootstrap.remote.hosts.blip.vars]
 kuid = '000-0d3'
 
+[bootstrap.remote.hosts.boop]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
+host = '000-0jw.lan.ktbinternal.com'
+tags = ['role_apps', 'kind_physical', 'provider_home']
+user = 'rootish'
+
+[bootstrap.remote.hosts.boop.vars]
+kuid = '000-0jw'
+
 [bootstrap.remote.hosts.littlebuddy]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-015.lan.ktbinternal.com'
 tags = ['role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -27,6 +39,7 @@ user = 'rootish'
 kuid = '000-015'
 
 [bootstrap.remote.hosts.odin]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0hq.lan.ktbinternal.com'
 tags = ['role_edge', 'kind_vm', 'provider_vultr']
 user = 'rootish'
@@ -35,6 +48,7 @@ user = 'rootish'
 kuid = '000-0hq'
 
 [bootstrap.remote.hosts.paiki]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-03f.lan.ktbinternal.com'
 tags = ['role_media', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -43,6 +57,7 @@ user = 'rootish'
 kuid = '000-03f'
 
 [bootstrap.remote.hosts.pango]
+bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0cx.lan.ktbinternal.com'
 tags = ['role_edge', 'kind_vm', 'provider_vultr']
 user = 'rootish'

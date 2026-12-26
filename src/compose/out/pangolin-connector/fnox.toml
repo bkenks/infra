@@ -62,6 +62,16 @@ value = 'hosts.000-0hq.newt/SITE_ID'
 provider = 'onepassword'
 value = 'hosts.000-0hq.newt/SITE_SECRET'
 
+[profiles.000-0jw]
+[profiles.000-0jw.secrets]
+[profiles.000-0jw.secrets.SITE_ID]
+provider = 'onepassword'
+value = 'hosts.000-0jw.newt/SITE_ID'
+
+[profiles.000-0jw.secrets.SITE_SECRET]
+provider = 'onepassword'
+value = 'hosts.000-0jw.newt/SITE_SECRET'
+
 [providers]
 [providers.onepassword]
 account = 'FUKUXFLIDREQDELXYP2PALUAVY'

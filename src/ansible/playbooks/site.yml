@@ -1,18 +1,72 @@
 ---
-- name: Access is hardened
-  ansible.builtin.import_playbook: 00_access.yml
+- name: Probe
+  tags: always
+  gather_facts: false
+  hosts: all
+  roles:
+    - probe
 
-- name: System is configured
-  ansible.builtin.import_playbook: 10_system.yml
+- name: System
+  tags: sys
+  hosts: all
+  roles:
+    - ktb.ubuntu.access
+    - ktb.ubuntu.system
+    - nfs_mount
 
-- name: Secrets are placed
-  ansible.builtin.import_playbook: 30_secrets.yml
+- name: Packages
+  tags: pkgs
+  hosts: all
+  tasks:
+    - name: Install Generic Packages
+      loop: [git]
+      ansible.builtin.package: { name: "{{ item }}", state: present }
+  roles:
+    - geerlingguy.docker
 
-- name: Container runtime is installed
-  ansible.builtin.import_playbook: 40_runtime.yml
+- name: Secrets
+  tags: secrets
+  hosts: true
+  roles:
+    - tmpfs
+    - onepassword_service_acct
 
-- name: Docker resources exist
-  ansible.builtin.import_playbook: 45_docker_resources.yml
+- name: Directories
+  tags: dirs
+  hosts: all
+  tasks:
+    - name: Docker directories exist
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ user_admin }}"
+        group: "{{ user_admin }}"
+        mode: "2770"
+      loop:
+        - "{{ docker_share }}"
+        - "{{ docker_files }}"
+        - "{{ docker_stacks }}"
+        - "{{ docker_bind_mounts }}"
+    - name: Clone stack repo to cache
+      ansible.builtin.git:
+        repo: https://github.com/bkenks/infra.git
+        version: main
+        dest: "{{ docker_stacks }}"
 
-- name: Platform is deployed
-  ansible.builtin.import_playbook: 50_platform.yml
+- name: Komodo Core
+  tags: kcore
+  hosts: role_control_plane
+  tasks:
+    - name: Deploy Komodo Core
+      become: true
+      ansible.builtin.command:
+        chdir: "{{ docker_stacks }}/src/compose/out/komodo"
+        cmd: "{{ docker_stacks }}/scripts/deploy/fnox-exec.sh docker compose up -d"
+      register: komodo_core__up
+      changed_when: komodo_core__up.stderr is search('Creat|Recreat|Start')
+
+- name: Pangolin Site is provisioned
+  hosts: all
+  roles:
+    - pangolin_site

@@ -1,7 +1,5 @@
 [bootstrap.remote]
-source       = "."
-install_mise = true
-exclude      = ["node_modules", "target"]
+source = "."
 
 [bootstrap.groups.rootish]
 
@@ -24,17 +22,16 @@ mode    = "0440"
 # state = "running"
 # enabled = true
 
-[bootstrap.directories."/srv/docker/repos"]
-owner = "root"
-group = "root"
+[bootstrap.directories."/srv/repos"]
+owner = "rootish"
+group = "rootish"
 mode  = "0755"
 
 [bootstrap.repos]
-"/srv/repos/infra" = { url = "git@github.com:bkenks/infra.git" }
+"/srv/repos/infra" = { url = "https://github.com/bkenks/infra.git" }
 
-[tools]
-fnox                      = "1.54.0"
-"vfox:jdx/vfox-1password" = "2.43"
+[bootstrap.tools.root]
+tools = { fnox = "1.54.0", "aqua:openbao/openbao/bao[rename_exe=vault]" = "2.7.4" }
 
 [tasks."bootstrap:init"]
 usage = '''
@@ -43,3 +40,6 @@ arg "<host>" help="host to bootstrap"
 run   = '''
 mise bootstrap remote "${usage_host}" --initial-user root
 '''
+
+[shell_alias]
+mbr = "mise bootstrap remote"

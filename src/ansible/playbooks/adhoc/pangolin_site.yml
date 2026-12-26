@@ -1,6 +1,5 @@
 ---
-- name: Pangolin Site is provisioned
+- name: Provision Pangolin Site
   hosts: all
-
   roles:
-    - role: pangolin_site
+    - pangolin_site

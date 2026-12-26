@@ -20,7 +20,7 @@
 - name: Point the connection at the hardened port and admin user # noqa: var-naming[no-role-prefix]
   ansible.builtin.set_fact:
     ansible_port: "{{ access__ssh_port }}"
-    ansible_user: "{{ access__admin_user }}"
+    ansible_user: "{{ access__user_admin }}"
 
 - name: Drop the stale connection
   ansible.builtin.meta: reset_connection
