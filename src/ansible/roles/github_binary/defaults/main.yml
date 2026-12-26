@@ -1,0 +1,5 @@
+# roles/github_binary/defaults/main.yml
+github_binary_name: "{{ github_binary_repo | basename }}"
+github_binary_tag: "v{{ github_binary_version }}"
+github_binary_member: "{{ github_binary_name }}" # path inside the archive
+github_binary_dest: /usr/local/bin

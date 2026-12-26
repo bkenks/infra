@@ -17,16 +17,33 @@
 - name: Packages
   tags: pkgs
   hosts: all
+  become: true
   tasks:
-    - name: Install Generic Packages
-      loop: [git]
+    - name: Add APT Repositories
+      block:
+        - name: Add HashiCorp apt repo
+          ansible.builtin.deb822_repository:
+            name: hashicorp
+            uris: https://apt.releases.hashicorp.com
+            suites: "{{ ansible_facts['distribution_release'] }}"
+            components: main
+            signed_by: https://apt.releases.hashicorp.com/gpg
+
+    - name: Install APT Packages
+      loop: [git, vault]
       ansible.builtin.package: { name: "{{ item }}", state: present }
+
   roles:
     - geerlingguy.docker
+    - role: github_binary
+      vars:
+        github_binary_repo: jdx/fnox
+        github_binary_version: 1.55.0
+        github_binary_asset: "fnox-{{ ansible_facts['architecture'] }}-unknown-linux-musl.tar.gz"
 
 - name: Secrets
   tags: secrets
-  hosts: true
+  hosts: all
   roles:
     - tmpfs
     - onepassword_service_acct

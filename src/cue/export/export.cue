@@ -34,7 +34,7 @@ mise: {
 	bootstrap: remote: {
 		hosts: {
 			for n, h in inv {
-				(n): {
+				(h.kuid): {
 					host:              h.fqdn
 					user:              h.adminUser
 					bootstrap_command: "curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh"

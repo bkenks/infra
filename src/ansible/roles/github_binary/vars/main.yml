@@ -1,0 +1,4 @@
+# roles/github_binary/vars/main.yml
+github_binary_url: "https://github.com/{{ github_binary_repo }}/releases/download/{{ github_binary_tag }}/{{ github_binary_asset }}"
+github_binary_is_archive: "{{ github_binary_asset is search('\\.(tar\\.\\w+|tgz)$') }}"
+github_binary_goarch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
