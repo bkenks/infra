@@ -123,7 +123,11 @@ searxng: schema.#Stack & {
 					{
 						name:     "brave"
 						disabled: true
-					}
+					},
+					{
+						name:     "yandex"
+						disabled: false
+					},
 				]
 			}
 		}

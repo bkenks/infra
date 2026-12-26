@@ -16,3 +16,5 @@ outgoing:
 engines:
   - name: brave
     disabled: true
+  - name: yandex
+    disabled: false
