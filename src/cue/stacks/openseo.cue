@@ -67,6 +67,13 @@ openseo: schema.#Stack & {
 			ports:       [cfg.app.ports.web.ref.short]
 			volumes:     ["\(S.volumes.app_data.#ID):/app/.wrangler"]
 			healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/api/health", retries: 3, start_period: "300s"}
+			labels: lib.#Compose.services.labels.pangolin.private_resource & {
+				// ID Pangolin generated when this was made in its UI.
+				#name:            "instructive-giant-girdled-lizard"
+				#displayName:     "OpenSEO"
+				#fullDomain:      D.host
+				#destinationPort: cfg.app.ports.web.container
+			}
 		}
 	}
 }

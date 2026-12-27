@@ -92,6 +92,13 @@ grist: schema.#Stack & {
 				ports:       [cfg.app.ports.web.ref.short]
 				volumes:     ["\(S.volumes.app_data.#ID):/persist"]
 				healthcheck: lib.#Compose.services.healthcheck.node_fetch & {#port: cfg.app.ports.web.container, #path: "/status"}
+				labels: lib.#Compose.services.labels.pangolin.public_resource & {
+					#name:        const.grist
+					#displayName: "Grist"
+					#fullDomain:  D.host
+					#port:        cfg.app.ports.web.container
+					#healthPath:  "/status"
+				}
 			}
 			cache: {
 				image: "docker.io/library/redis:\(cfg.cache.version)"

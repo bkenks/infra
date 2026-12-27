@@ -58,6 +58,16 @@ docuseal: schema.#Stack & {
 				expose:  [cfg.app.ports.web.container]
 				ports:   [cfg.app.ports.web.ref.short]
 				volumes: ["\(S.volumes.app_data.#ID):/data/docuseal"]
+				labels: lib.#Compose.services.labels.pangolin.public_resource & {
+					#name:        const.docuseal
+					#displayName: "Docuseal"
+					#fullDomain:  D.host
+
+					// Signers have no account; DocuSeal's own login guards the rest.
+					#policy:     cmn.pangolin.policies.no_auth_us
+					#port:       cfg.app.ports.web.container
+					#healthPath: "/up"
+				}
 			}
 			db: {
 				image: "docker.io/library/postgres:\(cfg.db.version)"

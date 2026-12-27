@@ -67,24 +67,31 @@ import cmn "github.com/bkenks/infra/common"
 				...
 			}
 			pangolin: {
+				// Reachable only through the Pangolin client. #name is the
+				// resource's ID in Pangolin: reusing one updates it in place.
 				private_resource: {
 					#name:            string
+					#displayName:     *#name | string
 					#mode:            *"http" | string
 					#destination:     *"\(#Loopback)" | string
 					#destinationPort: string
 					#fullDomain:      *"\(#name).\(cmn.domains.ktbInternal.root)" | string
 					#ssl:             *true | bool
 					#scheme:          *"http" | string
-					#roles:           "" | string
 
-					"pangolin.private-resources.\(#name).name":             #name
+					// Leave unset to allow admins only.
+					#roles?: string
+
+					"pangolin.private-resources.\(#name).name":             #displayName
 					"pangolin.private-resources.\(#name).mode":             #mode
 					"pangolin.private-resources.\(#name).destination":      #destination
 					"pangolin.private-resources.\(#name).destination-port": #destinationPort
 					"pangolin.private-resources.\(#name).full-domain":      #fullDomain
 					"pangolin.private-resources.\(#name).ssl":              #ssl
 					"pangolin.private-resources.\(#name).scheme":           #scheme
-					"pangolin.private-resources.\(#name).roles[0]":         #roles
+					if #roles != _|_ {
+						"pangolin.private-resources.\(#name).roles[0]": #roles
+					}
 				}
 
 				// HTTP resource open to the internet, behind #policy. #port is

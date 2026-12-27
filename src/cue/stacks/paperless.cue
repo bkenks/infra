@@ -129,6 +129,13 @@ paperless: schema.#Stack & {
 					"\(D.bindDir)/consume:/usr/src/paperless/consume",
 				]
 				healthcheck: lib.#Compose.services.healthcheck.http_get & {#port: cfg.app.ports.web.container}
+				labels: lib.#Compose.services.labels.pangolin.private_resource & {
+					// ID Pangolin generated when this was made in its UI.
+					#name:            "unlined-broad-footed-mole"
+					#displayName:     "Paperless"
+					#fullDomain:      D.host
+					#destinationPort: cfg.app.ports.web.container
+				}
 			}
 		}
 	}

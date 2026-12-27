@@ -10,6 +10,19 @@ services:
       DATABASE_URL: postgresql://rootish:${POSTGRES_PASSWORD:?err}@docuseal-db:5432/docuseal
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?err}
     image: docker.io/docuseal/docuseal:2.5.3
+    labels:
+      pangolin.public-resources.docuseal.name: Docuseal
+      pangolin.public-resources.docuseal.mode: http
+      pangolin.public-resources.docuseal.full-domain: docuseal.ktbcloud.com
+      pangolin.public-resources.docuseal.policy: no-auth-us
+      pangolin.public-resources.docuseal.targets[0].healthcheck.enabled: true
+      pangolin.public-resources.docuseal.targets[0].healthcheck.hostname: 127.0.0.1
+      pangolin.public-resources.docuseal.targets[0].healthcheck.port: "3000"
+      pangolin.public-resources.docuseal.targets[0].healthcheck.path: /up
+      pangolin.public-resources.docuseal.targets[0].healthcheck.scheme: http
+      pangolin.public-resources.docuseal.targets[0].method: http
+      pangolin.public-resources.docuseal.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.docuseal.targets[0].port: "3000"
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024

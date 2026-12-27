@@ -23,9 +23,9 @@ services:
       pangolin.private-resources.cicada.destination: 127.0.0.1
       pangolin.private-resources.cicada.destination-port: "9220"
       pangolin.private-resources.cicada.full-domain: cicada.ktbinternal.com
+      pangolin.private-resources.cicada.roles[0]: Server
       pangolin.private-resources.cicada.ssl: true
       pangolin.private-resources.cicada.scheme: http
-      pangolin.private-resources.cicada.roles[0]: Server
     mem_limit: 512m
     memswap_limit: 512m
     networks:

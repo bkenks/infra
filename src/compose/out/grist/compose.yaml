@@ -23,6 +23,19 @@ services:
       GRIST_OIDC_IDP_CLIENT_ID: ${GRIST_OIDC_IDP_CLIENT_ID:?err}
       GRIST_OIDC_IDP_CLIENT_SECRET: ${GRIST_OIDC_IDP_CLIENT_SECRET:?err}
     image: docker.io/gristlabs/grist:1.7
+    labels:
+      pangolin.public-resources.grist.name: Grist
+      pangolin.public-resources.grist.mode: http
+      pangolin.public-resources.grist.full-domain: grist.ktbcloud.com
+      pangolin.public-resources.grist.policy: auth-pocket-id-us
+      pangolin.public-resources.grist.targets[0].healthcheck.enabled: true
+      pangolin.public-resources.grist.targets[0].healthcheck.hostname: 127.0.0.1
+      pangolin.public-resources.grist.targets[0].healthcheck.port: "8484"
+      pangolin.public-resources.grist.targets[0].healthcheck.path: /status
+      pangolin.public-resources.grist.targets[0].healthcheck.scheme: http
+      pangolin.public-resources.grist.targets[0].method: http
+      pangolin.public-resources.grist.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.grist.targets[0].port: "8484"
     mem_limit: 1g
     memswap_limit: 1g
     pids_limit: 1024

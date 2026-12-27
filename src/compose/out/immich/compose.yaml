@@ -14,6 +14,19 @@ services:
       DB_DATABASE_NAME: immich
       DB_PASSWORD: ${DB_PASSWORD:?err}
     image: ghcr.io/immich-app/immich-server:v3.4.2
+    labels:
+      pangolin.public-resources.img.name: Immich
+      pangolin.public-resources.img.mode: http
+      pangolin.public-resources.img.full-domain: img.ktbcloud.com
+      pangolin.public-resources.img.policy: no-auth-us
+      pangolin.public-resources.img.targets[0].healthcheck.enabled: true
+      pangolin.public-resources.img.targets[0].healthcheck.hostname: 127.0.0.1
+      pangolin.public-resources.img.targets[0].healthcheck.port: "2283"
+      pangolin.public-resources.img.targets[0].healthcheck.path: /api/server/ping
+      pangolin.public-resources.img.targets[0].healthcheck.scheme: http
+      pangolin.public-resources.img.targets[0].method: http
+      pangolin.public-resources.img.targets[0].hostname: 127.0.0.1
+      pangolin.public-resources.img.targets[0].port: "2283"
     mem_limit: 4g
     memswap_limit: 4g
     pids_limit: 1024

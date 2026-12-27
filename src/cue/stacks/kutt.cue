@@ -31,7 +31,7 @@ kutt: schema.#Stack & {
 
 	host: "go.\(cmn.domains.ktbCloud.root)"
 
-	// URL shortener with per-link stats and an API, on bill
+	// URL shortener with per-link stats and an API, on boop
 	// (https://go.ktbcloud.com, public Pangolin resource, US only). Pangolin
 	// can't put SSO in front because anyone has to be able to follow a short
 	// link; Kutt's own login guards the UI instead. Sign in with Pocket ID

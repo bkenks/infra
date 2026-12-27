@@ -30,12 +30,12 @@ immich: schema.#Stack & {
 		}
 	}
 
+	host:    "img.\(cmn.domains.ktbCloud.root)"
 	tz:      "America/New_York"
 	bindDir: "\(cmn.dirs.host.dockerBindMounts)/apps/immich"
 
-	// Photo library. Library bind-mounted from host path
-	// /mnt/immich-library. Public at https://immich.homektb.com via
-	// pangolin.
+	// Photo library, public through Pangolin. The library itself is on the
+	// NAS, mounted on the host at /mnt/immich (Ansible mount_nfs role).
 
 	// —————————————————————————————————————————————————
 	fnox: {
@@ -75,6 +75,16 @@ immich: schema.#Stack & {
 				ports:   [cfg.app.ports.web.ref.short]
 				volumes: ["/mnt/immich:/data"]
 				devices: ["/dev/dri:/dev/dri"]
+				labels: lib.#Compose.services.labels.pangolin.public_resource & {
+					#name:        "img"
+					#displayName: "Immich"
+					#fullDomain:  D.host
+
+					// The mobile app can't get through Pangolin's login page.
+					#policy:     cmn.pangolin.policies.no_auth_us
+					#port:       cfg.app.ports.web.container
+					#healthPath: "/api/server/ping"
+				}
 			}
 
 			// —————————————————————————

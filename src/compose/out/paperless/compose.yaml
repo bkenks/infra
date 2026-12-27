@@ -86,6 +86,14 @@ services:
       PAPERLESS_DBPASS: ${PAPERLESS_DBPASS:?err}
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?err}
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    labels:
+      pangolin.private-resources.unlined-broad-footed-mole.name: Paperless
+      pangolin.private-resources.unlined-broad-footed-mole.mode: http
+      pangolin.private-resources.unlined-broad-footed-mole.destination: 127.0.0.1
+      pangolin.private-resources.unlined-broad-footed-mole.destination-port: "8000"
+      pangolin.private-resources.unlined-broad-footed-mole.full-domain: paper.ktbinternal.com
+      pangolin.private-resources.unlined-broad-footed-mole.ssl: true
+      pangolin.private-resources.unlined-broad-footed-mole.scheme: http
     mem_limit: 2g
     memswap_limit: 2g
     pids_limit: 1024

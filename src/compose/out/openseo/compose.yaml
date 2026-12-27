@@ -18,6 +18,14 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
     image: ghcr.io/every-app/open-seo:0.1.13
+    labels:
+      pangolin.private-resources.instructive-giant-girdled-lizard.name: OpenSEO
+      pangolin.private-resources.instructive-giant-girdled-lizard.mode: http
+      pangolin.private-resources.instructive-giant-girdled-lizard.destination: 127.0.0.1
+      pangolin.private-resources.instructive-giant-girdled-lizard.destination-port: "3001"
+      pangolin.private-resources.instructive-giant-girdled-lizard.full-domain: seo.ktbinternal.com
+      pangolin.private-resources.instructive-giant-girdled-lizard.ssl: true
+      pangolin.private-resources.instructive-giant-girdled-lizard.scheme: http
     mem_limit: 4g
     memswap_limit: 4g
     pids_limit: 1024
