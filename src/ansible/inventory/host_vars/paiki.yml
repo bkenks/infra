@@ -1,5 +1,5 @@
 ---
-nfs_mount__mounts:
+mount_nfs__mounts:
   - src: nas.lan.ktbinternal.com:/volume1/streaming
     path: /mnt/streaming
   - src: nas.lan.ktbinternal.com:/volume1/frigate

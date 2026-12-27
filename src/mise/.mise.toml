@@ -1,7 +1,11 @@
+[vars]
+ssh_port = "3204"
+
 [bootstrap.remote]
-source       = "."
-install_mise = true
-exclude      = ["node_modules", "target"]
+source = "."
+
+[bootstrap.hooks]
+pre-tools = "mise install --system"
 
 [bootstrap.groups.rootish]
 
@@ -12,34 +16,64 @@ shell = "/bin/bash"
 [bootstrap.ssh.authorized_keys.rootish]
 key_files = ["ssh/infra.pub"]
 
-[bootstrap.files."/etc/sudoers.d/90-rootish"]
+[bootstrap.files."/etc/sudoers.d/10-rootish"]
 content = "rootish ALL=(ALL) NOPASSWD:ALL\n"
 mode    = "0440"
 
-# [bootstrap.packages]
-# "apt:docker.io"         = "latest"
-# "apt:docker-compose-v2" = "latest"
+[bootstrap.files."/etc/ssh/sshd_config.d/90-harden.conf"]
+template = true
+mode     = "0644"
+owner    = "root"
+content  = """
+Port {{ vars.ssh_port }}
+"""
+notify   = ["ssh"]
 
-# [bootstrap.services.docker]
-# state = "running"
-# enabled = true
+[bootstrap.files."/etc/docker/daemon.json"]
+content = '{ "log-driver": "local", "default-address-pools": [{"base": "172.16.0.0/12", "size": 24}] }'
+notify  = ["docker"]
 
-[bootstrap.directories."/srv/docker/repos"]
-owner = "root"
-group = "root"
+[bootstrap.packages]
+"apt:docker.io"         = "latest"
+"apt:docker-compose-v2" = "latest"
+
+[bootstrap.services.ssh]
+state     = "running"
+on_change = "restart"
+
+[bootstrap.services.docker]
+state   = "running"
+enabled = true
+
+[bootstrap.directories."/srv/repos"]
+owner = "rootish"
+group = "rootish"
 mode  = "0755"
 
 [bootstrap.repos]
-"/srv/repos/infra" = { url = "git@github.com:bkenks/infra.git" }
+"/srv/repos/infra" = { url = "https://github.com/bkenks/infra.git" }
 
-[tools]
-fnox                      = "1.54.0"
-"vfox:jdx/vfox-1password" = "2.43"
+# [tools]
+# "github:jdx/fnox"          = "1.54.0"
+# "aqua:openbao/openbao/bao" = { version = "2.7.4", rename_exe = "vault" }
 
 [tasks."bootstrap:init"]
+alias = ["bi"]
 usage = '''
 arg "<host>" help="host to bootstrap"
 '''
 run   = '''
-mise bootstrap remote "${usage_host}" --initial-user root
+ssh_port={{ vars.ssh_port }}
+
+ssh_port_is_usable() {
+  ssh-keyscan -T 3 -p "${ssh_port}" "${usage_host}" 2>/dev/null | grep -q .
+}
+
+ssh_port_is_usable || ssh_port=22
+printf "INFO  using ssh port %d\n" "${ssh_port}"
+
+mise bootstrap remote "${usage_host}" --port "${ssh_port}" --initial-user root
 '''
+
+[shell_alias]
+mbr = "mise bootstrap remote"

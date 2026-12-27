@@ -1,7 +1,0 @@
----
-- name: Restart Backrest
-  ansible.builtin.systemd_service:
-    name: backrest
-    state: restarted
-    daemon_reload: true
-  become: true

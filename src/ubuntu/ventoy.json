@@ -1,0 +1,8 @@
+{
+  "auto_install": [
+    {
+      "image": "/ISO/Linux - x64 - Live Server - Ubuntu 26.04.1.iso",
+      "template": ["/ventoy/autoinstall.yaml"]
+    }
+  ]
+}

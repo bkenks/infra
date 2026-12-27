@@ -7,6 +7,9 @@ all:
     bill:
       ansible_host: 000-02a.lan.ktbinternal.com
       kuid: 000-02a
+    boop:
+      ansible_host: 000-0jw.lan.ktbinternal.com
+      kuid: 000-0jw
     paiki:
       ansible_host: 000-03f.lan.ktbinternal.com
       kuid: 000-03f
@@ -23,6 +26,7 @@ role_apps:
   hosts:
     littlebuddy: {}
     bill: {}
+    boop: {}
     blip: {}
 role_media:
   hosts:
@@ -38,12 +42,14 @@ kind_physical:
   hosts:
     littlebuddy: {}
     bill: {}
+    boop: {}
     paiki: {}
     blip: {}
 provider_home:
   hosts:
     littlebuddy: {}
     bill: {}
+    boop: {}
     paiki: {}
     blip: {}
 kind_vm:

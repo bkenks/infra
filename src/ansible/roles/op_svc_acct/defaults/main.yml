@@ -1,0 +1,6 @@
+---
+op_svc_acct__name: "{{ inventory_hostname }}"
+op_svc_acct__vault: infra
+op_svc_acct__item: "{{ op_svc_acct__name }}.op-service-account"
+op_svc_acct__vaults: []
+op_svc_acct__owner: "{{ ansible_facts['user_id'] }}"

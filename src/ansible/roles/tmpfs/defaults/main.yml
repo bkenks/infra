@@ -1,3 +1,0 @@
----
-tmpfs__size: 64M
-tmpfs__owner: "{{ ansible_facts['user_id'] }}"

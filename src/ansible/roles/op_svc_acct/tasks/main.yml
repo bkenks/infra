@@ -1,0 +1,92 @@
+---
+- name: Read the host's service-account token
+  become: true
+  no_log: true
+  check_mode: false
+  ansible.builtin.slurp:
+    src: "{{ op_svc_acct__dest }}"
+  register: op_svc_acct__host_file
+  failed_when: false
+
+- name: Resolve the service-account token on the controller
+  delegate_to: localhost
+  become: false
+  no_log: true
+  environment:
+    OP_ACCOUNT: "{{ op_svc_acct__account }}"
+    OP_CACHE: "false"
+    OP_SERVICE_ACCOUNT_TOKEN: ""
+  block:
+    - name: Read the stored service-account token
+      check_mode: false
+      ansible.builtin.command:
+        argv:
+          - op
+          - item
+          - get
+          - "{{ op_svc_acct__item }}"
+          - --vault={{ op_svc_acct__vault }}
+          - --fields=credential
+          - --reveal
+      register: op_svc_acct__stored
+      changed_when: false
+      failed_when:
+        - op_svc_acct__stored.rc != 0
+        - '"isn''t an item" not in op_svc_acct__stored.stderr'
+
+    - name: Validate the host and stored tokens
+      check_mode: false
+      ansible.builtin.command:
+        argv: [op, whoami]
+      environment:
+        OP_SERVICE_ACCOUNT_TOKEN: "{{ item }}"
+      loop: "{{ op_svc_acct__candidates }}"
+      register: op_svc_acct__validations
+      changed_when: false
+      failed_when: false
+
+    - name: Mint the service account {{ op_svc_acct__name }}
+      when: op_svc_acct__valid_tokens | length == 0
+      ansible.builtin.command:
+        argv: >-
+          {{ ['op', 'service-account', 'create', op_svc_acct__name, '--raw']
+             + op_svc_acct__vaults | map('regex_replace', '^', '--vault=') | list }}
+      register: op_svc_acct__minted
+      changed_when: true
+
+    - name: Archive the stale stored token
+      when:
+        - op_svc_acct__item_exists
+        - op_svc_acct__token | length > 0
+        - op_svc_acct__token != op_svc_acct__stored_token
+      ansible.builtin.command:
+        argv:
+          - op
+          - item
+          - delete
+          - "{{ op_svc_acct__item }}"
+          - --vault={{ op_svc_acct__vault }}
+          - --archive
+      changed_when: true
+
+    - name: Store the token in 1Password
+      when:
+        - op_svc_acct__token | length > 0
+        - op_svc_acct__token != op_svc_acct__stored_token
+      ansible.builtin.command:
+        argv: [op, item, create, "--vault={{ op_svc_acct__vault }}", "-"]
+        stdin: "{{ op_svc_acct__item_template | to_json }}"
+      changed_when: true
+
+- name: Place the token on the host
+  when:
+    - op_svc_acct__token | length > 0
+    - op_svc_acct__token != op_svc_acct__host_token
+  become: true
+  no_log: true
+  ansible.builtin.copy:
+    content: "OP_SERVICE_ACCOUNT_TOKEN={{ op_svc_acct__token }}\n"
+    dest: "{{ op_svc_acct__dest }}"
+    owner: "{{ op_svc_acct__owner }}"
+    group: "{{ op_svc_acct__owner }}"
+    mode: "0600"

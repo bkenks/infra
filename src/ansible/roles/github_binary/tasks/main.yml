@@ -1,0 +1,22 @@
+# roles/github_binary/tasks/main.yml
+- name: Install from archive | {{ github_binary_name }}
+  when: github_binary_is_archive
+  ansible.builtin.unarchive:
+    src: "{{ github_binary_url }}"
+    dest: "{{ github_binary_dest }}"
+    remote_src: true
+    include: ["{{ github_binary_member }}"]
+    extra_opts: ["--strip-components={{ github_binary_member.count('/') }}"]
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install as bare binary | {{ github_binary_name }}
+  when: not github_binary_is_archive
+  ansible.builtin.get_url:
+    url: "{{ github_binary_url }}"
+    dest: "{{ github_binary_dest }}/{{ github_binary_name }}"
+    force: true # without this, upgrades are skipped
+    owner: root
+    group: root
+    mode: "0755"

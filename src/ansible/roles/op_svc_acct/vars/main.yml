@@ -1,0 +1,21 @@
+---
+op_svc_acct__host_token: >-
+  {{ op_svc_acct__host_file.content | default('') | b64decode | trim
+     | regex_replace('^OP_SERVICE_ACCOUNT_TOKEN=', '') }}
+op_svc_acct__item_exists: "{{ op_svc_acct__stored.rc == 0 }}"
+op_svc_acct__stored_token: "{{ op_svc_acct__stored.stdout | default('') | trim }}"
+op_svc_acct__candidates: >-
+  {{ [op_svc_acct__stored_token, op_svc_acct__host_token] | select | unique | list }}
+op_svc_acct__valid_tokens: >-
+  {{ op_svc_acct__validations.results | default([]) | selectattr('rc', 'eq', 0) | map(attribute='item') | list }}
+op_svc_acct__token: >-
+  {{ op_svc_acct__candidates | select('in', op_svc_acct__valid_tokens)
+     | first | default(op_svc_acct__minted.stdout | default('') | trim) }}
+op_svc_acct__item_template:
+  title: "{{ op_svc_acct__item }}"
+  category: API_CREDENTIAL
+  fields:
+    - id: credential
+      type: CONCEALED
+      label: credential
+      value: "{{ op_svc_acct__token }}"

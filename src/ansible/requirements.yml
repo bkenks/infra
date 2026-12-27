@@ -7,8 +7,6 @@ collections:
     version: "13.0.0"
   - name: community.docker # docker_compose_v2
     version: "5.2.0"
-  - name: devsec.hardening # ssh_hardening
-    version: "10.5.2"
 roles:
   - name: geerlingguy.docker
     version: "8.0.0"

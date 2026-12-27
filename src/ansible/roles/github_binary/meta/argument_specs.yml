@@ -1,0 +1,16 @@
+# roles/github_binary/meta/argument_specs.yml
+argument_specs:
+  main:
+    options:
+      github_binary_repo:
+        type: str
+        required: true
+        description: owner/name on GitHub
+      github_binary_version:
+        type: str
+        required: true
+        description: Release to install
+      github_binary_asset:
+        type: str
+        required: true
+        description: Release file name, either a tar archive or a bare binary

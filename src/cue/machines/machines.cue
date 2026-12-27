@@ -29,6 +29,15 @@ bill: schema.#Host & {
 	arch:     schema.#Arch.amd64
 }
 
+boop: schema.#Host & {
+	kuid:     "000-0jw"
+	provider: schema.#Provider.home
+	kind:     schema.#Kind.physical
+	roles:    [schema.#Role.apps]
+	os:       schema.#OS.ubuntu
+	arch:     schema.#Arch.amd64
+}
+
 paiki: schema.#Host & {
 	kuid:     "000-03f"
 	provider: schema.#Provider.home

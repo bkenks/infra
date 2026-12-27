@@ -1,18 +1,95 @@
----
-- name: Access is hardened
-  ansible.builtin.import_playbook: 00_access.yml
+- name: Gather Facts
+  tags: always
+  hosts: all
+  gather_facts: true
 
-- name: System is configured
-  ansible.builtin.import_playbook: 10_system.yml
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Mounts
+  tags: mnts
+  hosts: all
+  roles:
+    - mount_nfs
 
-- name: Secrets are placed
-  ansible.builtin.import_playbook: 30_secrets.yml
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Packages
+  tags: pkgs
+  hosts: all
+  become: true
+  roles:
+    - fail2ban
+    - geerlingguy.docker
+    - role: github_binary
+      vars:
+        github_binary_repo: jdx/fnox
+        github_binary_version: 1.55.0
+        github_binary_asset: "fnox-{{ ansible_facts['architecture'] }}-unknown-linux-musl.tar.gz"
 
-- name: Container runtime is installed
-  ansible.builtin.import_playbook: 40_runtime.yml
+  tasks:
+    # Required to use ansible.builtin.deb822_repository
+    - name: APT - Packages - python3-debian - present
+      ansible.builtin.apt:
+        state: present
+        name: python3-debian
 
-- name: Docker resources exist
-  ansible.builtin.import_playbook: 45_docker_resources.yml
+    - name: APT - Repositories - present
+      block:
+        - name: Add HashiCorp apt repo
+          ansible.builtin.deb822_repository:
+            name: hashicorp
+            uris: https://apt.releases.hashicorp.com
+            suites: "{{ ansible_facts['distribution_release'] }}"
+            components: main
+            signed_by: https://apt.releases.hashicorp.com/gpg
 
-- name: Platform is deployed
-  ansible.builtin.import_playbook: 50_platform.yml
+    - name: APT - Packages - present
+      ansible.builtin.apt:
+        update_cache: true
+        state: present
+        name:
+          - git
+          - vault
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Secrets
+  tags: scrs
+  hosts: all
+  roles:
+    - op_svc_acct
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Komodo Core
+  tags: kcore
+  hosts: role_control_plane
+  tasks:
+    - name: REPO - parent directory - present
+      become: true
+      ansible.builtin.file:
+        path: "{{ dir_srv }}/repos"
+        state: directory
+        owner: "{{ user_admin }}"
+        group: "{{ user_admin }}"
+        mode: "0755"
+    - name: REPO - present
+      ansible.builtin.git:
+        repo: https://github.com/bkenks/infra.git
+        dest: "{{ dir_srv }}/repos/infra"
+    - name: STACK - running
+      become: true
+      ansible.builtin.command:
+        chdir: "{{ dir_srv }}/repos/infra/src/compose/out/komodo"
+        cmd: "{{ dir_srv }}/repos/infra/scripts/deploy/fnox-exec.sh docker compose up -d"
+      register: komodo_core__up
+      changed_when: komodo_core__up.stderr is search('Creat|Recreat|Start')
+
+- name: Komodo Periphery
+  tags: kperiphery
+  hosts: all
+  roles:
+    - bpbradley.komodo
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Pangolin Client and Site
+  tags: pango
+  hosts: all
+  roles:
+    - pangolin_site

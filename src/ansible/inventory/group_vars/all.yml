@@ -1,0 +1,66 @@
+ansible_python_interpreter: /usr/bin/python3
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+user_admin: rootish
+dir_srv: /srv
+hardened_ssh_port: 3204
+fail2ban_port: 3204
+path_file__op_creds: "/mnt/credentials/onepassword.env"
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+op_svc_acct__account: ktbsoft.1password.com
+op_svc_acct__dest: "{{ path_file__op_creds }}"
+op_svc_acct__vaults: ["infra:read_items"]
+op_svc_acct__name: "{{ kuid }}"
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+pangolin_site__endpoint: https://pangolin.ktbcloud.com
+pangolin_site__name: "{{ kuid }}"
+pangolin_site__docker_enabled: true
+pangolin_site__api_url: https://pangolin-api.ktbcloud.com/v1
+pangolin_site__org_id: ktb-group
+pangolin_site__api_key: "{{ lookup('env', 'PANGOLIN_API_KEY') }}"
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+komodo_action: install
+komodo_version: "2.4.0"
+komodo_core_public_key: "MCowBQYDK2VuAyEAhH3uosT3alwPFZsU4hAJLwmWLTjeXPwz8jkFDgux5BA="
+komodo_periphery_port: 8120
+komodo_server_enabled: true
+komodo_ssl_enabled: true
+allow_create_komodo_user: false
+allow_modify_komodo_user: false
+komodo_user: root
+komodo_group: root
+komodo_home: /root
+komodo_bin_dir: /usr/local/bin
+komodo_config_dir: /etc/komodo
+komodo_root_directory: /etc/komodo
+komodo_service_scope: system
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+docker_install_compose: true
+docker_users:
+  - "{{ user_admin }}"
+docker_daemon_options:
+  # json-file never rotates by default; cap each container at 3 x 10 MB.
+  # Applies to containers created after the daemon restarts.
+  log-driver: json-file
+  log-opts:
+    max-size: 10m
+    max-file: "3"
+  default-address-pools:
+    - base: "172.16.0.0/12"
+      size: 24
+
+# access__should_enable_fail2ban: false
+# access__user_admin: "{{ user_admin }}"
+# access__ssh_port: "{{ hardened_ssh_port }}"
+# access__firewall_group_ports:
+#   all: ["{{ hardened_ssh_port }}", 8120]
+#   # Internet traffic to gerbil's published ports is DNATed by Docker and never
+#   # hits UFW. But Pangolin calling its own public domains (e.g. the Pocket ID
+#   # OIDC token exchange to id.ktbcloud.com) hairpins from gerbil's bridge to
+#   # pango's public IP, skips Docker's DNAT, and lands on UFW INPUT.
+#   role_edge: [443]
+#   role_media: [32400, 8096, 7359]

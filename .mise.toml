@@ -63,3 +63,6 @@ run = "rsync -avhP compose.yaml 000-04m:/volume1/docker/restic-repo/"
 # —————————————————————————————————————————————————
 [tasks."secrets:sync"]
 run = "fnox sync -p sync --no-defaults --local-file --force"
+
+[tasks."make-scripts-exec"]
+run = "find scripts -type f -exec chmod +x {} +"

@@ -1,0 +1,110 @@
+#cloud-config
+autoinstall:
+  version: 1 # always 1, don't change
+
+  interactive-sections:
+    - identity
+
+  # Defaults for the identity screen. Set the hostname and password there, but
+  # keep the username: the steps below expect it.
+  identity:
+    username: rootish
+    hostname: 000-xxx # the host's kuid
+    password: "!" # placeholder, replaced by the one you type
+
+  timezone: America/New_York
+
+  ssh:
+    install-server: true
+    authorized-keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJEElWH2e8RiUDScCY5RS5fL9fy1Oz4P8RJIUB0ti1zZ
+
+  # Erases the largest disk
+  storage:
+    layout:
+      name: lvm # or direct (plain), zfs
+      sizing-policy: all # root gets the whole disk, not 100G
+
+  # Software
+  packages:
+    - age
+    - ca-certificates
+    - curl
+    - ethtool
+    - git
+    - jq
+    - neovim
+    - rsync
+    - tmux
+    - tree
+    - ufw
+  updates: all # or security
+
+  # Runs once, on first boot, after users are created. All entries become one
+  # shell script, so don't use set -e or exit. Failures don't stop the rest:
+  # check /var/log/cloud-init-output.log.
+  user-data:
+    runcmd:
+      # Admin access
+      - echo 'rootish ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-rootish
+      - chmod 0440 /etc/sudoers.d/90-rootish
+      - visudo -cf /etc/sudoers.d/90-rootish
+
+      # sshd: hardened, on port 3204.
+      # sshd keeps the first value it reads, so 00- must sort before 50-cloud-init.conf.
+      - |
+        cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'
+        PermitRootLogin no
+        PasswordAuthentication no
+        KbdInteractiveAuthentication no
+        AuthenticationMethods publickey
+        MaxAuthTries 3
+        LoginGraceTime 30
+        LogLevel VERBOSE
+        AllowAgentForwarding no
+        AllowTcpForwarding local
+        X11Forwarding no
+        EOF
+      # Set Port only here: a repeated Port can stop ssh.socket from starting.
+      - echo 'Port 3204' > /etc/ssh/sshd_config.d/90-port.conf
+      - systemctl daemon-reload && systemctl try-restart ssh.socket ssh.service
+
+      # Firewall
+      - ufw allow 3204/tcp
+      - ufw --force enable
+
+      # Wake-on-LAN, on the interface with the default route
+      - |
+        iface=$(ip -j -4 route show default | jq -r '.[0].dev // empty')
+        if [ -n "$iface" ]; then
+        cat > "/etc/systemd/system/wol-$iface.service" <<EOF
+        [Unit]
+        Description=Enable Wake-on-LAN on $iface
+        After=network.target
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/sbin/ethtool -s $iface wol g
+
+        [Install]
+        WantedBy=multi-user.target
+        EOF
+        systemctl daemon-reload
+        else
+        echo 'Wake-on-LAN skipped: no default route' >&2
+        fi
+
+      # RAM-backed mounts for secrets.
+      - mkdir -p /mnt/secrets /mnt/credentials
+      - |
+        uid=$(id -u rootish) gid=$(id -g rootish)
+        cat >> /etc/fstab <<EOF
+        tmpfs /mnt/secrets tmpfs size=64M,mode=0700,uid=$uid,gid=$gid,noexec,nosuid,nodev 0 0
+        tmpfs /mnt/credentials tmpfs size=64M,mode=0700,uid=$uid,gid=$gid,noexec,nosuid,nodev 0 0
+        EOF
+      - systemctl daemon-reload && mount -a
+      # Docker directories
+      - >-
+        install -d -o rootish -g rootish -m 2770
+        /srv/docker /srv/docker/files /srv/docker/stacks /srv/docker/bind-mounts
