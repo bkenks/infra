@@ -1,0 +1,25 @@
+- name: INSTALL
+  ansible.builtin.apt:
+    name: fail2ban
+
+- name: CONFIGURE - sshd jail
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/sshd.local
+    content: |
+      [sshd]
+      enabled = true
+      backend = systemd
+      port = {{ fail2ban_port }}
+      maxretry = 5
+      findtime = 10m
+      bantime = 1h
+    owner: root
+    group: root
+    mode: "0644"
+  notify: RESTART
+
+- name: ENABLE - service
+  ansible.builtin.systemd_service:
+    name: fail2ban
+    enabled: true
+    state: started

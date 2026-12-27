@@ -1,0 +1,5 @@
+- name: RESTART - service
+  become: true
+  ansible.builtin.systemd_service:
+    name: fail2ban
+    state: restarted

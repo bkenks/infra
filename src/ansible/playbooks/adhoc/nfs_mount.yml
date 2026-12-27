@@ -1,5 +1,0 @@
----
-- name: Mount NFS Shares
-  hosts: all
-  roles:
-    - nfs_mount

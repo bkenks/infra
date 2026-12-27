@@ -1,0 +1,20 @@
+---
+- name: DIRS - present
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ mount_tmpfs__owner }}"
+    group: "{{ mount_tmpfs__owner }}"
+    mode: "0700"
+  loop: "{{ mount_tmpfs__paths }}"
+
+- name: MOUNTS - present
+  become: true
+  ansible.posix.mount:
+    path: "{{ item }}"
+    src: tmpfs
+    fstype: tmpfs
+    opts: defaults,size={{ mount_tmpfs__size }},mode=0700,uid={{ mount_tmpfs__owner }},gid={{ mount_tmpfs__owner }},noexec,nosuid,nodev
+    state: mounted
+  loop: "{{ mount_tmpfs__paths }}"

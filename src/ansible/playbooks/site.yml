@@ -1,25 +1,31 @@
----
-- name: Probe
-  tags: always
-  gather_facts: false
+- name: Mounts
+  tags: mnts
   hosts: all
   roles:
-    - probe
+    - mount_nfs
 
-- name: System
-  tags: sys
-  hosts: all
-  roles:
-    - ktb.ubuntu.access
-    - ktb.ubuntu.system
-    - nfs_mount
-
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Packages
   tags: pkgs
   hosts: all
   become: true
+  roles:
+    - fail2ban
+    - geerlingguy.docker
+    - role: github_binary
+      vars:
+        github_binary_repo: jdx/fnox
+        github_binary_version: 1.55.0
+        github_binary_asset: "fnox-{{ ansible_facts['architecture'] }}-unknown-linux-musl.tar.gz"
+
   tasks:
-    - name: Add APT Repositories
+    # Required to use ansible.builtin.deb822_repository
+    - name: APT - Packages - python3-debian - present
+      ansible.builtin.apt:
+        state: present
+        name: python3-debian
+
+    - name: APT - Repositories - present
       block:
         - name: Add HashiCorp apt repo
           ansible.builtin.deb822_repository:
@@ -29,53 +35,31 @@
             components: main
             signed_by: https://apt.releases.hashicorp.com/gpg
 
-    - name: Install APT Packages
-      loop: [git, vault]
-      ansible.builtin.package: { name: "{{ item }}", state: present }
+    - name: APT - Packages - present
+      ansible.builtin.apt:
+        state: present
+        name:
+          - git
+          - vault
 
-  roles:
-    - geerlingguy.docker
-    - role: github_binary
-      vars:
-        github_binary_repo: jdx/fnox
-        github_binary_version: 1.55.0
-        github_binary_asset: "fnox-{{ ansible_facts['architecture'] }}-unknown-linux-musl.tar.gz"
-
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Secrets
-  tags: secrets
+  tags: scrs
   hosts: all
   roles:
-    - tmpfs
-    - onepassword_service_acct
+    - op_svc_acct
 
-- name: Directories
-  tags: dirs
-  hosts: all
-  tasks:
-    - name: Docker directories exist
-      become: true
-      ansible.builtin.file:
-        path: "{{ item }}"
-        state: directory
-        owner: "{{ user_admin }}"
-        group: "{{ user_admin }}"
-        mode: "2770"
-      loop:
-        - "{{ docker_share }}"
-        - "{{ docker_files }}"
-        - "{{ docker_stacks }}"
-        - "{{ docker_bind_mounts }}"
-    - name: Clone stack repo to cache
-      ansible.builtin.git:
-        repo: https://github.com/bkenks/infra.git
-        version: main
-        dest: "{{ docker_stacks }}"
-
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Komodo Core
   tags: kcore
   hosts: role_control_plane
   tasks:
-    - name: Deploy Komodo Core
+    - name: REPO - present
+      ansible.builtin.git:
+        repo: https://github.com/bkenks/infra.git
+        version: main
+        dest: "{{ docker_stacks }}"
+    - name: STACK - running
       become: true
       ansible.builtin.command:
         chdir: "{{ docker_stacks }}/src/compose/out/komodo"
@@ -83,7 +67,9 @@
       register: komodo_core__up
       changed_when: komodo_core__up.stderr is search('Creat|Recreat|Start')
 
-- name: Pangolin Site is provisioned
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Pangolin Client and Site
+  tags: pango
   hosts: all
   roles:
     - pangolin_site

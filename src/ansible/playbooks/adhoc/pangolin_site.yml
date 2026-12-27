@@ -1,5 +1,0 @@
----
-- name: Provision Pangolin Site
-  hosts: all
-  roles:
-    - pangolin_site
