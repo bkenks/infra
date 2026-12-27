@@ -1,3 +1,9 @@
+- name: Gather Facts
+  tags: always
+  hosts: all
+  gather_facts: true
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Mounts
   tags: mnts
   hosts: all
