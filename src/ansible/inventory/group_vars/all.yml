@@ -2,7 +2,9 @@ ansible_python_interpreter: /usr/bin/python3
 
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
 user_admin: rootish
+dir_srv: /srv
 hardened_ssh_port: 3204
+fail2ban_port: 3204
 path_file__op_creds: "/mnt/credentials/onepassword.env"
 
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
