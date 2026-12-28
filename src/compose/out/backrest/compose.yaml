@@ -23,7 +23,7 @@ services:
       NAS_REST_PASSWORD: ${NAS_REST_PASSWORD:?err}
     image: ghcr.io/garethgeorge/backrest:v1.15.1
     labels:
-      backrest.config-sha256: 7ffb85705f462e24a15d1df0f45daca711720737d850a888d4921dabf9c391b3
+      backrest.config-sha256: d8ba35b2231e32ce852a56bc6f64b8c4635e5fe295e93d2fdad7bc944707db2a
     mem_limit: 2g
     memswap_limit: 2g
     network_mode: host
