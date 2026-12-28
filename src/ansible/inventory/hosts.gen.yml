@@ -28,6 +28,12 @@ role_apps:
     bill: {}
     boop: {}
     blip: {}
+role_backups:
+  hosts:
+    bill: {}
+    paiki: {}
+    blip: {}
+    pango: {}
 role_media:
   hosts:
     paiki: {}

@@ -308,7 +308,7 @@ backrest: schema.#Stack & {
 			// changes inside a mount. This recreates the container for them.
 			let Labels = {
 				lib.#Compose.services.labels.pangolin.private_resource...
-				#name:            "${hostname:?err}"
+				#name:            "bak-${hostname:?err}"
 				#destinationPort: cfg.app.ports.web.container
 			}
 			labels: [

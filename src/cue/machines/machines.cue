@@ -24,7 +24,7 @@ bill: schema.#Host & {
 	kuid:     "000-02a"
 	provider: schema.#Provider.home
 	kind:     schema.#Kind.physical
-	roles:    [schema.#Role.apps]
+	roles:    [schema.#Role.apps, schema.#Role.backups]
 	os:       schema.#OS.ubuntu
 	arch:     schema.#Arch.amd64
 }
@@ -42,7 +42,7 @@ paiki: schema.#Host & {
 	kuid:     "000-03f"
 	provider: schema.#Provider.home
 	kind:     schema.#Kind.physical
-	roles:    [schema.#Role.media]
+	roles:    [schema.#Role.media, schema.#Role.backups]
 	os:       schema.#OS.ubuntu
 	arch:     schema.#Arch.amd64
 }
@@ -51,7 +51,7 @@ blip: schema.#Host & {
 	kuid:     "000-0d3"
 	provider: schema.#Provider.home
 	kind:     schema.#Kind.physical
-	roles:    [schema.#Role.control_plane, schema.#Role.apps]
+	roles:    [schema.#Role.control_plane, schema.#Role.apps, schema.#Role.backups]
 	os:       schema.#OS.ubuntu
 	arch:     schema.#Arch.amd64
 }
@@ -60,7 +60,7 @@ pango: schema.#Host & {
 	kuid:     "000-0cx"
 	provider: schema.#Provider.vultr
 	kind:     schema.#Kind.vm
-	roles:    [schema.#Role.edge]
+	roles:    [schema.#Role.edge, schema.#Role.backups]
 	os:       schema.#OS.ubuntu
 	arch:     schema.#Arch.amd64
 }

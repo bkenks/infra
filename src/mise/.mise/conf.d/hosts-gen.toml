@@ -12,7 +12,7 @@ kuid = '000-015'
 
 [bootstrap.remote.hosts.000-02a]
 host = '000-02a.lan.ktbinternal.com'
-tags = ['role_apps', 'kind_physical', 'provider_home']
+tags = ['role_apps', 'role_backups', 'kind_physical', 'provider_home']
 user = 'rootish'
 
 [bootstrap.remote.hosts.000-02a.vars]
@@ -20,7 +20,7 @@ kuid = '000-02a'
 
 [bootstrap.remote.hosts.000-03f]
 host = '000-03f.lan.ktbinternal.com'
-tags = ['role_media', 'kind_physical', 'provider_home']
+tags = ['role_media', 'role_backups', 'kind_physical', 'provider_home']
 user = 'rootish'
 
 [bootstrap.remote.hosts.000-03f.vars]
@@ -28,7 +28,7 @@ kuid = '000-03f'
 
 [bootstrap.remote.hosts.000-0cx]
 host = '000-0cx.lan.ktbinternal.com'
-tags = ['role_edge', 'kind_vm', 'provider_vultr']
+tags = ['role_edge', 'role_backups', 'kind_vm', 'provider_vultr']
 user = 'rootish'
 
 [bootstrap.remote.hosts.000-0cx.vars]
@@ -36,7 +36,7 @@ kuid = '000-0cx'
 
 [bootstrap.remote.hosts.000-0d3]
 host = '000-0d3.lan.ktbinternal.com'
-tags = ['role_control_plane', 'role_apps', 'kind_physical', 'provider_home']
+tags = ['role_control_plane', 'role_apps', 'role_backups', 'kind_physical', 'provider_home']
 user = 'rootish'
 
 [bootstrap.remote.hosts.000-0d3.vars]

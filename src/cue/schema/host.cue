@@ -67,4 +67,5 @@ import "net"
 	edge:          "edge"
 	apps:          "apps"
 	mesh:          "mesh"
+	backups:       "backups"
 }

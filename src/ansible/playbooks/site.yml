@@ -94,7 +94,7 @@
 
 - name: Backrest
   tags: backrest
-  hosts: all
+  hosts: role_backups
   tasks:
     - name: STACK - running
       become: true
