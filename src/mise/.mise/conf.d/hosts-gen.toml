@@ -4,7 +4,7 @@
 [bootstrap.remote.hosts]
 [bootstrap.remote.hosts.000-015]
 host = '000-015.lan.ktbinternal.com'
-tags = ['role_apps', 'kind_physical', 'provider_home']
+tags = ['role_apps', 'role_backups', 'kind_physical', 'provider_home']
 user = 'rootish'
 
 [bootstrap.remote.hosts.000-015.vars]
@@ -52,7 +52,7 @@ kuid = '000-0hq'
 
 [bootstrap.remote.hosts.000-0jw]
 host = '000-0jw.lan.ktbinternal.com'
-tags = ['role_apps', 'kind_physical', 'provider_home']
+tags = ['role_apps', 'role_backups', 'kind_physical', 'provider_home']
 user = 'rootish'
 
 [bootstrap.remote.hosts.000-0jw.vars]
