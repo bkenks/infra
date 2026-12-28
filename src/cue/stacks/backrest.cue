@@ -78,14 +78,7 @@ backrest: schema.#Stack & {
 		]
 
 		(machines.blip.kuid): [
-			{
-				#stack: komodo
-				#hostPaths: [
-					"\(D.komodoDir)/keys",
-					"\(D.komodoDir)/periphery.config.toml",
-					"\(D.komodoDir)/ssl",
-				]
-			},
+			{#stack: komodo},
 			{#stack: searxng},
 		]
 
@@ -111,10 +104,6 @@ backrest: schema.#Stack & {
 		// Host paths left out of the backup.
 		#excludes: [...string]
 
-		// Host files that no container mounts. A Docker plan can't hold
-		// paths, so they get their own plan, <stack>-host-<repo suffix>.
-		#hostPaths: [...string]
-
 		// Services stopped after the others, in this order. They start
 		// again in reverse, so the last one comes up first.
 		#stopLast: *[for n in ["cache", "db"] if Svcs[n] != _|_ {n}] | [...string]
@@ -125,9 +114,8 @@ backrest: schema.#Stack & {
 		name: #stack.compose.name
 
 		let Svcs = #stack.compose.services
-		excludes:  #excludes
-		hostPaths: #hostPaths
-		skip:      #skip
+		excludes: #excludes
+		skip:     #skip
 		containers: [for _, s in Svcs if s.volumes != _|_ {
 			containerName:  s.container_name
 			autoSyncMounts: true
@@ -260,12 +248,6 @@ backrest: schema.#Stack & {
 								}
 							}]
 						},
-						if D.apps[h.kuid] != _|_ for a in D.apps[h.kuid] if len(a.hostPaths) > 0 for suffix, r in D.repos if !list.Contains(a.skip, suffix) {
-							id:       "\(a.name)-host-\(suffix)"
-							repo:     r.repo.id
-							paths:    a.hostPaths
-							schedule: {cron: r.cron, clock: "CLOCK_LOCAL"}
-						},
 					]
 				}
 			}
@@ -291,10 +273,9 @@ backrest: schema.#Stack & {
 	// ── COMPOSE ──────────────────────
 
 	volumesDir: "/var/lib/docker/volumes"
-	komodoDir:  "/etc/komodo"
 
 	// The host directories Backrest can read.
-	hostDirs: [volumesDir, cmn.dirs.host.share, komodoDir]
+	hostDirs: [volumesDir, cmn.dirs.host.share]
 
 	compose: {
 		let S = self

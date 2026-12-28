@@ -291,32 +291,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "komodo-host-b2",
-      "repo": "blaze-b2-backup",
-      "paths": [
-        "/etc/komodo/keys",
-        "/etc/komodo/periphery.config.toml",
-        "/etc/komodo/ssl"
-      ],
-      "schedule": {
-        "cron": "0 3 * * *",
-        "clock": "CLOCK_LOCAL"
-      }
-    },
-    {
-      "id": "komodo-host-nas",
-      "repo": "nas-000-04m-backup",
-      "paths": [
-        "/etc/komodo/keys",
-        "/etc/komodo/periphery.config.toml",
-        "/etc/komodo/ssl"
-      ],
-      "schedule": {
-        "cron": "0 2 * * *",
-        "clock": "CLOCK_LOCAL"
-      }
     }
   ]
 }
