@@ -12,7 +12,6 @@ mode  = "0755"
 [bootstrap.compose.backrest]
 project_dir  = "/srv/repos/infra/src/compose/out/backrest"
 files        = ["compose.yaml"]
-env_files    = [".env"]
 project_name = "backrest"
 sudo         = true  # the bootstrap user cannot reach the Docker socket
 

@@ -307,6 +307,11 @@ backrest: schema.#Stack & {
 			// Backrest reads its config at startup, and compose doesn't see
 			// changes inside a mount. This recreates the container for them.
 			labels: "backrest.config-sha256": hex.Encode(sha256.Sum256(json.Marshal(D.files)))
+			labels: {
+				lib.#Compose.services.labels.pangolin.private_resource...
+				#name:            "${hostname:?err}"
+				#destinationPort: cfg.app.ports.web.container
+			}
 			healthcheck: lib.#Compose.services.healthcheck.http_get & {
 				#port: cfg.app.ports.web.container
 				#path: "/healthz"

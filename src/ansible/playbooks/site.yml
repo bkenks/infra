@@ -57,9 +57,9 @@
     - op_svc_acct
 
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
-- name: Komodo Core
-  tags: kcore
-  hosts: role_control_plane
+- name: Repository
+  tags: repo
+  hosts: all
   tasks:
     - name: REPO - parent directory - present
       become: true
@@ -73,6 +73,11 @@
       ansible.builtin.git:
         repo: https://github.com/bkenks/infra.git
         dest: "{{ dir_srv }}/repos/infra"
+
+- name: Komodo Core
+  tags: kcore
+  hosts: role_control_plane
+  tasks:
     - name: STACK - running
       become: true
       ansible.builtin.command:
@@ -87,9 +92,27 @@
   roles:
     - bpbradley.komodo
 
+- name: Backrest
+  tags: backrest
+  hosts: all
+  tasks:
+    - name: STACK - running
+      become: true
+      environment:
+        hostname: "{{ ansible_facts['hostname'] }}"
+      ansible.builtin.command:
+        chdir: "{{ dir_srv }}/repos/infra/src/compose/out/backrest"
+        cmd: "{{ dir_srv }}/repos/infra/scripts/deploy/fnox-exec.sh docker compose up -d"
+
+      register: backrest__up
+      changed_when: backrest__up.stderr is search('Creat|Recreat|Start')
+
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Pangolin Client and Site
   tags: pango
   hosts: all
   roles:
     - pangolin_site
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Backrest
