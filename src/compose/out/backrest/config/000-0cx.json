@@ -29,9 +29,32 @@
     {
       "id": "pangolin-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/pangolin/config"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "pangolin",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/app/config/config.yml",
+              "/app/config/privateConfig.yml"
+            ]
+          },
+          {
+            "containerName": "gerbil",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "traefik",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/etc/traefik/traefik_config.yml",
+              "/etc/traefik/dynamic_config.yml",
+              "/var/log/traefik"
+            ]
+          }
+        ]
+      },
       "excludes": [
         "/srv/docker/bind-mounts/pangolin/config/traefik/logs",
         "/srv/docker/bind-mounts/pangolin/config/logs"
@@ -75,9 +98,15 @@
     {
       "id": "pocket-id-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/var/lib/docker/volumes/pocket-id_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "pocket-id",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -114,9 +143,15 @@
     {
       "id": "pocket-id-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/var/lib/docker/volumes/pocket-id_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "pocket-id",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",

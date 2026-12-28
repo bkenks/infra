@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"list"
+	"strings"
 
 	cmn "github.com/bkenks/infra/common"
 	"github.com/bkenks/infra/lib"
@@ -52,7 +53,8 @@ backrest: schema.#Stack & {
 	// ── PLANS ────────────────────────
 
 	// What to back up on each host, keyed by kuid. Each entry becomes one
-	// plan per repo, named <stack>-<repo suffix>.
+	// plan per repo, named <stack>-<repo suffix>. The plan lists the stack's
+	// containers, and Backrest backs up their volumes and writable bind mounts.
 	apps: {
 		[string]: [...#App]
 
@@ -60,21 +62,16 @@ backrest: schema.#Stack & {
 			{#stack: docuseal},
 			{#stack: grist},
 			{#stack: openseo},
-			{
-				#stack: paperless
-				#paths: ["\(paperless.bindDir)/consume", "\(paperless.bindDir)/export"]
-			},
+			{#stack: paperless},
 		]
 
 		(machines.paiki.kuid): [
 			{
 				#stack:    frigate
-				#paths:    ["\(frigate.bindDir)/config"]
 				#excludes: ["\(frigate.bindDir)/config/model_cache"]
 			},
 			{
 				#stack: stream
-				#paths: [stream.bindRoot]
 				let Plex = "\(stream.bindRoot)/plex/config/Library/Application Support/Plex Media Server"
 				#excludes: [for d in ["Cache", "Logs", "Crash Reports", "Codecs", "Drivers"] {"\(Plex)/\(d)"}]
 			},
@@ -83,12 +80,10 @@ backrest: schema.#Stack & {
 		(machines.blip.kuid): [
 			{
 				#stack: komodo
-				#paths: [
+				#hostPaths: [
 					"\(D.komodoDir)/keys",
 					"\(D.komodoDir)/periphery.config.toml",
 					"\(D.komodoDir)/ssl",
-					"\(komodo.bindDir)/komodo",
-					"\(komodo.bindDir)/mongo",
 				]
 			},
 			{#stack: searxng},
@@ -97,7 +92,6 @@ backrest: schema.#Stack & {
 		(machines.pango.kuid): [
 			{
 				#stack:    pangolin
-				#paths:    [pangolin.configDir]
 				#excludes: ["\(pangolin.configDir)/traefik/logs", "\(pangolin.configDir)/logs"]
 
 				// proxy runs in tunnel's network, so tunnel starts before it.
@@ -114,9 +108,12 @@ backrest: schema.#Stack & {
 	#App: {
 		#stack: _
 
-		// Backed up along with every named volume of the stack.
-		#paths:    [...string]
+		// Host paths left out of the backup.
 		#excludes: [...string]
+
+		// Host files that no container mounts. A Docker plan can't hold
+		// paths, so they get their own plan, <stack>-host-<repo suffix>.
+		#hostPaths: [...string]
 
 		// Services stopped after the others, in this order. They start
 		// again in reverse, so the last one comes up first.
@@ -128,18 +125,44 @@ backrest: schema.#Stack & {
 		name: #stack.compose.name
 
 		let Svcs = #stack.compose.services
-		paths: list.Concat([
-			#paths,
-			[if #stack.compose.volumes != _|_ for _, v in #stack.compose.volumes {
-				"\(D.volumesDir)/\(v.name)/_data"
-			}],
-		])
-		excludes: #excludes
-		skip:     #skip
-		containers: list.Concat([
+		excludes:  #excludes
+		hostPaths: #hostPaths
+		skip:      #skip
+		containers: [for _, s in Svcs if s.volumes != _|_ {
+			containerName:  s.container_name
+			autoSyncMounts: true
+			excludedMountDestinations: [
+				for v in s.volumes let M = #Mount & {#volume: v, #excludes: excludes} if M.skip {M.target},
+			]
+		}]
+		stopOrder: list.Concat([
 			[for n, s in Svcs if !list.Contains(#stopLast, n) {s.container_name}],
 			[for n in #stopLast {Svcs[n].container_name}],
 		])
+	}
+
+	// One entry of a service's volumes, and whether to leave it out: files
+	// from this repo, host paths Backrest can't see (it would warn on every
+	// run) and anything in excludes.
+	#Mount: {
+		#volume:   _
+		#excludes: [...string]
+
+		source: string
+		target: string
+		if (#volume & string) != _|_ {
+			let Parts = strings.Split(#volume, ":")
+			source: Parts[0]
+			target: Parts[1]
+		}
+		if (#volume & string) == _|_ {
+			source: #volume.source
+			target: #volume.target
+		}
+
+		let inside = [for d in #excludes if strings.HasPrefix(source+"/", d+"/") {d}]
+		let seen = [for d in D.hostDirs if strings.HasPrefix(source+"/", d+"/") {d}]
+		skip: strings.HasPrefix(source, "./") || len(inside) > 0 || (strings.HasPrefix(source, "/") && len(seen) == 0)
 	}
 
 	// ── REPOS ────────────────────────
@@ -215,9 +238,9 @@ backrest: schema.#Stack & {
 					// No retention here: the maintainer's forget covers it.
 					plans: [
 						if D.apps[h.kuid] != _|_ for a in D.apps[h.kuid] for suffix, r in D.repos if !list.Contains(a.skip, suffix) {
-							id:       "\(a.name)-\(suffix)"
-							repo:     r.repo.id
-							paths:    a.paths
+							id:   "\(a.name)-\(suffix)"
+							repo: r.repo.id
+							docker: containers: a.containers
 							excludes: a.excludes
 							schedule: {cron: r.cron, clock: "CLOCK_LOCAL"}
 							hooks: [{
@@ -225,17 +248,23 @@ backrest: schema.#Stack & {
 								onError:    "ON_ERROR_CANCEL"
 								actionDocker: {
 									action:             "ACTION_STOP"
-									containers:         a.containers
+									containers:         a.stopOrder
 									stopTimeoutSeconds: 60
 								}
 							}, {
 								conditions: ["CONDITION_SNAPSHOT_END"]
 								actionDocker: {
 									action:              "ACTION_START"
-									containers:          a.containers
+									containers:          a.stopOrder
 									onlyRestoreAffected: true
 								}
 							}]
+						},
+						if D.apps[h.kuid] != _|_ for a in D.apps[h.kuid] if len(a.hostPaths) > 0 for suffix, r in D.repos if !list.Contains(a.skip, suffix) {
+							id:       "\(a.name)-host-\(suffix)"
+							repo:     r.repo.id
+							paths:    a.hostPaths
+							schedule: {cron: r.cron, clock: "CLOCK_LOCAL"}
 						},
 					]
 				}
@@ -263,6 +292,9 @@ backrest: schema.#Stack & {
 
 	volumesDir: "/var/lib/docker/volumes"
 	komodoDir:  "/etc/komodo"
+
+	// The host directories Backrest can read.
+	hostDirs: [volumesDir, cmn.dirs.host.share, komodoDir]
 
 	compose: {
 		let S = self
@@ -300,9 +332,7 @@ backrest: schema.#Stack & {
 				// The hooks stop and start containers, so it is read-write.
 				lib.#Compose.volumes.docker_sock,
 				// Same paths as on the host, so the plans can use host paths.
-				"\(D.volumesDir):\(D.volumesDir):ro",
-				"\(cmn.dirs.host.share):\(cmn.dirs.host.share):ro",
-				"\(D.komodoDir):\(D.komodoDir):ro",
+				for d in D.hostDirs {"\(d):\(d):ro"},
 			]
 			// Backrest reads its config at startup, and compose doesn't see
 			// changes inside a mount. This recreates the container for them.

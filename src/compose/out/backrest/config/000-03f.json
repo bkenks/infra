@@ -29,9 +29,19 @@
     {
       "id": "frigate-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/apps/frigate/config"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "frigate-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/etc/localtime",
+              "/seed/config.yml",
+              "/media/frigate"
+            ]
+          }
+        ]
+      },
       "excludes": [
         "/srv/docker/bind-mounts/apps/frigate/config/model_cache"
       ],
@@ -70,9 +80,19 @@
     {
       "id": "frigate-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/apps/frigate/config"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "frigate-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/etc/localtime",
+              "/seed/config.yml",
+              "/media/frigate"
+            ]
+          }
+        ]
+      },
       "excludes": [
         "/srv/docker/bind-mounts/apps/frigate/config/model_cache"
       ],
@@ -111,9 +131,69 @@
     {
       "id": "stream-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/stream"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "stream-subtitles",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-seeder",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/app/config"
+            ]
+          },
+          {
+            "containerName": "stream-janitor",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/app/config"
+            ]
+          },
+          {
+            "containerName": "stream-media",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-indexer",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "stream-movies",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-downloader",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-requests",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "stream-tv",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          }
+        ]
+      },
       "excludes": [
         "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Cache",
         "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Logs",
@@ -172,9 +252,69 @@
     {
       "id": "stream-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/stream"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "stream-subtitles",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-seeder",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/app/config"
+            ]
+          },
+          {
+            "containerName": "stream-janitor",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/app/config"
+            ]
+          },
+          {
+            "containerName": "stream-media",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-indexer",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "stream-movies",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-downloader",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          },
+          {
+            "containerName": "stream-requests",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "stream-tv",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/data"
+            ]
+          }
+        ]
+      },
       "excludes": [
         "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Cache",
         "/srv/docker/bind-mounts/stream/plex/config/Library/Application Support/Plex Media Server/Logs",

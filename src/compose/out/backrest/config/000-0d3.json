@@ -83,14 +83,20 @@
     {
       "id": "komodo-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/etc/komodo/keys",
-        "/etc/komodo/periphery.config.toml",
-        "/etc/komodo/ssl",
-        "/srv/docker/bind-mounts/dcm/komodo",
-        "/srv/docker/bind-mounts/dcm/mongo",
-        "/var/lib/docker/volumes/komodo-app_keys/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "komodo-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "komodo-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -129,14 +135,20 @@
     {
       "id": "komodo-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/etc/komodo/keys",
-        "/etc/komodo/periphery.config.toml",
-        "/etc/komodo/ssl",
-        "/srv/docker/bind-mounts/dcm/komodo",
-        "/srv/docker/bind-mounts/dcm/mongo",
-        "/var/lib/docker/volumes/komodo-app_keys/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "komodo-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "komodo-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",
@@ -175,11 +187,22 @@
     {
       "id": "searxng-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/var/lib/docker/volumes/searxng-app_config/_data",
-        "/var/lib/docker/volumes/searxng-app_data/_data",
-        "/var/lib/docker/volumes/searxng-cache_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "searxng-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/etc/searxng/settings.yml"
+            ]
+          },
+          {
+            "containerName": "searxng-cache",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -218,11 +241,22 @@
     {
       "id": "searxng-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/var/lib/docker/volumes/searxng-app_config/_data",
-        "/var/lib/docker/volumes/searxng-app_data/_data",
-        "/var/lib/docker/volumes/searxng-cache_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "searxng-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": [
+              "/etc/searxng/settings.yml"
+            ]
+          },
+          {
+            "containerName": "searxng-cache",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",
@@ -257,6 +291,32 @@
           }
         }
       ]
+    },
+    {
+      "id": "komodo-host-b2",
+      "repo": "blaze-b2-backup",
+      "paths": [
+        "/etc/komodo/keys",
+        "/etc/komodo/periphery.config.toml",
+        "/etc/komodo/ssl"
+      ],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      }
+    },
+    {
+      "id": "komodo-host-nas",
+      "repo": "nas-000-04m-backup",
+      "paths": [
+        "/etc/komodo/keys",
+        "/etc/komodo/periphery.config.toml",
+        "/etc/komodo/ssl"
+      ],
+      "schedule": {
+        "cron": "0 2 * * *",
+        "clock": "CLOCK_LOCAL"
+      }
     }
   ]
 }

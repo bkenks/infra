@@ -29,10 +29,20 @@
     {
       "id": "docuseal-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/var/lib/docker/volumes/docuseal-app_data/_data",
-        "/var/lib/docker/volumes/postgres-db_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "docuseal-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "docuseal-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -71,10 +81,20 @@
     {
       "id": "docuseal-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/var/lib/docker/volumes/docuseal-app_data/_data",
-        "/var/lib/docker/volumes/postgres-db_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "docuseal-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "docuseal-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",
@@ -113,11 +133,25 @@
     {
       "id": "grist-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/var/lib/docker/volumes/grist-app_data/_data",
-        "/var/lib/docker/volumes/grist-cache_data/_data",
-        "/var/lib/docker/volumes/grist-db_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "grist-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "grist-cache",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "grist-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -158,11 +192,25 @@
     {
       "id": "grist-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/var/lib/docker/volumes/grist-app_data/_data",
-        "/var/lib/docker/volumes/grist-cache_data/_data",
-        "/var/lib/docker/volumes/grist-db_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "grist-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "grist-cache",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "grist-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",
@@ -203,9 +251,15 @@
     {
       "id": "openseo-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/var/lib/docker/volumes/openseo-app_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "openseo-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -242,9 +296,15 @@
     {
       "id": "openseo-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/var/lib/docker/volumes/openseo-app_data/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "openseo-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",
@@ -281,14 +341,25 @@
     {
       "id": "paperless-b2",
       "repo": "blaze-b2-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/apps/paperless/consume",
-        "/srv/docker/bind-mounts/apps/paperless/export",
-        "/var/lib/docker/volumes/paperless-cache_data/_data",
-        "/var/lib/docker/volumes/paperless-db_data/_data",
-        "/var/lib/docker/volumes/paperless-app_data/_data",
-        "/var/lib/docker/volumes/paperless-app_media/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "paperless-cache",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "paperless-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "paperless-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 3 * * *",
@@ -333,14 +404,25 @@
     {
       "id": "paperless-nas",
       "repo": "nas-000-04m-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/apps/paperless/consume",
-        "/srv/docker/bind-mounts/apps/paperless/export",
-        "/var/lib/docker/volumes/paperless-cache_data/_data",
-        "/var/lib/docker/volumes/paperless-db_data/_data",
-        "/var/lib/docker/volumes/paperless-app_data/_data",
-        "/var/lib/docker/volumes/paperless-app_media/_data"
-      ],
+      "docker": {
+        "containers": [
+          {
+            "containerName": "paperless-cache",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "paperless-db",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          },
+          {
+            "containerName": "paperless-app",
+            "autoSyncMounts": true,
+            "excludedMountDestinations": []
+          }
+        ]
+      },
       "excludes": [],
       "schedule": {
         "cron": "0 2 * * *",
