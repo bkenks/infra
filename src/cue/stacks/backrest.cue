@@ -150,16 +150,16 @@ backrest: schema.#Stack & {
 
 	retention: policyTimeBucketed: {daily: 7, weekly: 4, monthly: 3}
 
-	// Keyed by the suffix of the plan names. guid is the id of the existing
-	// restic repo, so a wrong uri fails instead of starting a new one.
+	// Keyed by the suffix of the plan names. A repo that doesn't
+	// exist yet is created, so a wrong uri starts a new, empty one.
 	repos: {
 		b2: {
 			cron: "0 3 * * *"
 			repo: {
-				id:       "blaze-b2-backup"
-				uri:      "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app"
-				guid:     "05191b946904718e28e21322fa785cd229df0ffe1d48f8be8ef2e644b8edc9df"
-				password: "${\(scr.B2_REPO_PASSWORD.#ID)}"
+				id:             "blaze-b2-backup"
+				uri:            "s3:https://s3.us-east-005.backblazeb2.com/ktb-backup-app"
+				password:       "${\(scr.B2_REPO_PASSWORD.#ID)}"
+				autoInitialize: true
 				env: [
 					"AWS_ACCESS_KEY_ID=${\(scr.B2_KEY_ID.#ID)}",
 					"AWS_SECRET_ACCESS_KEY=${\(scr.B2_KEY_SECRET.#ID)}",
@@ -170,10 +170,10 @@ backrest: schema.#Stack & {
 		nas: {
 			cron: "0 2 * * *"
 			repo: {
-				id:       "nas-000-04m-backup"
-				uri:      "rest:http://restic-repo.\(cmn.domains.ktbInternal.root):\(resticRepo.cfg.app.ports.web.host)/backup"
-				guid:     "4e9866f7d04bb1b57e4540c6217714c6af3da9eac0f4508f30c0c6ba1d563295"
-				password: "${\(scr.NAS_REPO_PASSWORD.#ID)}"
+				id:             "nas-000-04m-backup"
+				uri:            "rest:http://restic-repo.\(cmn.domains.ktbInternal.root):\(resticRepo.cfg.app.ports.web.host)/backup"
+				password:       "${\(scr.NAS_REPO_PASSWORD.#ID)}"
+				autoInitialize: true
 				env: [
 					"RESTIC_REST_USERNAME=${\(scr.NAS_REST_USERNAME.#ID)}",
 					"RESTIC_REST_PASSWORD=${\(scr.NAS_REST_PASSWORD.#ID)}",
