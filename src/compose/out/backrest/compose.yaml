@@ -23,14 +23,14 @@ services:
       NAS_REST_PASSWORD: ${NAS_REST_PASSWORD:?err}
     image: ghcr.io/garethgeorge/backrest:v1.15.1
     labels:
-      backrest.config-sha256: d64d7cdf583244c566ae5be906b6b5c37814d0fac644967b52ab9d312a9f7227
-      pangolin.private-resources.${hostname:?err}.name: ${hostname:?err}
-      pangolin.private-resources.${hostname:?err}.mode: http
-      pangolin.private-resources.${hostname:?err}.destination: 127.0.0.1
-      pangolin.private-resources.${hostname:?err}.destination-port: "9898"
-      pangolin.private-resources.${hostname:?err}.full-domain: ${hostname:?err}.ktbinternal.com
-      pangolin.private-resources.${hostname:?err}.ssl: true
-      pangolin.private-resources.${hostname:?err}.scheme: http
+      - backrest.config-sha256=d64d7cdf583244c566ae5be906b6b5c37814d0fac644967b52ab9d312a9f7227
+      - pangolin.private-resources.${hostname:?err}.scheme=http
+      - pangolin.private-resources.${hostname:?err}.ssl=true
+      - pangolin.private-resources.${hostname:?err}.full-domain=${hostname:?err}.ktbinternal.com
+      - pangolin.private-resources.${hostname:?err}.destination-port=9898
+      - pangolin.private-resources.${hostname:?err}.destination=127.0.0.1
+      - pangolin.private-resources.${hostname:?err}.mode=http
+      - pangolin.private-resources.${hostname:?err}.name=${hostname:?err}
     mem_limit: 2g
     memswap_limit: 2g
     network_mode: host
