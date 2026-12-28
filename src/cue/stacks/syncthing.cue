@@ -48,12 +48,7 @@ syncthing: schema.#Stack & {
 				C.volumes.config.#ID + ":/config"
 				cfg.app.volumes.sync.path + ":/sync"
 			]
-			ports: [
-				cfg.app.ports.web.ref.short,
-				"22000:22000/tcp",
-				"22000:22000/udp",
-				"21027:21027/udp",
-			]
+			network_mode: "host"
 			let Labels = lib.#Compose.services.labels.pangolin.private_resource & {
 				#name:            "sync-${HOST_NAME:?err}"
 				#destinationPort: cfg.app.ports.web.container
