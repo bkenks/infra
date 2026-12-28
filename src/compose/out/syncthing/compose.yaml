@@ -9,13 +9,25 @@ services:
       PGID: 1000
       TZ: America/New_York
     image: lscr.io/linuxserver/syncthing:latest
+    labels:
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.scheme=http
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.ssl=true
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.full-domain=sync-${HOST_NAME:?err}.ktbinternal.com
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.destination-port=8384
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.destination=127.0.0.1
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.mode=http
+      - pangolin.private-resources.sync-${HOST_NAME:?err}.name=sync-${HOST_NAME:?err}
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 1024
     volumes:
+      - config:/config
       - /srv/sync:/sync
     ports:
-      - "8384:8384"
+      - "127.0.0.1:8384:8384"
       - 22000:22000/tcp
       - 22000:22000/udp
       - 21027:21027/udp
+volumes:
+  config:
+    name: syncthing_config
