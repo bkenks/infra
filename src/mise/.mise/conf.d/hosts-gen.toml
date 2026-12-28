@@ -3,7 +3,6 @@
 [bootstrap.remote]
 [bootstrap.remote.hosts]
 [bootstrap.remote.hosts.000-015]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-015.lan.ktbinternal.com'
 tags = ['role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -12,7 +11,6 @@ user = 'rootish'
 kuid = '000-015'
 
 [bootstrap.remote.hosts.000-02a]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-02a.lan.ktbinternal.com'
 tags = ['role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -21,7 +19,6 @@ user = 'rootish'
 kuid = '000-02a'
 
 [bootstrap.remote.hosts.000-03f]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-03f.lan.ktbinternal.com'
 tags = ['role_media', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -30,7 +27,6 @@ user = 'rootish'
 kuid = '000-03f'
 
 [bootstrap.remote.hosts.000-0cx]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0cx.lan.ktbinternal.com'
 tags = ['role_edge', 'kind_vm', 'provider_vultr']
 user = 'rootish'
@@ -39,7 +35,6 @@ user = 'rootish'
 kuid = '000-0cx'
 
 [bootstrap.remote.hosts.000-0d3]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0d3.lan.ktbinternal.com'
 tags = ['role_control_plane', 'role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'
@@ -48,7 +43,6 @@ user = 'rootish'
 kuid = '000-0d3'
 
 [bootstrap.remote.hosts.000-0hq]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0hq.lan.ktbinternal.com'
 tags = ['role_edge', 'kind_vm', 'provider_vultr']
 user = 'rootish'
@@ -57,7 +51,6 @@ user = 'rootish'
 kuid = '000-0hq'
 
 [bootstrap.remote.hosts.000-0jw]
-bootstrap_command = 'curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh'
 host = '000-0jw.lan.ktbinternal.com'
 tags = ['role_apps', 'kind_physical', 'provider_home']
 user = 'rootish'

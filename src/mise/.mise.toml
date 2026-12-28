@@ -1,51 +1,7 @@
-[vars]
-ssh_port = "3204"
-
 [bootstrap.remote]
 source = "."
 
-[bootstrap.hooks]
-pre-tools = "mise install --system"
-
-[bootstrap.groups.rootish]
-
-[bootstrap.users.rootish]
-group = "rootish"
-shell = "/bin/bash"
-
-[bootstrap.ssh.authorized_keys.rootish]
-key_files = ["ssh/infra.pub"]
-
-[bootstrap.files."/etc/sudoers.d/10-rootish"]
-content = "rootish ALL=(ALL) NOPASSWD:ALL\n"
-mode    = "0440"
-
-[bootstrap.files."/etc/ssh/sshd_config.d/90-harden.conf"]
-template = true
-mode     = "0644"
-owner    = "root"
-content  = """
-Port {{ vars.ssh_port }}
-"""
-notify   = ["ssh"]
-
-[bootstrap.files."/etc/docker/daemon.json"]
-content = '{ "log-driver": "local", "default-address-pools": [{"base": "172.16.0.0/12", "size": 24}] }'
-notify  = ["docker"]
-
-[bootstrap.packages]
-"apt:docker.io"         = "latest"
-"apt:docker-compose-v2" = "latest"
-
-[bootstrap.services.ssh]
-state     = "running"
-on_change = "restart"
-
-[bootstrap.services.docker]
-state   = "running"
-enabled = true
-
-[bootstrap.directories."/srv/repos"]
+[bootstrap.directories."/srv/repos/infra"]
 owner = "rootish"
 group = "rootish"
 mode  = "0755"
@@ -53,27 +9,12 @@ mode  = "0755"
 [bootstrap.repos]
 "/srv/repos/infra" = { url = "https://github.com/bkenks/infra.git" }
 
-# [tools]
-# "github:jdx/fnox"          = "1.54.0"
-# "aqua:openbao/openbao/bao" = { version = "2.7.4", rename_exe = "vault" }
-
-[tasks."bootstrap:init"]
-alias = ["bi"]
-usage = '''
-arg "<host>" help="host to bootstrap"
-'''
-run   = '''
-ssh_port={{ vars.ssh_port }}
-
-ssh_port_is_usable() {
-  ssh-keyscan -T 3 -p "${ssh_port}" "${usage_host}" 2>/dev/null | grep -q .
-}
-
-ssh_port_is_usable || ssh_port=22
-printf "INFO  using ssh port %d\n" "${ssh_port}"
-
-mise bootstrap remote "${usage_host}" --port "${ssh_port}" --initial-user root
-'''
+[bootstrap.compose.backrest]
+project_dir  = "/srv/repos/infra/src/compose/out/backrest"
+files        = ["compose.yaml"]
+env_files    = [".env"]
+project_name = "backrest"
+sudo         = true  # the bootstrap user cannot reach the Docker socket
 
 [shell_alias]
 mbr = "mise bootstrap remote"

@@ -35,9 +35,8 @@ mise: {
 		hosts: {
 			for n, h in inv {
 				(h.kuid): {
-					host:              h.fqdn
-					user:              h.adminUser
-					bootstrap_command: "curl -fsSL https://mise.run | sudo MISE_INSTALL_PATH=/usr/local/bin/mise sh"
+					host: h.fqdn
+					user: h.adminUser
 					tags: [
 						if h.roles != _|_ for r in h.roles {"role_\(r)"},
 						"kind_\(h.kind)",
