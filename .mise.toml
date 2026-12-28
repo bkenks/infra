@@ -16,11 +16,13 @@ shellcheck             = "0.12"
 copier                 = "9.19.1"
 
 [vars]
-dir_stack_restic = "{{config_root}}/src/compose/out/restic-repo"
-dir_cue_model    = "{{config_root}}/src/cue"
+dir_stack_restic = "{{ config_root }}/src/compose/out/restic-repo"
+dir_cue_model    = "{{ config_root }}/src/cue"
+dir_go_ksrv      = "{{ config_root }}/src/go/ksrv"
 
 [env]
-FNOX_PROFILE = "ops"
+FNOX_PROFILE         = "ops"
+KSRV_BIN_LINUX_AMD64 = "{{ vars.dir_go_ksrv }}/dist/ksrv-linux-amd64"
 
 [shell_alias]
 docker-login = "gh auth token | docker login ghcr.io -u USER --password-stdin"

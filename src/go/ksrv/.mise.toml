@@ -1,0 +1,14 @@
+[tools]
+go                              = "latest"
+"go:github.com/spf13/cobra-cli" = "latest"
+
+[shell_alias]
+cobra = "cobra-cli --config .cobra.yaml"
+
+[tasks.build]
+run = '''
+for target in linux/amd64 linux/arm64 darwin/arm64; do
+  os=${target%/*} arch=${target#*/}
+  CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -o "dist/ksrv-$os-$arch" .
+done
+'''
