@@ -116,6 +116,7 @@
       ansible.builtin.git:
         repo: https://github.com/bkenks/infra.git
         dest: "{{ dir_srv }}/repos/infra"
+        force: true
 
 - name: Komodo Core
   tags: kcore
@@ -149,6 +150,19 @@
 
       register: backrest__up
       changed_when: backrest__up.stderr is search('Creat|Recreat|Start')
+
+- name: Alloy
+  tags: alloy
+  hosts: all
+  tasks:
+    - name: STACK - running
+      become: true
+      ansible.builtin.command:
+        chdir: "{{ dir_srv }}/repos/infra/src/compose/out/alloy"
+        cmd: "docker compose up -d"
+
+      register: alloy__up
+      changed_when: alloy__up.stderr is search('Creat|Recreat|Start')
 
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Pangolin Client and Site
