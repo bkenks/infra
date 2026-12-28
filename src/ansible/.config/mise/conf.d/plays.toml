@@ -1,0 +1,14 @@
+[vars]
+cmd = "ansible-playbook playbooks/site.yml"
+
+[tasks."plays:shell"]
+run = "{{ vars.cmd }} -t shell"
+
+[tasks."plays:pkgs"]
+run = "{{ vars.cmd }} -t pkgs"
+
+[tasks."plays:repo"]
+run = "{{ vars.cmd }} -t repo"
+
+[tasks."plays:backrest"]
+run = "{{ vars.cmd }} -t backrest"

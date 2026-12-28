@@ -30,7 +30,9 @@ role_apps:
     blip: {}
 role_backups:
   hosts:
+    littlebuddy: {}
     bill: {}
+    boop: {}
     paiki: {}
     blip: {}
     pango: {}

@@ -4,6 +4,37 @@
   gather_facts: true
 
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
+- name: Shell
+  tags: shell
+  hosts: all
+  tasks:
+    - name: ALIASES - present
+      become: true
+      ansible.builtin.copy:
+        dest: "/home/{{ user_admin }}/.bash_aliases"
+        owner: "{{ user_admin }}"
+        group: "{{ user_admin }}"
+        mode: "0644"
+        content: |
+          # Managed by Ansible
+          {% for name, cmd in shell_aliases.items() %}
+          alias {{ name }}={{ cmd | quote }}
+          {% endfor %}
+
+- name: Util Script
+  tags: script
+  hosts: all
+  tasks:
+    - name: SCRIPT - present
+      become: true
+      ansible.builtin.copy:
+        src: "{{ lookup('ansible.builtin.env', 'KSRV_BIN_LINUX_AMD64') }}"
+        dest: "/usr/local/bin/ksrv"
+        owner: 0
+        group: 0
+        mode: "0755"
+
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Mounts
   tags: mnts
   hosts: all
@@ -37,9 +68,20 @@
           ansible.builtin.deb822_repository:
             name: hashicorp
             uris: https://apt.releases.hashicorp.com
-            suites: "{{ ansible_facts['distribution_release'] }}"
+            suites: resolute # LTS; HashiCorp drops or lags interim releases
             components: main
             signed_by: https://apt.releases.hashicorp.com/gpg
+
+        - name: Add 1Password apt repo
+          vars:
+            deb_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
+          ansible.builtin.deb822_repository:
+            name: 1password
+            uris: "https://downloads.1password.com/linux/debian/{{ deb_arch }}"
+            suites: stable
+            components: main
+            architectures: "{{ deb_arch }}"
+            signed_by: https://downloads.1password.com/linux/keys/1password.asc
 
     - name: APT - Packages - present
       ansible.builtin.apt:
@@ -48,6 +90,7 @@
         name:
           - git
           - vault
+          - 1password-cli
 
 # ——————————————————————————————————————————————————————————————————————————————————————————————————
 - name: Secrets

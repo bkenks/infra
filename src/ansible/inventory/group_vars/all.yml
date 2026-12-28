@@ -53,6 +53,19 @@ docker_daemon_options:
     - base: "172.16.0.0/12"
       size: 24
 
+# ——————————————————————————————————————————————————————————————————————————————————————————————————
+shell_aliases:
+  ll: ls -alh
+  dps: docker ps
+  cjrn: journalctl
+  csys: systemctl
+  chst: hostnamectl
+  scjrn: sudo journalctl
+  scsys: sudo systemctl
+  schst: sudo hostnamectl
+  c: clear
+  rl: 'exec "$SHELL" -l'
+
 # access__should_enable_fail2ban: false
 # access__user_admin: "{{ user_admin }}"
 # access__ssh_port: "{{ hardened_ssh_port }}"
