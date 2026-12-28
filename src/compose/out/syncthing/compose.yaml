@@ -4,6 +4,18 @@ services:
   app:
     container_name: syncthing-app
     restart: unless-stopped
+    pre_start:
+      - command:
+          - install
+          - -d
+          - -m
+          - "750"
+          - -o
+          - "1000"
+          - -g
+          - "1000"
+          - /sync
+        image: docker.io/library/busybox:1.37.0
     environment:
       PUID: 1000
       PGID: 1000

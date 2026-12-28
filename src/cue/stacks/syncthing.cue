@@ -1,6 +1,7 @@
 package stacks
 
 import (
+	p "path"
 	cmn "github.com/bkenks/infra/common"
 	"github.com/bkenks/infra/lib"
 	"github.com/bkenks/infra/schema"
@@ -8,7 +9,9 @@ import (
 
 syncthing: schema.#Stack & {
 
-	const: syncthing: _
+	const: {
+		syncthing: _
+	}
 
 	cfg: {
 		app: {
@@ -16,6 +19,13 @@ syncthing: schema.#Stack & {
 			ports: web: {
 				container: "8384"
 				host_ip:   lib.#Loopback
+			}
+			volumes: sync: {
+				type:      "bind"
+				base:      cmn.dirs.host.share
+				dirName:   "sync"
+				container: "/sync"
+				path:      p.Join([base, dirName])
 			}
 		}
 	}
@@ -36,7 +46,7 @@ syncthing: schema.#Stack & {
 			}
 			volumes: [
 				C.volumes.config.#ID + ":/config"
-				cmn.dirs.host.share + "/sync:/sync"
+				cfg.app.volumes.sync.path + ":/sync"
 			]
 			ports: [
 				cfg.app.ports.web.ref.short,
@@ -49,6 +59,10 @@ syncthing: schema.#Stack & {
 				#destinationPort: cfg.app.ports.web.container
 			}
 			labels: [for k, v in Labels {"\(k)=\(v)"}]
+			pre_start: [{
+				image:   "docker.io/library/busybox:1.37.0"
+				command: ["install", "-d", "-m", "750", "-o", "\(environment.PUID)", "-g", "\(environment.PGID)", cfg.app.volumes.sync.container]
+			}]
 		}
 	}
 }
