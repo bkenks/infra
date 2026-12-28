@@ -103,8 +103,9 @@ backrest: schema.#Stack & {
 				// proxy runs in tunnel's network, so tunnel starts before it.
 				#stopLast: ["tunnel", "app"]
 
-				// The NAS is reached through pangolin, so it stays up.
-				#live: ["nas"]
+				// The NAS is reached through pangolin, so it can't be stopped
+				// for that backup.
+				#skip: ["nas"]
 			},
 			{#stack: pocketId},
 		]
@@ -121,8 +122,8 @@ backrest: schema.#Stack & {
 		// again in reverse, so the last one comes up first.
 		#stopLast: *[for n in ["cache", "db"] if Svcs[n] != _|_ {n}] | [...string]
 
-		// Repos whose backup leaves the containers running.
-		#live: [...or([for k, _ in D.repos {k}])]
+		// Repos this stack is not backed up to.
+		#skip: [...or([for k, _ in D.repos {k}])]
 
 		name: #stack.compose.name
 
@@ -134,7 +135,7 @@ backrest: schema.#Stack & {
 			}],
 		])
 		excludes: #excludes
-		live:     #live
+		skip:     #skip
 		containers: list.Concat([
 			[for n, s in Svcs if !list.Contains(#stopLast, n) {s.container_name}],
 			[for n in #stopLast {Svcs[n].container_name}],
@@ -213,30 +214,28 @@ backrest: schema.#Stack & {
 
 					// No retention here: the maintainer's forget covers it.
 					plans: [
-						if D.apps[h.kuid] != _|_ for a in D.apps[h.kuid] for suffix, r in D.repos {
+						if D.apps[h.kuid] != _|_ for a in D.apps[h.kuid] for suffix, r in D.repos if !list.Contains(a.skip, suffix) {
 							id:       "\(a.name)-\(suffix)"
 							repo:     r.repo.id
 							paths:    a.paths
 							excludes: a.excludes
 							schedule: {cron: r.cron, clock: "CLOCK_LOCAL"}
-							if !list.Contains(a.live, suffix) {
-								hooks: [{
-									conditions: ["CONDITION_SNAPSHOT_START"]
-									onError:    "ON_ERROR_CANCEL"
-									actionDocker: {
-										action:             "ACTION_STOP"
-										containers:         a.containers
-										stopTimeoutSeconds: 60
-									}
-								}, {
-									conditions: ["CONDITION_SNAPSHOT_END"]
-									actionDocker: {
-										action:              "ACTION_START"
-										containers:          a.containers
-										onlyRestoreAffected: true
-									}
-								}]
-							}
+							hooks: [{
+								conditions: ["CONDITION_SNAPSHOT_START"]
+								onError:    "ON_ERROR_CANCEL"
+								actionDocker: {
+									action:             "ACTION_STOP"
+									containers:         a.containers
+									stopTimeoutSeconds: 60
+								}
+							}, {
+								conditions: ["CONDITION_SNAPSHOT_END"]
+								actionDocker: {
+									action:              "ACTION_START"
+									containers:          a.containers
+									onlyRestoreAffected: true
+								}
+							}]
 						},
 					]
 				}

@@ -73,21 +73,6 @@
       ]
     },
     {
-      "id": "pangolin-nas",
-      "repo": "nas-000-04m-backup",
-      "paths": [
-        "/srv/docker/bind-mounts/pangolin/config"
-      ],
-      "excludes": [
-        "/srv/docker/bind-mounts/pangolin/config/traefik/logs",
-        "/srv/docker/bind-mounts/pangolin/config/logs"
-      ],
-      "schedule": {
-        "cron": "0 2 * * *",
-        "clock": "CLOCK_LOCAL"
-      }
-    },
-    {
       "id": "pocket-id-b2",
       "repo": "blaze-b2-backup",
       "paths": [
