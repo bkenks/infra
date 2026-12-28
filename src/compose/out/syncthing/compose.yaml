@@ -1,0 +1,21 @@
+# GENERATED from CUE — DO NOT EDIT.
+name: syncthing
+services:
+  app:
+    container_name: syncthing-app
+    restart: unless-stopped
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: America/New_York
+    image: lscr.io/linuxserver/syncthing:latest
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 1024
+    volumes:
+      - /srv/sync:/sync
+    ports:
+      - "8384:8384"
+      - 22000:22000/tcp
+      - 22000:22000/udp
+      - 21027:21027/udp
