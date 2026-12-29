@@ -1,0 +1,45 @@
+# GENERATED from CUE — DO NOT EDIT.
+root = true
+
+[providers]
+[providers.onepassword]
+account = 'FUKUXFLIDREQDELXYP2PALUAVY'
+type = '1password'
+vault = 'infra'
+
+[secrets]
+[secrets.NEXTAUTH_SECRET]
+provider = 'onepassword'
+value = 'documenso/NEXTAUTH_SECRET'
+
+[secrets.NEXT_PRIVATE_ENCRYPTION_KEY]
+provider = 'onepassword'
+value = 'documenso/NEXT_PRIVATE_ENCRYPTION_KEY'
+
+[secrets.NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY]
+provider = 'onepassword'
+value = 'documenso/NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY'
+
+[secrets.NEXT_PRIVATE_OIDC_CLIENT_ID]
+provider = 'onepassword'
+value = 'documenso/NEXT_PRIVATE_OIDC_CLIENT_ID'
+
+[secrets.NEXT_PRIVATE_OIDC_CLIENT_SECRET]
+provider = 'onepassword'
+value = 'documenso/NEXT_PRIVATE_OIDC_CLIENT_SECRET'
+
+[secrets.NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS]
+provider = 'onepassword'
+value = 'documenso/NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS'
+
+[secrets.NEXT_PRIVATE_SIGNING_PASSPHRASE]
+provider = 'onepassword'
+value = 'documenso/NEXT_PRIVATE_SIGNING_PASSPHRASE'
+
+[secrets.NEXT_PRIVATE_SMTP_PASSWORD]
+provider = 'onepassword'
+value = 'apps.pangolin/EMAIL_SMTP_PASS'
+
+[secrets.POSTGRES_PASSWORD]
+provider = 'onepassword'
+value = 'documenso/POSTGRES_PASSWORD'
