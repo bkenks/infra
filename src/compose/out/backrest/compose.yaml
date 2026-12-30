@@ -23,7 +23,7 @@ services:
       NAS_REST_PASSWORD: ${NAS_REST_PASSWORD:?err}
     image: ghcr.io/garethgeorge/backrest:v1.15.1
     labels:
-      - backrest.config-sha256=1d08b7847b89655550a5cdc8e1bc20199c1a8b3f31553f3d8e809f164164eb43
+      - backrest.config-sha256=fa3e765d4178697250c3bc1cf90dd0b4f726c36b211933b08da645f99b46eca4
       - pangolin.private-resources.bak-${hostname:?err}.scheme=http
       - pangolin.private-resources.bak-${hostname:?err}.ssl=true
       - pangolin.private-resources.bak-${hostname:?err}.full-domain=bak-${hostname:?err}.ktbinternal.com

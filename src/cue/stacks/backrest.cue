@@ -58,7 +58,7 @@ backrest: schema.#Stack & {
 	apps: {
 		[string]: [...#App]
 
-		(machines.bill.kuid): [
+		(machines.boop.kuid): [
 			{#stack: docuseal},
 			{#stack: grist},
 			{#stack: openseo},
