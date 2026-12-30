@@ -313,7 +313,7 @@ backrest: schema.#Stack & {
 				// The hooks stop and start containers, so it is read-write.
 				lib.#Compose.volumes.docker_sock,
 				// Same paths as on the host, so the plans can use host paths.
-				for d in D.hostDirs {"\(d):\(d):ro"},
+				for d in D.hostDirs {"\(d):\(d)"},
 			]
 			// Backrest reads its config at startup, and compose doesn't see
 			// changes inside a mount. This recreates the container for them.
