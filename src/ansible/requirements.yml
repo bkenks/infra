@@ -1,15 +1,17 @@
-# ansible-galaxy install -r requirements.yml   (mise run setup:ansible)
+# ansible-galaxy install -r requirements.yml   (mise run ansible:init)
+# Installed from GitHub at pinned commits, not from Galaxy. List any collection dependencies here too,
+# otherwise they are fetched from Galaxy.
 ---
 collections:
-  - name: ansible.posix # synchronize, mount
-    version: "2.2.0"
-  - name: community.general # ufw, lvol, timezone, git_config
-    version: "13.0.0"
-  - name: community.docker # docker_compose_v2
-    version: "5.2.0"
+  - name: https://github.com/ansible-collections/ansible.posix.git # mount
+    type: git
+    version: d9af430396cd12fce473d29182305b1617125da7 # 2.2.0
 roles:
   - name: geerlingguy.docker
-    version: "8.0.0"
+    src: https://github.com/geerlingguy/ansible-role-docker
+    scm: git
+    version: 1d3968dbf0df48515ffda0f6561cbd25206f502a # 8.0.0
   - name: bpbradley.komodo # komodo periphery on bare metal
     src: https://github.com/bpbradley/ansible-role-komodo
-    version: "v2.1"
+    scm: git
+    version: 21e9ee1991a583ef041e4c711178940fb4f9f497 # v2.1
