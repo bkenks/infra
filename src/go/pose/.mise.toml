@@ -1,0 +1,6 @@
+[tools]
+go                              = "latest"
+"go:github.com/spf13/cobra-cli" = "latest"
+
+[shell_alias]
+cobra = "cobra-cli --config .cobra.yaml"
