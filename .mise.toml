@@ -17,7 +17,6 @@ copier                 = "9.19.1"
 
 [vars]
 dir_stack_restic = "{{ config_root }}/src/compose/out/restic-repo"
-dir_cue_model    = "{{ config_root }}/src/cue"
 dir_go_ksrv      = "{{ config_root }}/src/go/ksrv"
 
 [env]
@@ -36,26 +35,6 @@ run         = "treefmt"
 [tasks."vendir:pull"]
 description = "Sync vendored dependencies"
 run         = "vendir sync"
-
-# —————————————————————————————————————————————————
-[tasks."cue:vet"]
-description = "Validate CUE files"
-dir         = "src/cue"
-run         = "cue vet -c ./..."
-
-[tasks."cue:gen"]
-description = "Generate src/compose/out from CUE"
-dir         = "{{vars.dir_cue_model}}"
-run         = "cue cmd gen"
-
-[tasks."cue:eval"]
-alias = "ce"
-usage = '''
-arg "<dir>" help="Directory to export to terminal"
-arg "<exp>" help="Expression"
-'''
-dir   = "src/cue"
-run   = 'cue eval --out yaml ./"${usage_dir}" -e "${usage_exp}"'
 
 # —————————————————————————————————————————————————
 [tasks."compose:push:restic-repo"]
