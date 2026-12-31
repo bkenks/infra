@@ -1,4 +1,3 @@
-# GENERATED from CUE — DO NOT EDIT.
 apiVersion: 1
 datasources:
   - name: Loki

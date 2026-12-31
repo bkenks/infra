@@ -1,4 +1,3 @@
-# GENERATED from CUE — DO NOT EDIT.
 general:
   log_level: INFO
   test_run: false

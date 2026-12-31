@@ -1,4 +1,3 @@
-# GENERATED from CUE — DO NOT EDIT.
 app:
   identity_provider_mode: org
 branding:

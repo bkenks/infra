@@ -1,4 +1,3 @@
-# GENERATED from CUE — DO NOT EDIT.
 auth_enabled: false
 server:
   http_listen_port: 3100

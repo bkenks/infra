@@ -1,4 +1,3 @@
-# GENERATED from CUE — DO NOT EDIT.
 name: paperless
 services:
   cache:

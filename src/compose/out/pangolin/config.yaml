@@ -1,4 +1,3 @@
-# GENERATED from CUE — DO NOT EDIT.
 gerbil:
   start_port: 51820
   base_endpoint: pangolin.ktbcloud.com
