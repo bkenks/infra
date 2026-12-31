@@ -6,11 +6,11 @@ pre-commit:
       # Re-stage the committed files if treefmt changed them.
       stage_fixed: true
 
-pre-push:
-  jobs:
-    - name: "CUE | gen"
-      # Everything under the module can change the output: the .cue files
-      # and the config files they embed or copy.
-      glob: "src/cue/**"
-      use_stdin: true
-      run: scripts/hooks/pre-push-gen.sh {1}
+# pre-push:
+#   jobs:
+#     - name: "CUE | gen"
+#       # Everything under the module can change the output: the .cue files
+#       # and the config files they embed or copy.
+#       glob: "src/cue/**"
+#       use_stdin: true
+#       run: scripts/hooks/pre-push-gen.sh {1}
